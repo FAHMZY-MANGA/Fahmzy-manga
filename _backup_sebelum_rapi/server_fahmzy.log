@@ -1,6 +1,0 @@
-nohup: ignoring input
-Traceback (most recent call last):
-  File "/storage/emulated/0/Download/FAHMZY_MANGA_WEB/app_fahmzy.py", line 1130, in <module>
-    @app.route("/border/<path:filename>")
-     ^^^
-NameError: name 'app' is not defined
