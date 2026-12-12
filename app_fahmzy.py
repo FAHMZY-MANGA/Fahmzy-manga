@@ -59,6 +59,257 @@ def _map_shngm_manga(item, forced_type=""):
         "status": "Ongoing" if str(item.get("status", "1")) == "1" else "Completed",
     }
 
+
+
+# _GH_PURE_SYNC_INSTALLED_
+_GH_PURE_CACHE = {"ts": 0, "payload": None}
+
+def _gh_api_headers():
+    import os
+    h = {"User-Agent": "FAHMZY-MANGA/1.0", "Accept": "application/vnd.github+json"}
+    tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if tok:
+        h["Authorization"] = f"Bearer {tok}"
+    return h
+
+
+
+def _clean_series_title(raw_val, fallback_folder=""):
+    import re as _r
+    s = str(raw_val or "").strip()
+    if not s:
+        return str(fallback_folder or "").strip()
+    # Potong jika teks judul tersambung dengan blok info/sinopsis panjang
+    s = _r.split(r"(Manhua|Manhwa|Manga)\s*[·•/]", s, maxsplit=1)[0].strip()
+    if len(s) > 120 and ("Di dunia " in s or "Chapter " in s or "#" in s):
+        s = _r.split(r"(Di dunia\s+|Chapter\s+\d+|#\d+)", s, maxsplit=1)[0].strip()
+    return s or str(fallback_folder or "").strip()
+
+def _sync_chapters_from_gh_tree(tree_paths, title_dir, existing_chapters=None):
+    import re as _r
+    prefix = f"api/komik/{title_dir}/Chapter/"
+    cp_map = {}
+    alt_prefix = f"api/komik/{title_dir}/"
+    for pth in (tree_paths or []):
+        if pth.startswith(prefix):
+            rest = pth[len(prefix):]
+            parts = rest.split("/")
+            if len(parts) >= 2:
+                m = _r.match(r"^cp(\d+)$", parts[0], _r.I)
+                if m:
+                    num = int(m.group(1))
+                    cp_map.setdefault(num, []).append(f"api/komik/{title_dir}/Chapter/{parts[0]}/{parts[-1]}")
+        elif pth.startswith(alt_prefix):
+            rest2 = pth[len(alt_prefix):]
+            parts2 = rest2.split("/")
+            if len(parts2) >= 2:
+                m2 = _r.match(r"^cp(\d+)$", parts2[0], _r.I)
+                if m2:
+                    num2 = int(m2.group(1))
+                    cp_map.setdefault(num2, []).append(f"api/komik/{title_dir}/{parts2[0]}/{parts2[-1]}")
+
+    if not cp_map:
+        return existing_chapters or []
+
+    ex_by_num = {}
+    for ch in (existing_chapters or []):
+        if isinstance(ch, dict):
+            try:
+                n = int(ch.get("chapter_number") or 0)
+                if n > 0:
+                    ex_by_num[n] = ch
+            except Exception:
+                pass
+
+    out = []
+    for num in sorted(cp_map.keys()):
+        prev = ex_by_num.get(num, {})
+        imgs = sorted(cp_map[num])
+        out.append({
+            "chapter_id": str(prev.get("chapter_id") or f"cp-{num}"),
+            "chapter_number": num,
+            "label": str(prev.get("label") or f"Chapter {num}"),
+            "folder": f"cp{num}",
+            "total_pages": len(imgs) if imgs else int(prev.get("total_pages") or 0),
+        })
+    return out
+
+
+
+def _normalize_typo_folder(fld):
+    s = str(fld or "").strip()
+    if s.lower() == "demonic emperror":
+        return "Demonic Emperor"
+    return s
+
+def _sanitize_gh_folder_name(name):
+    import re as _r
+    s = str(name or "").strip()
+    if not s:
+        return s
+    # Potong bagian metadata/sinopsis/chapter yang menempel pada nama folder
+    s = _r.split(r"(Manhua|Manhwa|Manga)\s*[·•/]", s, maxsplit=1)[0].strip()
+    if len(s) > 100:
+        s = _r.split(r"(Di dunia\s+|Chapter\s+\d+|#\d+|\d+\.\d+)", s, maxsplit=1)[0].strip()
+    return s or str(name or "").strip()
+
+def _build_pure_github_index():
+    import os, re as _re, time as _t, urllib.request as _ur, urllib.parse as _up, json as _js
+    now = _t.time()
+    if _GH_PURE_CACHE["payload"] is not None and now - _GH_PURE_CACHE["ts"] < 120:
+        return _GH_PURE_CACHE["payload"]
+
+    tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not tok and os.path.isfile(".env"):
+        for ln in open(".env", encoding="utf-8", errors="ignore"):
+            if ln.startswith("GITHUB_TOKEN="):
+                tok = ln.split("=", 1)[1].strip().strip(chr(34) + chr(39))
+                break
+
+    hdr = {"User-Agent": "FAHMZY-MANGA/1.0", "Accept": "application/vnd.github+json"}
+    if tok:
+        hdr["Authorization"] = f"Bearer {tok}"
+
+    tree_url = "https://api.github.com/repos/storefahmzy7-os/fahmzy-manga-api/git/trees/main?recursive=1"
+    req_t = _ur.Request(tree_url, headers=hdr)
+    with _ur.urlopen(req_t, timeout=15) as r:
+        tdata = _js.loads(r.read().decode("utf-8"))
+
+    ignore_names = {"komik serupa", "border", "img", "assets"}
+    valid_dirs = []
+    seen_dir = set()
+    dir_files = {}
+    for it in tdata.get("tree", []):
+        pth = it.get("path", "")
+        if not pth.startswith("api/komik/"):
+            continue
+        parts = pth.split("/")
+        if len(parts) >= 3:
+            fld = _normalize_typo_folder(_sanitize_gh_folder_name(parts[2]))
+            if fld.strip().lower() in ignore_names:
+                continue
+            if fld not in seen_dir:
+                seen_dir.add(fld)
+                valid_dirs.append(fld)
+            dir_files.setdefault(fld, []).append("/".join(parts[3:]))
+
+    valid_set = set(valid_dirs)
+
+    def _chapters_from_rel_files(fld_name, rel_list):
+        cp_imgs = {}
+        cp_kode = set()
+        for rel_f in (rel_list or []):
+            m_img = _re.match(r"^(?:chapter/)?cp(\d+)/([^/]+)$", rel_f, _re.I)
+            if m_img:
+                n = int(m_img.group(1))
+                cp_imgs.setdefault(n, []).append(f"api/komik/{fld_name}/{rel_f}")
+            m_kd = _re.match(r"^kode/cp(\d+)\.json$", rel_f, _re.I)
+            if m_kd:
+                cp_kode.add(int(m_kd.group(1)))
+        nums = sorted(set(cp_imgs.keys()) | cp_kode)
+        out_chs = []
+        for n in nums:
+            imgs = sorted(cp_imgs.get(n, []))
+            out_chs.append({
+                "id": f"cp{n}",
+                "folder_chapter": f"cp{n}",
+                "chapter_number": n,
+                "label": f"Chapter {n}",
+                "title": f"Chapter {n}",
+                "pages": imgs,
+            })
+        return out_chs
+
+    idx_url = "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/index.json"
+    req_i = _ur.Request(idx_url, headers={"User-Agent": "FAHMZY-MANGA/1.0"})
+    with _ur.urlopen(req_i, timeout=15) as r:
+        raw_idx = _js.loads(r.read().decode("utf-8"))
+
+    base_wrapper = raw_idx if isinstance(raw_idx, dict) else None
+    arr = (raw_idx.get("series") or raw_idx.get("komik") or raw_idx.get("items") or raw_idx.get("data") or []) if isinstance(raw_idx, dict) else (raw_idx if isinstance(raw_idx, list) else [])
+
+    idx_map = {}
+    for it in arr:
+        if not isinstance(it, dict):
+            continue
+        raw_fld = it.get("folder") or it.get("title") or ""
+        fld = _normalize_typo_folder(_sanitize_gh_folder_name(raw_fld)).strip()
+        if fld in valid_set and fld not in idx_map:
+            idx_map[fld] = it
+
+    final_list = []
+    seen = set()
+
+    def _enrich_item(fld_name, base_it, info_d=None):
+        item = dict(base_it or {})
+        if isinstance(info_d, dict) and info_d:
+            for k, v in info_d.items():
+                if v not in (None, "", []):
+                    item.setdefault(k, v)
+            if info_d.get("manga_id"):
+                item["manga_id"] = info_d["manga_id"]
+            if info_d.get("description") and not item.get("synopsis"):
+                item["synopsis"] = info_d["description"]
+        item["folder"] = fld_name
+        item["title"] = _clean_series_title(item.get("title"), fld_name)
+        files = dir_files.get(fld_name, [])
+        cov_cand = next((f for f in files if f.lower().startswith("label/cover.")), None) or next((f for f in files if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and "chapter" not in f.lower()), None)
+        if cov_cand:
+            item["cover"] = f"api/komik/{fld_name}/{cov_cand}"
+        elif not item.get("cover"):
+            item["cover"] = f"api/komik/{fld_name}/Label/cover.jpg"
+        chs = _chapters_from_rel_files(fld_name, files)
+        if chs:
+            item["chapters"] = chs
+            item["total_chapters"] = len(chs)
+        else:
+            item.setdefault("chapters", [])
+            cp_files = [f for f in files if _re.match(r"^kode/cp\d+\.json$", f, _re.I)]
+            if cp_files and not item.get("total_chapters"):
+                item["total_chapters"] = len(cp_files)
+        return item
+
+    for fld, it in idx_map.items():
+        seen.add(fld)
+        final_list.append(_enrich_item(fld, it))
+
+    for fld in valid_dirs:
+        if fld in seen:
+            continue
+        seen.add(fld)
+        info_obj = {}
+        try:
+            q_fld = _up.quote(fld)
+            info_url = f"https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/komik/{q_fld}/kode/info.json"
+            with _ur.urlopen(_ur.Request(info_url, headers={"User-Agent": "FAHMZY-MANGA/1.0"}), timeout=10) as r:
+                info_obj = _js.loads(r.read().decode("utf-8"))
+        except Exception:
+            info_obj = {}
+        final_list.append(_enrich_item(fld, {}, info_obj))
+
+    seen_mids = set()
+    for _it in final_list:
+        _fld = str(_it.get("folder") or "").strip()
+        _mid = str(_it.get("manga_id") or "").strip()
+        if not _mid or _mid in seen_mids:
+            _it["manga_id"] = _fld
+        else:
+            seen_mids.add(_mid)
+
+    if isinstance(base_wrapper, dict):
+        out_obj = dict(base_wrapper)
+        for k in ("series", "komik", "items", "data"):
+            if k in out_obj and isinstance(out_obj[k], list):
+                out_obj[k] = final_list
+                break
+        else:
+            out_obj["series"] = final_list
+    else:
+        out_obj = final_list
+    payload = _js.dumps(out_obj, ensure_ascii=False).encode("utf-8")
+    _GH_PURE_CACHE["ts"] = now
+    _GH_PURE_CACHE["payload"] = payload
+    return payload
 def handle_shinigami_proxy(raw_path):
     parsed_u = _uparse.urlsplit(raw_path)
     clean = _uparse.unquote(parsed_u.path)
@@ -229,8 +480,13 @@ def _fahmzy_proxy_repo(handler, raw_path):
     rel = urllib.parse.unquote(raw_path).lstrip("/")
     if rel.startswith("api/"):
         rel = rel[4:]
-    # Cek file lokal terlebih dahulu
-    for cand in (os.path.join(BASE_DIR, "api", rel), os.path.join("api", rel)):
+    if rel.startswith("komik/"):
+        _rp = rel.split("/")
+        if len(_rp) >= 2:
+            _rp[1] = _normalize_typo_folder(_sanitize_gh_folder_name(_rp[1]))
+            rel = "/".join(_rp)
+    # Cek file lokal terlebih dahulu (kecuali index.json agar selalu murni dari GitHub)
+    for cand in (() if rel.strip("/") == "index.json" else (os.path.join(BASE_DIR, "api", rel), os.path.join("api", rel))):
         if os.path.isfile(cand):
             ext = os.path.splitext(cand)[1].lower()
             ct = {".json": "application/json; charset=utf-8", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}.get(ext, "application/octet-stream")
@@ -242,6 +498,20 @@ def _fahmzy_proxy_repo(handler, raw_path):
             handler.end_headers()
             handler.wfile.write(data)
             return True
+    # Sinkronisasi murni GitHub api/komik untuk index.json (tanpa sumber luar)
+    if rel.strip("/") == "index.json":
+        try:
+            data = _build_pure_github_index()
+            handler.send_response(200)
+            handler.send_header("Content-Type", "application/json; charset=utf-8")
+            handler.send_header("Content-Length", str(len(data)))
+            handler.send_header("Cache-Control", "no-cache")
+            handler.end_headers()
+            handler.wfile.write(data)
+            return True
+        except Exception:
+            pass
+
     # Proxy langsung ke GitHub storefahmzy7-os/fahmzy-manga-api/main/api/<rel>
     quoted_rel = "/".join(urllib.parse.quote(seg) for seg in rel.split("/"))
     gh_url = f"https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/{quoted_rel}"
@@ -264,7 +534,10 @@ def _fahmzy_proxy_repo(handler, raw_path):
         handler.send_header("Content-Type", "application/json; charset=utf-8")
         handler.send_header("Content-Length", str(len(err)))
         handler.end_headers()
-        handler.wfile.write(err)
+        try:
+            handler.wfile.write(err)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
         return True
 
 
@@ -734,6 +1007,37 @@ def repo_file(rel):
     raise FileNotFoundError(rel)
 
 
+
+_FZ_HEAD = re.compile(r'^(.*?)(Manhwa|Manhua|Manga)\s*·\s*(Ongoing|Completed|Tamat|Hiatus)', re.S | re.I)
+_FZ_SYN = re.compile(r'#\d+\s*·\s*[\d.,KkMm]+\s*·\s*\d+(?:\.\d+)?(.*?)Chapter\s*\d+\s*·.*$', re.S)
+
+def _fz_walk(o):
+    if isinstance(o, dict):
+        for k in ("title", "name"):
+            v = o.get(k)
+            if isinstance(v, str) and _FZ_HEAD.match(v):
+                if not o.get("synopsis") and not o.get("description"):
+                    m = _FZ_SYN.search(v)
+                    if m:
+                        o["synopsis"] = m.group(1).strip()
+                o[k] = _FZ_HEAD.match(v).group(1).strip()
+        for v in o.values():
+            _fz_walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            _fz_walk(v)
+
+def _fz_clean_json_bytes(body):
+    try:
+        txt = body.decode("utf-8")
+        if "·" not in txt:
+            return body
+        data = json.loads(txt)
+        _fz_walk(data)
+        return json.dumps(data, ensure_ascii=False).encode("utf-8")
+    except Exception:
+        return body
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "FahmzyManga"
     sys_version = ""
@@ -742,7 +1046,7 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*a, directory=WEB_DIR, **k)
 
     def log_message(self, *a):
-        pass
+        print('[REQ]', self.path, flush=True)
 
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -760,6 +1064,8 @@ class Handler(SimpleHTTPRequestHandler):
         return self.client_address[0]
 
     def send_bytes(self, code, body, ctype, extra=None):
+        if "json" in ctype:
+            body = _fz_clean_json_bytes(body)
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
@@ -919,6 +1225,19 @@ class Handler(SimpleHTTPRequestHandler):
     def handle_repo_api(self, rel_path):
         rel = urllib.parse.unquote(rel_path).lstrip("/")
         rel = re.sub(r"^api/", "", rel)
+        if rel.strip("/") == "index.json":
+            try:
+                data = _build_pure_github_index()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            except Exception as _e:
+                print("ERR pure_github_index:", _e)
+
 
         # 1. Permintaan daftar halaman chapter: komik/<Judul>/kode/<cp_atau_uuid>.json
         m_cp = re.match(r"^komik/([^/]+)/kode/([^/]+)\.json$", rel, re.I)
@@ -1025,6 +1344,18 @@ class Handler(SimpleHTTPRequestHandler):
 
 
     def repo_api(self, rel):
+        if rel.strip("/").endswith("index.json"):
+            try:
+                data = _build_pure_github_index()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            except Exception as _e:
+                print("ERR repo_api index:", _e)
         if not allow("repo:" + self.ip(), 900, 60):
             return self.send_json(429, {"error": "terlalu banyak permintaan"})
         rel = rel.strip("/")

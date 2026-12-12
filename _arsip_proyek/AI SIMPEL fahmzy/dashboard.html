@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fahmzy AI - Dashboard</title>
+    <!-- Google Fonts & Material Symbols Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="gemini-layout">
+        
+        <!-- Sidebar Slide Bar -->
+        <aside class="gemini-sidebar" id="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-header">
+                    <button class="icon-btn" onclick="toggleSidebar()" title="Tutup Menu">
+                        <span class="material-symbols-outlined">menu_open</span>
+                    </button>
+                    <span class="sidebar-logo">FAHMZY AI</span>
+                </div>
+
+                <button class="new-chat-btn" onclick="createNewChat()">
+                    <span class="material-symbols-outlined">add</span>
+                    <span class="btn-text">New Chat</span>
+                </button>
+                
+                <div class="recent-section">
+                    <p class="recent-title">RIWAYAT OBROLAN</p>
+                    <div class="recent-list" id="chatHistoryList">
+                        <!-- Daftar Obrolan Tersimpan -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="bottom-item" onclick="createNewChat()">
+                    <span class="material-symbols-outlined">delete_sweep</span>
+                    <span class="item-text">Hapus Sesi Ini</span>
+                </div>
+                <div class="bottom-item" onclick="handleLogout()">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span class="item-text">Keluar</span>
+                </div>
+                <div class="user-info">
+                    <span id="displayUsername">Player</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay Gelap Saat Sidebar Terbuka di HP -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Area Chat Utama -->
+        <main class="gemini-main">
+            <header class="gemini-header">
+                <div class="header-left">
+                    <button class="icon-btn" onclick="toggleSidebar()" title="Buka Menu">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <div class="model-selector">
+                        <select id="aiModelSelect" onchange="switchModel()">
+                            <option value="standard">Fahmzy Standard</option>
+                            <option value="pro">Fahmzy Pro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="server-badge">SERVER ID: 8627</div>
+            </header>
+
+            <div class="chat-container" id="chatBox">
+                <div class="message ai-message">
+                    <div class="ai-icon">
+                        <span class="material-symbols-outlined">smart_toy</span>
+                    </div>
+                    <div class="message-content">
+                        <p>Halo! Selamat datang di Fahmzy AI. Kamu bisa unggah file/gambar, gunakan suara (VN), atau aktifkan tombol palet untuk membuat gambar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Lampiran Gambar/File -->
+            <div class="attachment-preview" id="attachmentPreview" style="display: none;">
+                <span class="material-symbols-outlined" id="attachIcon">image</span>
+                <span id="attachName">file.png</span>
+                <button type="button" class="remove-attach-btn" onclick="removeAttachment()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Input Bawah -->
+            <div class="input-container">
+                <form class="input-box" id="chatForm" onsubmit="handleUserSubmit(event)">
+                    <!-- Input File Tersembunyi -->
+                    <input type="file" id="fileInput" accept="image/*,.pdf,.txt" style="display:none;" onchange="handleFileSelect(event)">
+                    
+                    <!-- Tombol Upload File & Gambar -->
+                    <button type="button" class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Unggah Gambar / File">
+                        <span class="material-symbols-outlined">add_photo_alternate</span>
+                    </button>
+
+                    <!-- Tombol Voice Note / Suara -->
+                    <button type="button" class="icon-btn" id="micBtn" onclick="toggleVoiceRecognition()" title="Voice Note">
+                        <span class="material-symbols-outlined">mic</span>
+                    </button>
+
+                    <!-- Tombol Mode Buat Gambar -->
+                    <button type="button" class="icon-btn" id="imgModeBtn" onclick="toggleImageMode()" title="Mode Buat Gambar">
+                        <span class="material-symbols-outlined">palette</span>
+                    </button>
+
+                    <input type="text" id="userInput" placeholder="Ketik pesan atau lampirkan file..." required autocomplete="off">
+                    
+                    <button type="submit" class="icon-btn send-btn" title="Kirim">
+                        <span class="material-symbols-outlined">send</span>
+                    </button>
+                </form>
+                <p class="disclaimer">FAHMZY AI SERVER 8627 INTEGRATION</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="dashboard.js"></script>
+  <script src="/fahmzy_borders_loader.js" defer></script>
+</body>
+</html>

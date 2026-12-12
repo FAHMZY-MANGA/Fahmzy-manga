@@ -1,3 +1,11 @@
+window.syncHomeSections = window.syncHomeSections || function () {};
+function syncHomeSections() {}
+window.addEventListener("error", function (ev) {
+  var el = document.getElementById("app");
+  if (el && !el.innerHTML.trim()) {
+    el.innerHTML = "<div style=\"padding:16px;color:#ffb4b4;background:#2a1215;font-family:monospace;font-size:12px\">JS Error: " + (ev.message || "") + " (line " + (ev.lineno || "?") + ")</div>";
+  }
+});
 
 function fzRenderFrameOverlay(container, frameObj) {
   if (!container) return;
@@ -312,9 +320,39 @@ function fzRenderFrameOverlay(container, frameObj) {
     var chs = pick(s, 'chapters', 'episodes', 'chapter_list');
     var folder = String(pick(s, 'folder', 'title', 'judul', 'name'));
     var id = String(pick(s, 'manga_id', 'title_no', 'id', 'slug', 'endpoint') || folder);
-    var totalCh = Number(pick(s, 'total_chapters', 'jumlah_chapter') || 0);
-    return { id: id, folder: folder, total_chapters: totalCh, title: String(pick(s, 'title', 'judul', 'name') || folder), cover: pick(s, 'cover', 'thumb', 'image', 'poster'), region: String(pick(s, 'region', 'negara')).toLowerCase(), kind: String(pick(s, 'type', 'tipe')), status: String(pick(s, 'status')), rating: pick(s, 'rating', 'score'), views: pick(s, 'views', 'view'), marks: pick(s, 'bookmarks', 'bookmark_count'), rank: pick(s, 'rank'), synopsis: String(pick(s, 'synopsis', 'sinopsis', 'description', 'deskripsi')), chapters: Array.isArray(chs) ? chs.map(normCh) : [] };
+    var chArr = Array.isArray(chs) ? chs.map(normCh) : [];
+    var totalCh = Number(pick(s, 'total_chapters', 'jumlah_chapter', 'latest_chapter', 'latest_chapter_number') || 0) || chArr.length;
+    var reg = String(pick(s, 'country_id', 'country', 'region', 'negara') || '').trim();
+    var knd = String(pick(s, 'type', 'tipe', 'format') || '').trim();
+    if (!reg && knd) {
+      var kl = knd.toLowerCase();
+      if (kl.indexOf('manhua') >= 0) reg = 'CN';
+      else if (kl.indexOf('manga') >= 0) reg = 'JP';
+      else if (kl.indexOf('manhwa') >= 0) reg = 'KR';
+    }
+    var _out = { id: id, folder: folder, total_chapters: totalCh, isNew: Boolean(s.is_new || s.isNew), title: String(pick(s, 'title', 'judul', 'name') || folder), cover: pick(s, 'cover', 'cover_image_url', 'thumb', 'image', 'poster'), region: reg.toLowerCase(), kind: knd, status: String(pick(s, 'status')), rating: pick(s, 'rating', 'user_rate', 'score'), views: pick(s, 'views', 'view'), marks: pick(s, 'bookmarks', 'bookmark_count'), rank: pick(s, 'rank'), synopsis: String(pick(s, 'synopsis', 'sinopsis', 'description', 'deskripsi')), chapters: chArr }; return _out;
   }
+  function markNewReleases(seriesList) {
+    var snapKey = 'fahmzy_github_snapshot_v1';
+    var prev = null;
+    try { prev = JSON.parse(localStorage.getItem(snapKey) || 'null'); } catch (_) {}
+    var nextSnap = {};
+    var hasPrev = prev && typeof prev === 'object' && Object.keys(prev).length > 0;
+    seriesList.forEach(function (s, idx) {
+      var k = String(s.id || s.folder || s.title);
+      var ch = Number(s.total_chapters || s.chapters.length || 0);
+      nextSnap[k] = ch;
+      if (hasPrev) {
+        if (!(k in prev) || ch > Number(prev[k] || 0)) {
+          s.isNew = true;
+        }
+      } else if (idx < 8) {
+        s.isNew = true;
+      }
+    });
+    try { localStorage.setItem(snapKey, JSON.stringify(nextSnap)); } catch (_) {}
+  }
+
   function load() {
     if (S.loaded) return Promise.resolve();
     return fj('index.json').then(function (d) {
@@ -322,20 +360,45 @@ function fzRenderFrameOverlay(container, frameObj) {
       if (Array.isArray(d)) list = d;
       else if (d) { list = d.series || d.komik || d.items || d.data || []; if (d.profile_image) S.profile = img(d.profile_image); }
       S.series = list.map(norm).filter(function (s) { return s.id && s.title; });
+      markNewReleases(S.series);
       S.loaded = true;
+      setTimeout(hydrateMissingSeries, 50);
     });
   }
   function detail(s) {
+    if (!s || typeof s !== 'object') return Promise.resolve(s);
     if (s._d) return Promise.resolve(s);
     s._d = true;
-    var fld = encodeURIComponent(s.folder || s.title);
+    var lockedId = s.id;
+    var lockedFolder = s.folder;
+    var lockedTitle = s.title;
+    var fld = encodeURIComponent(lockedFolder || lockedTitle);
     return fj('komik/' + fld + '/kode/info.json').then(function (d) {
       if (d && typeof d === 'object') {
         var n = norm(d);
-        ['synopsis', 'kind', 'status', 'rating', 'views', 'marks', 'rank', 'cover'].forEach(function (k) { if (!s[k] && n[k]) s[k] = n[k]; });
-        if (!s.chapters.length && n.chapters.length) s.chapters = n.chapters;
-        if (!s.total_chapters && n.total_chapters) s.total_chapters = n.total_chapters;
+        var sameSeries = !n.folder || !lockedFolder || String(n.folder).toLowerCase() === String(lockedFolder).toLowerCase();
+        if (sameSeries) {
+          if (n.title && String(n.title).toLowerCase().indexOf(String(lockedTitle || '').slice(0, 12).toLowerCase()) >= 0) {
+            s.title = n.title;
+          }
+          ['synopsis', 'kind', 'status', 'rating', 'views', 'marks', 'rank', 'cover'].forEach(function (k) {
+            if (n[k]) s[k] = n[k];
+          });
+          if (!s.region && n.region) s.region = n.region;
+          if (!s.kind && n.kind) s.kind = n.kind;
+          if (n.chapters && n.chapters.length && (!s.chapters || !s.chapters.length || n.chapters.length >= s.chapters.length)) {
+            s.chapters = n.chapters;
+          }
+          if (n.total_chapters && n.total_chapters > (s.total_chapters || 0)) {
+            s.total_chapters = n.total_chapters;
+          } else if (s.chapters && s.chapters.length > (s.total_chapters || 0)) {
+            s.total_chapters = s.chapters.length;
+          }
+        }
       }
+      s.id = lockedId;
+      if (lockedFolder) s.folder = lockedFolder;
+      if (!s.chapters) s.chapters = [];
       if (!s.chapters.length && s.total_chapters > 0) {
         var gen = [];
         for (var i = 1; i <= s.total_chapters; i++) gen.push({ id: 'cp' + i, no: i, title: 'Chapter ' + i, date: '', thumb: s.cover, pages: null });
@@ -422,18 +485,49 @@ function fzRenderFrameOverlay(container, frameObj) {
 
   function cover(s) { return s.cover ? '<img src="' + esc(img(s.cover, s)) + '" loading="lazy" alt="" onerror="this.style.display=\'none\'">' : ''; }
   function flagCode(s) {
-    var r = (s.region || '').toLowerCase();
+    var r = (s.region || '').toLowerCase().trim();
+    var k = (s.kind || '').toLowerCase().trim();
     if (r.indexOf('indo') >= 0 || r === 'id') return 'ID';
-    if (r.indexOf('jepang') >= 0 || r.indexOf('japan') >= 0 || r === 'jp') return 'JP';
-    if (r.indexOf('china') >= 0 || r === 'cn') return 'CN';
+    if (r.indexOf('jepang') >= 0 || r.indexOf('japan') >= 0 || r === 'jp' || r === 'ja' || k.indexOf('manga') >= 0) return 'JP';
+    if (r.indexOf('china') >= 0 || r === 'cn' || r === 'zh' || r === 'tw' || r === 'hk' || k.indexOf('manhua') >= 0) return 'CN';
     return 'KR';
+  }
+  function hydrateMissingSeries() {
+    var missing = (S.series || []).filter(function (s) { return !s._hydrated && (!s.total_chapters || !s.region); });
+    if (!missing.length) return;
+    var idx = 0;
+    var changed = false;
+    function next() {
+      if (idx >= missing.length) {
+        if (changed && typeof render === 'function') { try { render(); } catch (_) {} }
+        return;
+      }
+      var s = missing[idx++];
+      s._hydrated = true;
+      var fld = encodeURIComponent(s.folder || s.title);
+      fj('komik/' + fld + '/kode/info.json').then(function (d) {
+        if (d && typeof d === 'object') {
+          var n = norm(d);
+          if (n.total_chapters && !s.total_chapters) { s.total_chapters = n.total_chapters; changed = true; }
+          if (n.chapters.length && !s.chapters.length) { s.chapters = n.chapters; changed = true; }
+          if (n.region && !s.region) { s.region = n.region; changed = true; }
+          if (n.kind && !s.kind) { s.kind = n.kind; changed = true; }
+          if (n.cover && !s.cover) { s.cover = n.cover; changed = true; }
+        }
+      }).catch(function () {}).finally(function () {
+        if (idx % 6 === 0 && changed && typeof render === 'function') { try { render(); } catch (_) {} }
+        next();
+      });
+    }
+    for (var w = 0; w < 4; w++) next();
   }
   function card(s, i) {
     var chCount = s.chapters.length || s.total_chapters || 0;
+    var flg = flagCode(s);
     return '<a class="gi" href="/series/' + encodeURIComponent(s.id) + '" data-go="/series/' + encodeURIComponent(s.id) + '">' +
-      '<div class="pos">' + cover(s) + '<span class="flag">' + flagCode(s) + '</span></div>' +
+      '<div class="pos">' + cover(s) + (s.isNew ? '<span class="badge-baru">BARU</span>' : '') + (flg ? '<span class="flag">' + flg + '</span>' : '') + '</div>' +
       '<div class="meta"><span class="rank">' + (i + 1) + '</span><div style="min-width:0;flex:1"><div class="nm">' + esc(s.title) + '</div>' +
-      (chCount ? '<div class="sb">Ch. ' + chCount + '</div>' : '') + '</div></div></a>';
+      '<div class="sb">' + (chCount ? 'Ch. ' + chCount : 'Ch. 1') + '</div></div></div></a>';
   }
   function filtered() {
     var l = S.series.slice();
@@ -453,7 +547,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     var activeCover = top[c] && top[c].cover ? img(top[c].cover, top[c]) : '';
     var cards = top.map(function (s, idx) {
       return '<a class="st-item" data-idx="' + idx + '" href="/series/' + encodeURIComponent(s.id) + '" data-go="/series/' + encodeURIComponent(s.id) + '">' +
-        cover(s) + '<span class="st-badge-new" style="display:none">BARU</span>' +
+        cover(s) + (s.isNew ? '<span class="st-badge-new">BARU</span>' : '') +
         (s.rating !== '' ? '<span class="st-badge-rate">&#9733; ' + esc(s.rating) + '</span>' : '') +
         '<div class="st-cap"><div class="t">' + esc(s.title) + '</div>' +
         (s.total_chapters ? '<div class="s">Ch. ' + s.total_chapters + ' &bull; FAHMZY</div>' : '') + '</div></a>';
@@ -1086,7 +1180,8 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function pageSeries(id) {
-    var s = S.series.filter(function (x) { return x.id === id; })[0];
+    var dec = decodeURIComponent(String(id || ""));
+    var rawId = String(id || ""); var s = S.series.filter(function (x) { return String(x.folder || "").toLowerCase() === dec.toLowerCase() || encodeURIComponent(String(x.folder || "")) === rawId; })[0] || S.series.filter(function (x) { return String(x.id) === dec || String(x.id) === rawId; })[0];
     if (!s) return Promise.resolve(topBar() + '<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>' + bottomNav());
     return detail(s).then(function () {
       var bm = store.get('fm_bm', []).indexOf(s.id) >= 0;
@@ -1182,7 +1277,7 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function pageChapter(sid, cid) {
-    var s = S.series.filter(function (x) { return x.id === sid; })[0];
+    var decSid = decodeURIComponent(String(sid || "")); var s = S.series.filter(function (x) { return String(x.folder || "") === decSid || encodeURIComponent(String(x.folder || "")) === String(sid || ""); })[0] || S.series.filter(function (x) { return String(x.id) === decSid || String(x.id) === String(sid || ""); })[0];
     if (!s) return Promise.resolve('<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>');
     return detail(s).then(function () {
       var list = ordered(s), idx = -1;
@@ -1466,6 +1561,34 @@ function fzRenderFrameOverlay(container, frameObj) {
   });
 
   sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.hidden = true; });
+
+  window.syncHomeSections = window.syncHomeSections || function () {};
+  function syncHomeSections() {}
+  function fzSmartKeepInputRender(inputId) {
+    var oldInp = document.getElementById(inputId);
+    if (!oldInp) { render(); return; }
+    var val = oldInp.value, pos = oldInp.selectionStart;
+    if (inputId === "q") {
+      var curWrap = app.querySelector(".wrap");
+      if (curWrap && !curWrap.contains(oldInp) && typeof pageHome === "function") {
+        var tmp = document.createElement("div");
+        tmp.innerHTML = pageHome();
+        var newWrap = tmp.querySelector(".wrap");
+        if (newWrap) {
+          curWrap.innerHTML = newWrap.innerHTML;
+          if (val.trim()) curWrap.classList.add("fz-search-active");
+          else curWrap.classList.remove("fz-search-active");
+          if (document.activeElement !== oldInp) oldInp.focus();
+          return;
+        }
+      }
+    }
+    render();
+    setTimeout(function () {
+      var n = document.getElementById(inputId);
+      if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+    }, 0);
+  }
   document.addEventListener('input', function (e) {
     if (e.target.id === 'bnZoom') {
       S.bannerZoom = Number(e.target.value) || 1;
@@ -1477,9 +1600,9 @@ function fzRenderFrameOverlay(container, frameObj) {
       var im2 = document.getElementById('bnImg');
       if (im2) im2.style.objectPosition = '50% ' + S.bannerY + '%';
     }
-    if (e.target.id === 'q') { S.q = e.target.value; var pos = e.target.selectionStart; render(); var q = document.getElementById('q'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } }
-    if (e.target.id === 'cq') { S.cq = e.target.value; var p2 = e.target.selectionStart; render(); setTimeout(function () { var c = document.getElementById('cq'); if (c) { c.focus(); try { c.setSelectionRange(p2, p2); } catch (x) {} } }, 30); }
-    if (e.target.id === 'faqQ') { S.faqQ = e.target.value; var p3 = e.target.selectionStart; render(); setTimeout(function () { var f = document.getElementById('faqQ'); if (f) { f.focus(); try { f.setSelectionRange(p3, p3); } catch (x) {} } }, 30); }
+    if (e.target.id === 'q') { S.q = e.target.value; fzSmartKeepInputRender('q'); return; }
+    if (e.target.id === 'cq') { S.cq = e.target.value; fzSmartKeepInputRender('cq'); return; }
+    if (e.target.id === 'faqQ') { S.faqQ = e.target.value; fzSmartKeepInputRender('faqQ'); return; }
     if (e.target.id === 'loginIdent') S.loginIdent = e.target.value;
     if (e.target.id === 'loginPass') S.loginPass = e.target.value;
     if (e.target.id === 'regUser') S.regUser = e.target.value;
