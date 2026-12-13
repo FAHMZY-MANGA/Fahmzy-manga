@@ -8,7 +8,7 @@ window.__FAHMZY_IMG_ERR__ = function (img) {
 
 window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   try {
-    var r = await fetch("./fahmzy_local_catalog.json?v=gh76", { cache: "no-store" });
+    var r = await fetch("./fahmzy_local_catalog.json?v=gh77", { cache: "no-store" });
     if (!r.ok) return [];
     var d = await r.json();
     return Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : []);
@@ -1053,7 +1053,7 @@ function card(s, i) {
     if (S.nav === 'home' && !S.q && top.length) {
       h += renderStage(top) + '<div class="tabs">' + tabs.map(function (t) { return '<button class="tab ' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-v="' + t[0] + '">' + t[2] + '<span>' + t[1] + '</span></button>'; }).join('') + '</div>';
     } else {
-      h += '<div class="sec"><span class="pill">' + (S.nav === 'komik' ? 'Daftar komik' : 'Hasil pencarian') + '</span><span class="mute">' + l.length + ' judul</span></div>';
+      h += '<div class="sec"><span class="pill">' + (S.nav === 'komik' ? 'Daftar komik' : 'Hasil pencarian') + '</span><span class="mute">' + (l.length > 97 ? 97 : l.length) + ' judul</span></div>';
     }
     if (S.nav === 'komik') {
       var kl = l.filter(function(item){
@@ -3787,7 +3787,7 @@ function pageAuraBadge() {
       '<section class="fz-upd-sec">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
           '<h3 style="margin:0;font-size:16px;font-weight:800">Update Terbaru</h3>' +
-          '<span style="font-size:12px;color:#94a3b8">' + filtered.length + ' komik</span>' +
+          '<span style="font-size:12px;color:#94a3b8">' + (filtered.length > 97 ? 97 : filtered.length) + ' komik</span>' +
         '</div>' +
         '<div class="fz-upd-filters">' +
           types.map(function (t) {
@@ -4094,7 +4094,7 @@ function pageAuraBadge() {
       '<section class="fz-upd-sec">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
           '<h3 style="margin:0;font-size:16px;font-weight:800">Update Terbaru</h3>' +
-          '<span style="font-size:12px;color:#94a3b8">' + filtered.length + ' komik</span>' +
+          '<span style="font-size:12px;color:#94a3b8">' + (filtered.length > 97 ? 97 : filtered.length) + ' komik</span>' +
         '</div>' +
         '<div class="fz-upd-filters">' +
           types.map(function (t) {
@@ -4833,7 +4833,7 @@ function pageAuraBadge() {
   async function loadLocal97() {
     if (Array.isArray(CACHED_97) && CACHED_97.length) return CACHED_97;
     try {
-      var res = await fetch("./fahmzy_local_catalog.json?v=gh76", { cache: "no-store" });
+      var res = await fetch("./fahmzy_local_catalog.json?v=gh77", { cache: "no-store" });
       if (!res.ok) return [];
       var payload = await res.json();
       var raw = Array.isArray(payload) ? payload : (Array.isArray(payload && payload.items) ? payload.items : []);
