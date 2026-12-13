@@ -1077,3 +1077,532 @@ html{scroll-behavior:smooth}
   box-shadow: 0 0 0 1px rgba(78, 225, 193, 0.25), 0 6px 16px rgba(0, 0, 0, 0.35) !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
+
+/* === FAHMZY SIGNATURE STYLE OVERRIDES (LOCAL) === */
+:root{
+  --ac:#5ce6d0;
+  --ac-d:#071b18;
+}
+
+.brand-txt b,
+.section-title,
+.page-head,
+h1, h2, h3,
+.btn,
+.tab,
+.pill{
+  font-style:italic;
+}
+
+.card,
+.panel,
+.box{
+  border-radius:var(--w1);
+  border:1px solid rgba(255,255,255,.08);
+  background:var(--card);
+}
+
+.tab.on,
+.pill.on,
+.btn-ac{
+  background:var(--ac);
+  color:var(--ac-d);
+  border-color:var(--ac);
+  font-weight:700;
+}
+
+.badge-lang,
+.flag-badge,
+.origin-badge{
+  position:absolute;
+  right:6px;
+  bottom:6px;
+  background:rgba(10,12,15,.88);
+  color:var(--ink);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:6px;
+  padding:1px 6px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.4px;
+}
+
+.aura-bar{
+  width:100%;
+  height:8px;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  overflow:hidden;
+}
+
+.aura-bar > i{
+  display:block;
+  height:100%;
+  background:var(--ac);
+  border-radius:999px;
+}
+
+/* === FAHMZY LOCAL FILTER & PUSTAKA FEATURES (TOSKA + ITALIC STYLE) === */
+.fz-toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin:8px 0 12px;
+}
+.fz-btn,
+.fz-select{
+  background:var(--card-2);
+  color:var(--ink);
+  border:1px solid rgba(100,216,203,.28);
+  border-radius:var(--w1);
+  padding:7px 13px;
+  font-family:var(--hand);
+  font-size:15px;
+  font-style:italic;
+  line-height:1.2;
+}
+.fz-btn.on,
+.fz-btn-ac{
+  background:var(--ac);
+  color:var(--ac-d);
+  border-color:var(--ac);
+  font-weight:700;
+}
+.fz-filter-sheet{
+  background:var(--card);
+  border:1px solid rgba(100,216,203,.32);
+  border-radius:var(--w2);
+  padding:14px;
+  margin:10px 0 14px;
+}
+.fz-filter-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+.fz-filter-title{
+  font-family:var(--head);
+  font-size:24px;
+  font-style:italic;
+  color:var(--ac);
+  font-weight:700;
+}
+.fz-filter-sec{
+  margin-top:10px;
+}
+.fz-filter-lbl{
+  font-size:13px;
+  color:var(--mute);
+  margin-bottom:6px;
+  font-style:italic;
+}
+.fz-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.fz-chip{
+  background:var(--card-2);
+  color:var(--ink);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--w1);
+  padding:5px 11px;
+  font-size:13px;
+  font-style:italic;
+}
+.fz-chip.on{
+  background:var(--ac);
+  color:var(--ac-d);
+  border-color:var(--ac);
+  font-weight:700;
+}
+.fz-lib-tabs{
+  display:flex;
+  gap:8px;
+  margin:10px 0 12px;
+}
+.fz-lib-tab{
+  flex:1;
+  background:var(--card-2);
+  color:var(--ink);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--w1);
+  padding:8px 10px;
+  font-size:14px;
+  font-style:italic;
+  text-align:center;
+}
+.fz-lib-tab.on{
+  background:var(--ac);
+  color:var(--ac-d);
+  border-color:var(--ac);
+  font-weight:700;
+}
+.fz-lib-card{
+  display:flex;
+  gap:11px;
+  align-items:center;
+  background:var(--card);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--w1);
+  padding:10px;
+  margin-bottom:10px;
+}
+.fz-lib-thumb{
+  width:56px;
+  height:78px;
+  object-fit:cover;
+  border-radius:8px;
+  flex-shrink:0;
+  background:var(--card-2);
+}
+.fz-lib-body{
+  flex:1;
+  min-width:0;
+}
+.fz-lib-title{
+  font-size:16px;
+  font-weight:700;
+  font-style:italic;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fz-lib-meta{
+  font-size:12.5px;
+  color:var(--mute);
+  margin-top:2px;
+}
+.fz-lib-act{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:7px;
+}
+
+/* === FAHMZY LEFT COVER LIST CARD (LOCAL STYLE) === */
+.fz-row-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:0 14px 16px;
+}
+.fz-row-card{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  background:var(--card);
+  border:1px solid rgba(100,216,203,.24);
+  border-radius:var(--w1);
+  padding:10px;
+  transition:transform .18s var(--spring), border-color .18s var(--spring);
+}
+.fz-row-card:active{
+  transform:scale(.99);
+  border-color:var(--ac);
+}
+.fz-row-thumb-wrap{
+  position:relative;
+  width:78px;
+  height:110px;
+  flex-shrink:0;
+  border-radius:9px;
+  overflow:hidden;
+  background:var(--card-2);
+  border:1px solid rgba(255,255,255,.08);
+}
+.fz-row-thumb{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.fz-row-body{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.fz-row-title{
+  font-size:17px;
+  font-weight:700;
+  font-style:italic;
+  color:var(--ink);
+  line-height:1.25;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fz-row-ch{
+  font-size:13.5px;
+  font-style:italic;
+  font-weight:700;
+  color:var(--ac);
+}
+.fz-row-desc{
+  font-size:13px;
+  line-height:1.38;
+  color:var(--mute);
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+/* === FAHMZY PUSTAKA LOCAL STYLE (TOSKA + ITALIC) === */
+.fz-p-wrap{
+  padding:0 14px 20px;
+}
+.fz-p-tabs{
+  display:flex;
+  gap:8px;
+  margin:8px 0 12px;
+}
+.fz-p-tab{
+  flex:1;
+  background:var(--card-2);
+  color:var(--ink);
+  border:1px solid rgba(100,216,203,.24);
+  border-radius:var(--w1);
+  padding:8px 10px;
+  font-size:14.5px;
+  font-style:italic;
+  text-align:center;
+}
+.fz-p-tab.on{
+  background:var(--ac);
+  color:var(--ac-d);
+  border-color:var(--ac);
+  font-weight:700;
+}
+.fz-p-subbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+.fz-p-grp-title{
+  font-size:12.5px;
+  font-weight:700;
+  font-style:italic;
+  letter-spacing:.5px;
+  color:var(--ac);
+  margin:12px 0 6px;
+  text-transform:uppercase;
+}
+.fz-p-card{
+  display:flex;
+  gap:11px;
+  align-items:center;
+  background:var(--card);
+  border:1px solid rgba(100,216,203,.24);
+  border-radius:var(--w1);
+  padding:10px;
+  margin-bottom:10px;
+}
+.fz-p-thumb{
+  width:60px;
+  height:84px;
+  object-fit:cover;
+  border-radius:8px;
+  flex-shrink:0;
+  background:var(--card-2);
+  border:1px solid rgba(255,255,255,.08);
+}
+.fz-p-body{
+  flex:1;
+  min-width:0;
+}
+.fz-p-title{
+  font-size:16.5px;
+  font-weight:700;
+  font-style:italic;
+  color:var(--ink);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.fz-p-meta{
+  font-size:12.5px;
+  color:var(--mute);
+  margin-top:2px;
+}
+.fz-p-time{
+  font-size:12px;
+  color:var(--mute);
+  font-style:italic;
+  margin-top:2px;
+}
+.fz-p-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:8px;
+  flex-wrap:wrap;
+}
+.fz-p-cta{
+  background:var(--ac);
+  color:var(--ac-d);
+  border:1px solid var(--ac);
+  border-radius:var(--w1);
+  padding:5px 12px;
+  font-size:13.5px;
+  font-weight:700;
+  font-style:italic;
+}
+.fz-p-act-btn{
+  background:var(--card-2);
+  color:var(--ink);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:var(--w1);
+  padding:5px 10px;
+  font-size:12.5px;
+  font-style:italic;
+}
+/* === FAHMZY STABLE LOCAL UI (TOSKA + ITALIC) === */
+.fz-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px}
+.fz-btn,.fz-sel{background:var(--card-2);color:var(--ink);border:1px solid rgba(92,230,208,.32);border-radius:var(--w1);padding:7px 12px;font-family:var(--hand);font-size:15px;font-style:italic}
+.fz-btn.on,.fz-ac{background:#5ce6d0;color:#071b18;border-color:#5ce6d0;font-weight:700}
+.fz-sheet{background:var(--card);border:1px solid rgba(92,230,208,.35);border-radius:var(--w2);padding:12px;margin:8px 0 14px}
+.fz-sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fz-sheet-t{font-family:var(--head);font-size:23px;font-style:italic;color:#5ce6d0;font-weight:700}
+.fz-grp{margin-top:10px}
+.fz-lbl{font-size:12.5px;color:var(--mute);font-style:italic;margin-bottom:5px}
+.fz-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fz-ch{background:var(--card-2);color:var(--ink);border:1px solid rgba(255,255,255,.12);border-radius:var(--w1);padding:5px 10px;font-size:13px;font-style:italic}
+.fz-ch.on{background:#5ce6d0;color:#071b18;border-color:#5ce6d0;font-weight:700}
+.fz-list{display:flex;flex-direction:column;gap:10px}
+a.fz-card,.fz-card{display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1px solid rgba(92,230,208,.25);border-radius:var(--w1);padding:10px;text-decoration:none;color:inherit}
+.fz-img-box{position:relative;width:74px;height:104px;flex-shrink:0;border-radius:8px;overflow:hidden;background:var(--card-2)}
+.fz-img{width:100%;height:100%;object-fit:cover;display:block}
+.fz-badge{position:absolute;right:5px;bottom:5px;background:rgba(10,12,15,.88);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:1px 5px;font-size:10.5px;font-weight:700}
+.fz-body{flex:1;min-width:0}
+.fz-title{font-size:16.5px;font-weight:700;font-style:italic;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-chline{font-size:13px;font-style:italic;font-weight:700;color:#5ce6d0;margin-top:2px}
+.fz-desc{font-size:13px;color:var(--mute);line-height:1.35;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fz-ptabs{display:flex;gap:8px;margin:10px 0}
+.fz-ptab{flex:1;background:var(--card-2);color:var(--ink);border:1px solid rgba(92,230,208,.25);border-radius:var(--w1);padding:8px;font-size:14px;font-style:italic;text-align:center}
+.fz-ptab.on{background:#5ce6d0;color:#071b18;border-color:#5ce6d0;font-weight:700}
+.fz-acts{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.fz-cta{background:#5ce6d0;color:#071b18;border:1px solid #5ce6d0;border-radius:var(--w1);padding:5px 11px;font-size:13px;font-weight:700;font-style:italic}
+.fz-subbtn{background:var(--card-2);color:var(--ink);border:1px solid rgba(255,255,255,.15);border-radius:var(--w1);padding:5px 9px;font-size:12.5px;font-style:italic}
+
+/* === FAHMZY PUSTAKA CARD POLISH (423360 STYLE + TOSKA/ITALIC) === */
+.fz-card,
+.fz-card *{
+  -webkit-user-select:none;
+  user-select:none;
+}
+.fz-p-sub{
+  font-size:13px;
+  color:var(--mute);
+  margin-top:2px;
+}
+.fz-p-ago{
+  font-size:12px;
+  color:var(--mute);
+  font-style:italic;
+  margin-top:2px;
+}
+.fz-p-row-act{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:8px;
+}
+/* === FAHMZY TOUCH & PUSTAKA FIX (LOCAL ONLY) === */
+.fz-card,
+.fz-card *,
+.fz-p-sub,
+.fz-p-ago,
+.fz-chline,
+.fz-desc{
+  -webkit-user-select:none !important;
+  user-select:none !important;
+  -webkit-touch-callout:none !important;
+}
+.fz-p-sub{
+  font-size:13px;
+  color:var(--mute);
+  margin-top:2px;
+}
+.fz-p-ago{
+  font-size:12px;
+  color:var(--mute);
+  font-style:italic;
+  margin-top:2px;
+}
+.fz-p-row-act{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:8px;
+}
+
+
+/* === FAHMZY BK3D LOADING SCREEN === */
+.bk3d{--w:min(40vw,210px);--h:calc(var(--w)*1.41);position:fixed;inset:0;z-index:99999;background:rgba(11,17,20,.94);backdrop-filter:blur(8px);color:#64d8cb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;overflow:hidden;opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}
+.bk3d.fz-hide{opacity:0;visibility:hidden;pointer-events:none}
+.bk3d.nt *{transition:none!important}
+.bk3d .stage{position:relative;width:100%;height:calc(var(--h)*1.5);perspective:1100px}
+.bk3d .cam{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:75% 50%;transform:scale(var(--z,.85));transition:transform .9s ease,opacity 1s}
+.bk3d .cam.zoom{transform:scale(3.4);opacity:0;transition:transform 1.1s cubic-bezier(.6,0,.9,.5),opacity .9s ease .2s}
+.bk3d .book{position:absolute;left:50%;top:50%;width:calc(var(--w)*2);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)*-1);transform-style:preserve-3d;animation:bksw 6s ease-in-out infinite}
+@keyframes bksw{0%,100%{transform:rotateX(8deg) rotateZ(-2.5deg)}50%{transform:rotateX(14deg) rotateZ(2.5deg)}}
+.bk3d .shift{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+.bk3d .shift.closed{transform:translateX(calc(var(--w)/-2))}
+.bk3d .cv{position:absolute;top:-5px;bottom:-5px;width:calc(var(--w) + 5px);background:#1d4a3f;border:2px solid #16140f;border-radius:3px;transform:translateZ(-3px);box-shadow:0 12px 22px rgba(0,0,0,.35);transition:opacity .6s}
+.bk3d .cvl{left:-5px}
+.bk3d .cvr{right:-5px}
+.bk3d .shift.closed .cvl{opacity:0}
+.bk3d .p{position:absolute;left:50%;top:0;width:var(--w);height:var(--h);transform-origin:left center;transform-style:preserve-3d;transform:translateZ(var(--zr)) rotateY(0deg);transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+.bk3d .p.on{transform:translateZ(var(--zl)) rotateY(-180deg)}
+.bk3d .f,.bk3d .k{position:absolute;inset:0;backface-visibility:hidden;background:#f7f1e1;border:2px solid #16140f;padding:7px;display:grid;gap:5px;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr}
+.bk3d .k{transform:rotateY(180deg)}
+.bk3d .f{--c:var(--hu)}
+.bk3d .k{--c:var(--gu)}
+.bk3d .g i{border:2.5px solid #2a2118;border-radius:2px;background:radial-gradient(ellipse 24% 17% at var(--bx,28%) var(--by,26%),#fff 96%,transparent 100%),linear-gradient(165deg,hsl(calc(var(--c) + var(--o,0)) 42% 74%),hsl(calc(var(--c) + var(--o,0) + 35) 38% 52%))}
+.bk3d .g i:nth-child(1){grid-column:1/3;--o:0;--bx:72%}
+.bk3d .g i:nth-child(2){grid-row:2/4;--o:50;--bx:35%;--by:20%}
+.bk3d .g i:nth-child(3){--o:110;--bx:60%}
+.bk3d .g i:nth-child(4){--o:170;--bx:40%;--by:60%}
+.bk3d .f::after,.bk3d .k::after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity 1s}
+.bk3d .f::after{opacity:0;background:linear-gradient(to right,rgba(0,0,0,.4),transparent 60%)}
+.bk3d .k::after{opacity:1;background:linear-gradient(to left,rgba(0,0,0,.35),transparent 60%)}
+.bk3d .p.on .f::after{opacity:1}
+.bk3d .p.on .k::after{opacity:0}
+.bk3d .cov .f{display:block;padding:0;background:radial-gradient(circle at 50% 64%,#e9c46a 0 20%,transparent 21%),linear-gradient(150deg,#2f6b5b,#1d4a3f)}
+.bk3d .cov .f::before{content:"FAHMZY";position:absolute;top:18px;left:0;right:0;text-align:center;font:800 calc(var(--w)*.17)/1 Georgia,serif;letter-spacing:2px;color:#f7f1e1}
+.bk3d .cov .k{display:block;background:repeating-linear-gradient(45deg,#e8dcc0 0 6px,#dfd1b0 6px 12px)}
+.bk3d .bar{width:calc(var(--w)*2);height:12px;border:2px solid currentColor;border-radius:8px;overflow:hidden}
+.bk3d .bar i{display:block;height:100%;width:0;background:currentColor;transition:width .35s linear}
+.bk3d .lbl{width:calc(var(--w)*2);display:flex;justify-content:space-between;font:700 13px ui-monospace,Menlo,monospace;color:#e2e8f0}
+
+
+/* === FAHMZY BK3D PROGRESS BAR FILL FIX === */
+.bk3d .bar{
+  position:relative!important;
+  width:calc(var(--w)*2)!important;
+  height:14px!important;
+  padding:2px!important;
+  background:rgba(100,216,203,.14)!important;
+  border:2px solid #64d8cb!important;
+  border-radius:999px!important;
+  box-shadow:0 0 14px rgba(100,216,203,.22)!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+.bk3d .bar > i,
+.bk3d #bkf{
+  display:block!important;
+  height:100%!important;
+  min-height:6px!important;
+  border-radius:999px!important;
+  background:linear-gradient(90deg,#1d4a3f 0%,#2dd4bf 45%,#64d8cb 80%,#e9c46a 100%)!important;
+  box-shadow:0 0 10px rgba(100,216,203,.65)!important;
+  transition:width .28s ease-out!important;
+}

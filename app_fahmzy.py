@@ -156,7 +156,7 @@ def _sanitize_gh_folder_name(name):
 def _build_pure_github_index():
     import os, re as _re, time as _t, urllib.request as _ur, urllib.parse as _up, json as _js
     now = _t.time()
-    if _GH_PURE_CACHE["payload"] is not None and now - _GH_PURE_CACHE["ts"] < 120:
+    if _GH_PURE_CACHE["payload"] is not None and now - _GH_PURE_CACHE["ts"] < 10:
         return _GH_PURE_CACHE["payload"]
 
     tok = os.environ.get("GITHUB_TOKEN", "").strip()
@@ -324,6 +324,15 @@ def _build_pure_github_index():
     _GH_PURE_CACHE["ts"] = now
     _GH_PURE_CACHE["payload"] = payload
     return payload
+# === FAHMZY GH PURE CACHE FAST SYNC ===
+def fz_invalidate_gh_cache():
+    try:
+        if "_GH_PURE_CACHE" in globals() and isinstance(globals()["_GH_PURE_CACHE"], dict):
+            globals()["_GH_PURE_CACHE"]["ts"] = 0
+            globals()["_GH_PURE_CACHE"]["payload"] = None
+    except Exception:
+        pass
+
 def handle_shinigami_proxy(raw_path):
     parsed_u = _uparse.urlsplit(raw_path)
     clean = _uparse.unquote(parsed_u.path)
@@ -1355,6 +1364,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
     def do_GET(self):
+        if _fz_serve_komik_api(self): return
         if _fahmzy_handle_border_get(self): return
         if urllib.parse.urlparse(self.path).path.startswith('/api/forum/'):
             return _handle_forum_api(self, 'GET', self.path)
@@ -1578,6 +1588,43 @@ def _fahmzy_handle_border_get(handler):
         return True
     handler.send_bytes(404, b"Border tidak ditemukan", "text/plain; charset=utf-8")
     return True
+
+# === FAHMZY LIVE KOMIK API HOOK (LOCAL ONLY) ===
+def _fz_serve_komik_api(handler):
+    import json as _j
+    import urllib.parse as _up
+    raw_path = getattr(handler, "path", "") or ""
+    parsed = _up.urlparse(raw_path)
+    path_only = parsed.path or ""
+    if path_only not in ("/api/komik", "/api/index.json", "/index.json"):
+        return False
+    qs = _up.parse_qs(parsed.query or "")
+    if qs.get("refresh", [""])[0].lower() in ("1", "true", "yes"):
+        try:
+            _GH_PURE_CACHE["ts"] = 0
+            _GH_PURE_CACHE["payload"] = None
+        except Exception:
+            pass
+    try:
+        payload = _build_pure_github_index()
+        if isinstance(payload, str):
+            payload = payload.encode("utf-8")
+        handler.send_response(200)
+        handler.send_header("Content-Type", "application/json; charset=utf-8")
+        handler.send_header("Cache-Control", "no-store, max-age=0")
+        handler.send_header("Content-Length", str(len(payload)))
+        handler.end_headers()
+        handler.wfile.write(payload)
+        return True
+    except Exception as e:
+        err_body = _j.dumps({"error": str(e)}).encode("utf-8")
+        handler.send_response(502)
+        handler.send_header("Content-Type", "application/json; charset=utf-8")
+        handler.send_header("Content-Length", str(len(err_body)))
+        handler.end_headers()
+        handler.wfile.write(err_body)
+        return True
+# === END FAHMZY LIVE KOMIK API HOOK ===
 
 def _fahmzy_handle_border_post(handler):
     import urllib.parse

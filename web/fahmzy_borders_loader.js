@@ -458,6 +458,4 @@
     injectCss();
     document.querySelectorAll(".fz-av-overlay").forEach((el) => el.remove());
   });
-    });
-  });
 })();
