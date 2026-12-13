@@ -110,6 +110,30 @@
     });
   }
 
+
+  function normalizeChapterPages(rawPages, folderName, chapNum, chapId) {
+    var arr = Array.isArray(rawPages) ? rawPages.slice() : [];
+    if (arr.length > 2) {
+      arr = arr.slice(1, -1);
+    } else if (arr.length > 0) {
+      arr = [];
+    }
+    var fldEnc = encodeRelPath(String(folderName || ""));
+    var cpEnc = encodeURIComponent(String(folderName || ("cp" + (chapNum || 1))));
+    var cidEnc = encodeURIComponent(String(chapId || ""));
+    return arr.map(function (item) {
+      var s = String(item == null ? "" : item).trim();
+      if (!s) return "";
+      if (/^(https?:)?\/\//i.test(s) || s.indexOf("/") === 0 || s.indexOf("data:") === 0) {
+        return mapRepoUrl(s);
+      }
+      if (fldEnc) {
+        return RAW_API + "/komik/" + fldEnc + "/Chapter/" + cpEnc + "/" + encodeURIComponent(s);
+      }
+      return RAW_API + "/chapter/" + cidEnc + "/" + encodeURIComponent(s);
+    }).filter(Boolean);
+  }
+
   function buildIndexFromGitHub() {
     if (cachedIndexPromise) return cachedIndexPromise;
     cachedIndexPromise = (async function () {
@@ -163,7 +187,10 @@
           chapters = infoData.chapters.map(function (c, idx) {
             var cpFolder = String(c.folder || ("cp" + (c.chapter_number || (idx + 1)))).trim();
             var cpKey = cpFolder.toLowerCase();
-            var imgs = chapFilesMap[cpKey] || [];
+            var rawPageList = Array.isArray(c.pages) && c.pages.length ? c.pages : (Array.isArray(c.images) && c.images.length ? c.images : null);
+            var imgs = rawPageList
+              ? normalizeChapterPages(rawPageList, fld, c.chapter_number || (idx + 1), c.chapter_id || c.id || "")
+              : (chapFilesMap[cpKey] || []);
             var num = c.chapter_number != null ? c.chapter_number : (idx + 1);
             return Object.assign({}, c, {
               id: slug + "-" + cpKey,
@@ -175,7 +202,7 @@
               label: c.label || ("Chapter " + num),
               title: c.label || ("Chapter " + num),
               folder: cpFolder,
-              total_pages: c.total_pages || imgs.length,
+              total_pages: imgs.length || c.total_pages || 0,
               pages: imgs,
               images: imgs
             });
