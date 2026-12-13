@@ -1,0 +1,356 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100vw;
+    height: 100dvh; /* Menggunakan dvh agar pas di layar HP tanpa tertutup toolbar Chrome */
+    overflow: hidden;
+    background-color: #120a06;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+}
+
+.gemini-layout {
+    display: flex;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    position: relative;
+    max-width: 1200px; /* Batasi lebar maksimal di layar besar/laptop */
+    margin: 0 auto;    /* Posisi di tengah layar besar */
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+/* Sidebar Slide Bar */
+.gemini-sidebar {
+    width: 260px;
+    height: 100dvh;
+    background-color: #1a100a;
+    border-right: 3px solid #3b2314;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+    flex-shrink: 0;
+    position: absolute;
+    top: 0;
+    left: -270px; /* Sembunyi secara bawaan */
+    z-index: 100;
+    transition: left 0.3s ease;
+}
+
+.gemini-sidebar.active {
+    left: 0; /* Slide masuk */
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.sidebar-logo {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: #ffeb3b;
+}
+
+.sidebar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 90;
+    display: none;
+}
+
+.sidebar-overlay.active {
+    display: block;
+}
+
+.sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.new-chat-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #3b2314;
+    border: 2px solid #5d4037;
+    color: #ffeb3b;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    cursor: pointer;
+    width: 100%;
+}
+
+.new-chat-btn:hover {
+    background-color: #4e2e1a;
+}
+
+.recent-section {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 50vh;
+}
+
+.recent-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #ffccbc;
+    padding-left: 4px;
+}
+
+.recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.recent-item, .bottom-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background-color: #26160c;
+    border-radius: 4px;
+    color: #ffccbc;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.recent-item.active, .recent-item:hover, .bottom-item:hover {
+    background-color: #3b2314;
+    border-color: #5d4037;
+    color: #ffeb3b;
+}
+
+.sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 2px solid #3b2314;
+    padding-top: 10px;
+}
+
+.user-info {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: #ffeb3b;
+    padding: 4px;
+}
+
+/* Main Content */
+.gemini-main {
+    flex: 1;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: #120a06;
+    overflow: hidden;
+    width: 100%;
+}
+
+.gemini-header {
+    background-color: #3b2314;
+    border-bottom: 3px solid #1a100a;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#aiModelSelect {
+    background-color: #26160c;
+    color: #ffccbc;
+    border: 2px solid #5d4037;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    outline: none;
+    cursor: pointer;
+}
+
+.server-badge {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    color: #ffccbc;
+}
+
+/* Area Chat (Fleksibel mengisi ruang tengah) */
+.chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background-color: #1f120a;
+    margin: 10px;
+    border: 2px solid #3b2314;
+    border-radius: 8px;
+}
+
+.message {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    max-width: 85%;
+}
+
+.ai-message {
+    align-self: flex-start;
+}
+
+.user-message {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.ai-icon {
+    color: #ffeb3b;
+    background-color: #3b2314;
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid #5d4037;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.message-content {
+    background-color: #3b2314;
+    color: #ffccbc;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-left: 3px solid #ffeb3b;
+    word-break: break-word;
+}
+
+.user-message .message-content {
+    background-color: #0d47a1;
+    color: #ffffff;
+    border-left: none;
+    border-right: 3px solid #64b5f6;
+}
+
+.attached-img-render {
+    max-width: 200px;
+    border-radius: 6px;
+    border: 2px solid #ffeb3b;
+    margin-top: 8px;
+    display: block;
+}
+
+/* Preview Lampiran */
+.attachment-preview {
+    margin: 0 16px;
+    padding: 6px 10px;
+    background-color: #26160c;
+    border: 1px dashed #ffeb3b;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #ffeb3b;
+    width: fit-content;
+}
+
+.remove-attach-btn {
+    background: none;
+    border: none;
+    color: #e53935;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+/* Input Box Bawah (Dikunci agar ukurannya stabil dan tidak terpotong) */
+.input-container {
+    padding: 10px 16px 14px 16px;
+    background-color: #120a06;
+    flex-shrink: 0;
+}
+
+.input-box {
+    display: flex;
+    align-items: center;
+    background-color: #26160c;
+    border: 2px solid #5d4037;
+    border-radius: 8px;
+    padding: 4px 8px;
+    gap: 6px;
+}
+
+.input-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 13px;
+    outline: none;
+    padding: 10px 6px;
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: #ffeb3b;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 4px;
+}
+
+.icon-btn:hover {
+    background-color: #3b2314;
+}
+
+.send-btn {
+    color: #66bb6a;
+}
+
+.recording-active {
+    color: #e53935 !important;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.5; }
+}
+
+.disclaimer {
+    text-align: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    color: #8d6e63;
+    margin-top: 8px;
+}
