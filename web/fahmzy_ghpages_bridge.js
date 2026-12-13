@@ -160,8 +160,8 @@
             var imgs = chapFilesMap[cpKey] || [];
             var num = c.chapter_number != null ? c.chapter_number : (idx + 1);
             return Object.assign({}, c, {
-              id: String(c.chapter_id || cpFolder),
-              chapter_id: String(c.chapter_id || cpFolder),
+              id: slug + "-" + cpKey,
+              chapter_id: slug + "-" + cpKey,
               chapter_number: num,
               ch: num,
               num: num,
@@ -201,12 +201,12 @@
 
         var title = String(infoData.title || infoData.judul || fld.replace(/[-_]+/g, " ")).trim();
         var slug = fld.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        var realId = String(infoData.manga_id || infoData.id || infoData.uuid || slug).trim();
+        var realId = slug; // ID murni dari folder repo sendiri, tanpa ID Shinigami
         var coverUrl = cov ? (RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(cov)) : "";
         return Object.assign({}, infoData, {
           id: realId,
-          manga_id: realId,
-          uuid: realId,
+          manga_id: slug,
+          uuid: slug,
           slug: slug,
           title: title,
           folder: fld,
