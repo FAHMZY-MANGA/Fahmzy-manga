@@ -13,3 +13,5 @@ api/border/
 nohup.out
 _arsip_proyek/
 _backup_sebelum_rapi/
+.tmp_catalog_state.json
+*.log

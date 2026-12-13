@@ -1,3 +1,230 @@
+
+window.__FAHMZY_CLEAN_PAGES__ = window.__FAHMZY_CLEAN_PAGES__ || function (list) {
+  if (!Array.isArray(list)) return [];
+  var junkRe = /(?:page-\d+-999-|page-0001-000-|(?:^|[/_-])(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|credit(?:s)?|donate|donasi|telegram|discord|whatsapp|wa)(?:[._-]|$))/i;
+  var seen = {};
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var u = typeof list[i] === "string" ? list[i].trim() : String((list[i] && (list[i].url || list[i].src || list[i].image)) || "").trim();
+    if (!u || seen[u] || junkRe.test(u) || /\.gif(?:\?|$)|adeb47|bonus|deposit|gacor|judol|slot/i.test(u)) continue;
+    seen[u] = true;
+    out.push(u);
+  }
+  return out;
+};
+window.__FAHMZY_IMG_LOAD__ = window.__FAHMZY_IMG_LOAD__ || function () {};
+
+
+window.__FAHMZY_IMG_ERR__ = function (img) {
+  if (!img || img.dataset.fhErr) return;
+  img.dataset.fhErr = "1";
+  img.style.display = "none";
+};
+
+
+window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
+  try {
+    var r = await fetch("./fahmzy_local_catalog.json?v=gh78", { cache: "no-store" });
+    if (!r.ok) return [];
+    var d = await r.json();
+    return Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : []);
+  } catch (e) {
+    return [];
+  }
+};
+
+/* === FAHMZY GITHUB PAGES STATIC API SHIM === */
+(function () {
+  if (window.__fzGhPagesShim) return;
+  window.__fzGhPagesShim = true;
+  var isGhPages = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0;
+  if (!isGhPages) return;
+  window.__FZ_BASE_PATH = "/Fahmzy-manga";
+  var rawApiBase = "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api";
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  if (origFetch) {
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+      if (url.indexOf("/repo-api/") === 0) {
+        url = rawApiBase + url.slice("/repo-api".length);
+        input = url;
+      } else if (url.indexOf("/repo-api/") === 0) {
+        url = rawApiBase + url.slice("/repo-api".length);
+        input = url;
+      }
+      return origFetch(input, init);
+    };
+  }
+})();
+
+
+/* === FAHMZY BK3D LOADING CONTROLLER === */
+(function () {
+  if (window.__fzBk3dInstalled) return;
+  window.__fzBk3dInstalled = true;
+
+  var html = '<div class="bk3d" id="fzBk3d">' +
+    '<div class="stage"><div class="cam" id="bkc"><div class="book"><div class="shift closed" id="bks">' +
+    '<div class="cv cvl"></div><div class="cv cvr"></div>' +
+    '<div class="p cov" style="--zr:4.5px;--zl:0.0px;--hu:0;--gu:150"><div class="f"></div><div class="k"></div></div>' +
+    '<div class="p" style="--zr:4.0px;--zl:0.5px;--hu:47;--gu:197"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
+    '<div class="p" style="--zr:3.5px;--zl:1.0px;--hu:94;--gu:244"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
+    '<div class="p" style="--zr:3.0px;--zl:1.5px;--hu:141;--gu:291"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
+    '<div class="p" style="--zr:2.5px;--zl:2.0px;--hu:188;--gu:338"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
+    '<div class="p" style="--zr:2.0px;--zl:2.5px;--hu:235;--gu:25"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
+    '<div class="p" style="--zr:1.5px;--zl:3.0px;--hu:282;--gu:72"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
+    '<div class="p" style="--zr:1.0px;--zl:3.5px;--hu:329;--gu:119"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
+    '<div class="p" style="--zr:0.5px;--zl:4.0px;--hu:16;--gu:166"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
+    '</div></div></div></div>' +
+    '<div class="bar"><i id="bkf"></i></div>' +
+    '<div class="lbl"><span id="bkt">Menyiapkan buku...</span><span id="bkp">0%</span></div>' +
+    '</div>';
+
+  var activeFetches = 0;
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  if (origFetch) {
+    window.fetch = function () {
+      activeFetches++;
+      return origFetch.apply(null, arguments).finally(function () {
+        activeFetches = Math.max(0, activeFetches - 1);
+      });
+    };
+  }
+
+  function triggerBottomHomeRender() {
+    try {
+      window.dispatchEvent(new Event("resize"));
+      window.dispatchEvent(new Event("scroll"));
+      if (typeof window.fzRenderHomeSections === "function") window.fzRenderHomeSections();
+    } catch (e) {}
+  }
+
+  function mount() {
+    if (document.getElementById("fzBk3d") || !document.body) return;
+    document.body.insertAdjacentHTML("afterbegin", html);
+
+    var pg = document.querySelectorAll(".bk3d .p"),
+        root = document.querySelector(".bk3d"),
+        cam = document.getElementById("bkc"),
+        sh = document.getElementById("bks"),
+        f = document.getElementById("bkf"),
+        p = document.getElementById("bkp"),
+        t = document.getElementById("bkt"),
+        n = pg.length - 1,
+        s = 0,
+        stepTimer = null,
+        pollTimer = null,
+        maxTimer = null,
+        bootPlayed = false;
+
+    function set(v, m) {
+      if (f) f.style.width = v + "%";
+      if (p) p.textContent = Math.round(v) + "%";
+      if (t) t.textContent = m;
+    }
+
+    function clearTimers() {
+      if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (maxTimer) { clearTimeout(maxTimer); maxTimer = null; }
+    }
+
+    function step() {
+      if (s === 0) {
+        sh.classList.remove("closed");
+        pg[0].classList.add("on");
+        set(14, "Membuka buku...");
+      } else if (s <= n) {
+        pg[s].classList.add("on");
+        cam.style.setProperty("--z", (.85 + .3 * s / n).toFixed(2));
+        set(Math.min(94, 14 + (s / n) * 80), "Membuka halaman " + s + "/" + n);
+      } else {
+        set(96, "Merender halaman...");
+      }
+      s++;
+    }
+
+    function isHomeFullyRendered() {
+      var app = document.getElementById("app") || document.body;
+      if (!app) return true;
+      if (activeFetches > 0 && (app.querySelectorAll("img").length < 2)) return false;
+      var imgs = Array.prototype.slice.call(app.querySelectorAll("img"));
+      if (imgs.length === 0) return true;
+      var checkImgs = imgs.slice(0, 6);
+      for (var i = 0; i < checkImgs.length; i++) {
+        var im = checkImgs[i];
+        if (!im.getAttribute("src")) continue;
+        if (!im.complete) return false;
+      }
+      return true;
+    }
+
+    window.fzHideLoading = function () {
+      clearTimers();
+      triggerBottomHomeRender();
+      cam.classList.add("zoom");
+      set(100, "Selesai!");
+      setTimeout(function () {
+        root.classList.add("fz-hide");
+        triggerBottomHomeRender();
+        setTimeout(function () {
+          if (root && root.parentNode) root.parentNode.removeChild(root);
+        }, 400);
+      }, 420);
+    };
+
+    // Hanya jalankan sekali saat web pertama kali dibuka
+    if (!bootPlayed) {
+      bootPlayed = true;
+      step();
+      stepTimer = setInterval(step, 300);
+
+      var startedAt = Date.now();
+      pollTimer = setInterval(function () {
+        if ((Date.now() - startedAt) < 1200) return;
+        if (isHomeFullyRendered()) {
+          window.fzHideLoading();
+        }
+      }, 180);
+
+      maxTimer = setTimeout(function () {
+        window.fzHideLoading();
+      }, 10000);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+})();
+
+/* === FAHMZY LIVE GH SYNC HOOK === */
+(function () {
+  if (window.__fzLiveGhSyncInstalled) return;
+  window.__fzLiveGhSyncInstalled = true;
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  if (origFetch) {
+    window.fetch = function (input, init) {
+      try {
+        var urlStr = typeof input === "string" ? input : (input && input.url) || "";
+        if (/(\/api\/komik|index\.json)/i.test(urlStr) && urlStr.indexOf("shngm") === -1) {
+          var sep = urlStr.indexOf("?") === -1 ? "?" : "&";
+          if (urlStr.indexOf("refresh=") === -1) {
+            urlStr = urlStr + sep + "refresh=1&_t=" + Date.now();
+          } else {
+            urlStr = urlStr + "&_t=" + Date.now();
+          }
+          var nextInit = Object.assign({}, init || {}, { cache: "no-store" });
+          return origFetch(urlStr, nextInit);
+        }
+      } catch (e) {}
+      return origFetch(input, init);
+    };
+  }
+})();
+
 window.syncHomeSections = window.syncHomeSections || function () {};
 function syncHomeSections() {}
 window.addEventListener("error", function (ev) {
@@ -76,62 +303,62 @@ function fzRenderFrameOverlay(container, frameObj) {
 
   var FRAMES = [
   { id: 'fr-none', name: 'Tanpa bingkai', tier: 'free', thumb: '', image: '', locked: false },
-  { id: 'fz-angry', name: 'Angry', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/angry_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/angry_static.png', locked: false },
-  { id: 'fz-cat-ears', name: 'Cat Ears', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cat-ears_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cat-ears_static.png', locked: false },
-  { id: 'fz-death-s-edge', name: 'Death\'s Edge', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/death-s-edge_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/death-s-edge_static.png', locked: false },
-  { id: 'fz-fox-hat', name: 'Fox Hat', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/fox-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/fox-hat_static.png', locked: false },
-  { id: 'fz-frog-hat', name: 'Frog Hat', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/frog-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/frog-hat_static.png', locked: false },
-  { id: 'fz-i-m-a-clown', name: 'I\'m a Clown', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/i-m-a-clown_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/i-m-a-clown_static.png', locked: false },
-  { id: 'fz-in-love', name: 'In Love', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/in-love_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/in-love_static.png', locked: false },
-  { id: 'fz-soul-leaving-body', name: 'Soul Leaving Body', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/soul-leaving-body_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/soul-leaving-body_static.png', locked: false },
-  { id: 'fz-starry-eyed', name: 'Starry Eyed', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/starry-eyed_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/starry-eyed_static.png', locked: false },
-  { id: 'fz-sweat-drops', name: 'Sweat Drops', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/sweat-drops_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/sweat-drops_static.png', locked: false },
-  { id: 'fz-astronaut-helmet', name: 'Astronaut Helmet', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/astronaut-helmet_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/astronaut-helmet_anim.png', locked: false },
-  { id: 'fz-bunny-zzzs', name: 'Bunny Zzzs', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/bunny-zzzs_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/bunny-zzzs_anim.png', locked: false },
-  { id: 'fz-cat-ear-headset', name: 'Cat Ear Headset', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cat-ear-headset_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cat-ear-headset_anim.png', locked: false },
-  { id: 'fz-cybernetic', name: 'Cybernetic', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cybernetic_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cybernetic_anim.png', locked: false },
-  { id: 'fz-dog', name: 'Dog', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/dog_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/dog_anim.png', locked: false },
-  { id: 'fz-eldritch-ring', name: 'Eldritch Ring', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/eldritch-ring_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/eldritch-ring_anim.png', locked: false },
-  { id: 'fz-flaming-sword', name: 'Flaming Sword', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/flaming-sword_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/flaming-sword_anim.png', locked: false },
-  { id: 'fz-ghosts', name: 'Ghosts', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ghosts_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ghosts_anim.png', locked: false },
-  { id: 'fz-hood-dark', name: 'Hood Dark', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/hood-dark_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/hood-dark_anim.png', locked: false },
-  { id: 'fz-magic-portal-blue', name: 'Magic Portal Blue', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/magic-portal-blue_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/magic-portal-blue_anim.png', locked: false },
-  { id: 'fz-phoenix', name: 'Phoenix', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/phoenix_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/phoenix_anim.png', locked: false },
-  { id: 'fz-pipedream', name: 'Pipedream', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/pipedream_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/pipedream_anim.png', locked: false },
-  { id: 'fz-rift-butterfly', name: 'Rift Butterfly', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/rift-butterfly_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/rift-butterfly_anim.png', locked: false },
-  { id: 'fz-sakura-ink', name: 'Sakura Ink', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/sakura-ink_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/sakura-ink_anim.png', locked: false },
-  { id: 'fz-slither-n-snack', name: 'Slither \'n\' Snack', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/slither-n-snack_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/slither-n-snack_anim.png', locked: false },
-  { id: 'fz-snowfall', name: 'Snowfall', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/snowfall_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/snowfall_anim.png', locked: false },
-  { id: 'fz-straw-hat', name: 'Straw Hat', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/straw-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/straw-hat_anim.png', locked: false },
-  { id: 'fz-torgal-puppy', name: 'Torgal Puppy', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/torgal-puppy_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/torgal-puppy_anim.png', locked: false },
-  { id: 'fz-akuma', name: 'Akuma', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/akuma_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/akuma_anim.png', locked: false },
-  { id: 'fz-arcane-sigil', name: 'Arcane Sigil', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/arcane-sigil_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/arcane-sigil_anim.png', locked: false },
-  { id: 'fz-chun-li', name: 'Chun-Li', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/chun-li_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/chun-li_anim.png', locked: false },
-  { id: 'fz-clyde-invaders', name: 'Clyde Invaders', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/clyde-invaders_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/clyde-invaders_anim.png', locked: false },
-  { id: 'fz-feelin-awe', name: 'Feelin\' Awe', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-awe_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-awe_anim.png', locked: false },
-  { id: 'fz-feelin-nervous', name: 'Feelin\' Nervous', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-nervous_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-nervous_anim.png', locked: false },
-  { id: 'fz-feelin-panic', name: 'Feelin\' Panic', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-panic_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-panic_anim.png', locked: false },
-  { id: 'fz-feelin-scrumptious', name: 'Feelin\' Scrumptious', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-scrumptious_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-scrumptious_anim.png', locked: false },
-  { id: 'fz-fishbones', name: 'Fishbones', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/fishbones_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/fishbones_anim.png', locked: false },
-  { id: 'fz-implant', name: 'Implant', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/implant_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/implant_anim.png', locked: false },
-  { id: 'fz-joystick', name: 'Joystick', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/joystick_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/joystick_anim.png', locked: false },
-  { id: 'fz-ken', name: 'Ken', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ken_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ken_anim.png', locked: false },
-  { id: 'fz-lamball', name: 'Lamball', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/lamball_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/lamball_anim.png', locked: false },
-  { id: 'fz-m-bison', name: 'M. Bison', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/m-bison_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/m-bison_anim.png', locked: false },
-  { id: 'fz-mallow-jump', name: 'Mallow Jump', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/mallow-jump_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/mallow-jump_anim.png', locked: false },
-  { id: 'fz-mech-flora', name: 'Mech Flora', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/mech-flora_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/mech-flora_anim.png', locked: false },
-  { id: 'fz-omen-s-cowl', name: 'Omen\'s Cowl', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/omen-s-cowl_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/omen-s-cowl_anim.png', locked: false },
-  { id: 'fz-powered-by-shimmer', name: 'Powered By Shimmer', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/powered-by-shimmer_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/powered-by-shimmer_anim.png', locked: false },
-  { id: 'fz-rainy-mood', name: 'Rainy Mood', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/rainy-mood_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/rainy-mood_anim.png', locked: false },
-  { id: 'fz-ryu', name: 'Ryu', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ryu_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ryu_anim.png', locked: false },
-  { id: 'fz-tga-controller', name: 'TGA Controller', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/tga-controller_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/tga-controller_anim.png', locked: false },
-  { id: 'fz-the-anomaly', name: 'The Anomaly', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-anomaly_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-anomaly_anim.png', locked: false },
-  { id: 'fz-the-atlas-gauntlets', name: 'The Atlas Gauntlets', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-atlas-gauntlets_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-atlas-gauntlets_anim.png', locked: false },
-  { id: 'fz-the-hexcore', name: 'The Hexcore', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-hexcore_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-hexcore_anim.png', locked: false },
-  { id: 'fz-timekeeper-s-clock', name: 'Timekeeper\'s Clock', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/timekeeper-s-clock_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/timekeeper-s-clock_anim.png', locked: false },
-  { id: 'fz-valorant-champions-2024', name: 'Valorant Champions 2024', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/valorant-champions-2024_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/valorant-champions-2024_anim.png', locked: false },
-  { id: 'fz-wingman-s-got-it', name: 'Wingman\'s Got It', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/wingman-s-got-it_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/wingman-s-got-it_anim.png', locked: false },
-  { id: 'fz-yoru-dimensional-drift', name: 'Yoru Dimensional Drift', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/yoru-dimensional-drift_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/yoru-dimensional-drift_anim.png', locked: false }
+  { id: 'fz-angry', name: 'Angry', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/angry_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/angry_static.png', locked: false },
+  { id: 'fz-cat-ears', name: 'Cat Ears', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cat-ears_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cat-ears_static.png', locked: false },
+  { id: 'fz-death-s-edge', name: 'Death\'s Edge', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/death-s-edge_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/death-s-edge_static.png', locked: false },
+  { id: 'fz-fox-hat', name: 'Fox Hat', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/fox-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/fox-hat_static.png', locked: false },
+  { id: 'fz-frog-hat', name: 'Frog Hat', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/frog-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/frog-hat_static.png', locked: false },
+  { id: 'fz-i-m-a-clown', name: 'I\'m a Clown', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/i-m-a-clown_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/i-m-a-clown_static.png', locked: false },
+  { id: 'fz-in-love', name: 'In Love', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/in-love_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/in-love_static.png', locked: false },
+  { id: 'fz-soul-leaving-body', name: 'Soul Leaving Body', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/soul-leaving-body_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/soul-leaving-body_static.png', locked: false },
+  { id: 'fz-starry-eyed', name: 'Starry Eyed', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/starry-eyed_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/starry-eyed_static.png', locked: false },
+  { id: 'fz-sweat-drops', name: 'Sweat Drops', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/sweat-drops_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/sweat-drops_static.png', locked: false },
+  { id: 'fz-astronaut-helmet', name: 'Astronaut Helmet', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/astronaut-helmet_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/astronaut-helmet_anim.png', locked: false },
+  { id: 'fz-bunny-zzzs', name: 'Bunny Zzzs', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/bunny-zzzs_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/bunny-zzzs_anim.png', locked: false },
+  { id: 'fz-cat-ear-headset', name: 'Cat Ear Headset', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cat-ear-headset_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cat-ear-headset_anim.png', locked: false },
+  { id: 'fz-cybernetic', name: 'Cybernetic', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cybernetic_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cybernetic_anim.png', locked: false },
+  { id: 'fz-dog', name: 'Dog', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/dog_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/dog_anim.png', locked: false },
+  { id: 'fz-eldritch-ring', name: 'Eldritch Ring', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/eldritch-ring_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/eldritch-ring_anim.png', locked: false },
+  { id: 'fz-flaming-sword', name: 'Flaming Sword', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/flaming-sword_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/flaming-sword_anim.png', locked: false },
+  { id: 'fz-ghosts', name: 'Ghosts', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ghosts_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ghosts_anim.png', locked: false },
+  { id: 'fz-hood-dark', name: 'Hood Dark', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/hood-dark_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/hood-dark_anim.png', locked: false },
+  { id: 'fz-magic-portal-blue', name: 'Magic Portal Blue', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/magic-portal-blue_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/magic-portal-blue_anim.png', locked: false },
+  { id: 'fz-phoenix', name: 'Phoenix', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/phoenix_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/phoenix_anim.png', locked: false },
+  { id: 'fz-pipedream', name: 'Pipedream', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/pipedream_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/pipedream_anim.png', locked: false },
+  { id: 'fz-rift-butterfly', name: 'Rift Butterfly', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/rift-butterfly_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/rift-butterfly_anim.png', locked: false },
+  { id: 'fz-sakura-ink', name: 'Sakura Ink', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/sakura-ink_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/sakura-ink_anim.png', locked: false },
+  { id: 'fz-slither-n-snack', name: 'Slither \'n\' Snack', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/slither-n-snack_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/slither-n-snack_anim.png', locked: false },
+  { id: 'fz-snowfall', name: 'Snowfall', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/snowfall_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/snowfall_anim.png', locked: false },
+  { id: 'fz-straw-hat', name: 'Straw Hat', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/straw-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/straw-hat_anim.png', locked: false },
+  { id: 'fz-torgal-puppy', name: 'Torgal Puppy', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/torgal-puppy_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/torgal-puppy_anim.png', locked: false },
+  { id: 'fz-akuma', name: 'Akuma', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/akuma_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/akuma_anim.png', locked: false },
+  { id: 'fz-arcane-sigil', name: 'Arcane Sigil', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/arcane-sigil_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/arcane-sigil_anim.png', locked: false },
+  { id: 'fz-chun-li', name: 'Chun-Li', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/chun-li_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/chun-li_anim.png', locked: false },
+  { id: 'fz-clyde-invaders', name: 'Clyde Invaders', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/clyde-invaders_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/clyde-invaders_anim.png', locked: false },
+  { id: 'fz-feelin-awe', name: 'Feelin\' Awe', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-awe_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-awe_anim.png', locked: false },
+  { id: 'fz-feelin-nervous', name: 'Feelin\' Nervous', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-nervous_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-nervous_anim.png', locked: false },
+  { id: 'fz-feelin-panic', name: 'Feelin\' Panic', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-panic_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-panic_anim.png', locked: false },
+  { id: 'fz-feelin-scrumptious', name: 'Feelin\' Scrumptious', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-scrumptious_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-scrumptious_anim.png', locked: false },
+  { id: 'fz-fishbones', name: 'Fishbones', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/fishbones_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/fishbones_anim.png', locked: false },
+  { id: 'fz-implant', name: 'Implant', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/implant_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/implant_anim.png', locked: false },
+  { id: 'fz-joystick', name: 'Joystick', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/joystick_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/joystick_anim.png', locked: false },
+  { id: 'fz-ken', name: 'Ken', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ken_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ken_anim.png', locked: false },
+  { id: 'fz-lamball', name: 'Lamball', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/lamball_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/lamball_anim.png', locked: false },
+  { id: 'fz-m-bison', name: 'M. Bison', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/m-bison_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/m-bison_anim.png', locked: false },
+  { id: 'fz-mallow-jump', name: 'Mallow Jump', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/mallow-jump_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/mallow-jump_anim.png', locked: false },
+  { id: 'fz-mech-flora', name: 'Mech Flora', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/mech-flora_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/mech-flora_anim.png', locked: false },
+  { id: 'fz-omen-s-cowl', name: 'Omen\'s Cowl', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/omen-s-cowl_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/omen-s-cowl_anim.png', locked: false },
+  { id: 'fz-powered-by-shimmer', name: 'Powered By Shimmer', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/powered-by-shimmer_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/powered-by-shimmer_anim.png', locked: false },
+  { id: 'fz-rainy-mood', name: 'Rainy Mood', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/rainy-mood_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/rainy-mood_anim.png', locked: false },
+  { id: 'fz-ryu', name: 'Ryu', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ryu_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ryu_anim.png', locked: false },
+  { id: 'fz-tga-controller', name: 'TGA Controller', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/tga-controller_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/tga-controller_anim.png', locked: false },
+  { id: 'fz-the-anomaly', name: 'The Anomaly', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-anomaly_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-anomaly_anim.png', locked: false },
+  { id: 'fz-the-atlas-gauntlets', name: 'The Atlas Gauntlets', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-atlas-gauntlets_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-atlas-gauntlets_anim.png', locked: false },
+  { id: 'fz-the-hexcore', name: 'The Hexcore', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-hexcore_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-hexcore_anim.png', locked: false },
+  { id: 'fz-timekeeper-s-clock', name: 'Timekeeper\'s Clock', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/timekeeper-s-clock_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/timekeeper-s-clock_anim.png', locked: false },
+  { id: 'fz-valorant-champions-2024', name: 'Valorant Champions 2024', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/valorant-champions-2024_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/valorant-champions-2024_anim.png', locked: false },
+  { id: 'fz-wingman-s-got-it', name: 'Wingman\'s Got It', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/wingman-s-got-it_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/wingman-s-got-it_anim.png', locked: false },
+  { id: 'fz-yoru-dimensional-drift', name: 'Yoru Dimensional Drift', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/yoru-dimensional-drift_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/yoru-dimensional-drift_anim.png', locked: false }
 ];
 
   var PRESET_AVAS = [
@@ -296,17 +523,23 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (!u) return '';
     var s = String(u).trim();
     if (!s) return '';
-    if (/^https?:\/\//i.test(s) || s.indexOf('/repo-api/') === 0 || s.indexOf('data:') === 0) return s;
-    var rel = s.replace(/^\/?api\//, '').replace(/^\.\//, '');
+    if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0) return s;
+    var isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0;
+    if (!isGh && s.indexOf('/repo-api/') === 0) return s;
+    var rel = s.replace(/^\/repo-api\//, '').replace(/^\/?api\//, '').replace(/^\.\//, '');
     if (sCtx && rel.indexOf('komik/') !== 0 && rel.indexOf('img/') !== 0) {
-      var fld = sCtx.folder || sCtx.title;
-      var cp = (cCtx && cCtx.id) ? cCtx.id : '';
+      var fld = sCtx.folder || sCtx.title || '';
+      var cp = (cCtx && (cCtx.folder || cCtx.id)) ? (cCtx.folder || cCtx.id) : '';
       if (rel.indexOf('Chapter/') === 0 || rel.indexOf('Label/') === 0) rel = 'komik/' + fld + '/' + rel;
       else if (cp && rel.indexOf(cp + '/') === 0) rel = 'komik/' + fld + '/Chapter/' + rel;
       else if (cp) rel = 'komik/' + fld + '/Chapter/' + cp + '/' + rel;
       else rel = 'komik/' + fld + '/' + rel;
     }
-    return '/repo-api/' + rel.split('/').map(encodeURIComponent).join('/');
+    var encPath = rel.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    if (isGh) {
+      return 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/' + encPath;
+    }
+    return '/repo-api/' + encPath;
   }
 
   function normCh(c, i) {
@@ -359,10 +592,17 @@ function fzRenderFrameOverlay(container, frameObj) {
       var list = [];
       if (Array.isArray(d)) list = d;
       else if (d) { list = d.series || d.komik || d.items || d.data || []; if (d.profile_image) S.profile = img(d.profile_image); }
-      S.series = list.map(norm).filter(function (s) { return s.id && s.title; });
+      S.series = list.map(norm).filter(function (s) {
+        if (!s || !s.title || /shinigami\s*rank/i.test(s.title)) return false;
+        if (!s.folder) return false;
+        if (!s || !s.id || !s.title || !s.folder) return false;
+        var cov = String(s.cover || '');
+        if (cov && /^https?:\/\//i.test(cov) && cov.indexOf('storefahmzy7-os/fahmzy-manga-api') === -1 && cov.indexOf('storage.shngm.id') === -1 && cov.indexOf('shngm.') === -1) return false;
+        return true;
+      });
       markNewReleases(S.series);
       S.loaded = true;
-      setTimeout(hydrateMissingSeries, 50);
+      /* strict github api/komik only */
     });
   }
   function detail(s) {
@@ -377,6 +617,9 @@ function fzRenderFrameOverlay(container, frameObj) {
       if (d && typeof d === 'object') {
         var n = norm(d);
         var sameSeries = !n.folder || !lockedFolder || String(n.folder).toLowerCase() === String(lockedFolder).toLowerCase();
+        if (sameSeries && Array.isArray(s.chapters) && s.chapters.length > 0 && (!Array.isArray(n.chapters) || n.chapters.length === 0)) {
+          n.chapters = s.chapters;
+        }
         if (sameSeries) {
           if (n.title && String(n.title).toLowerCase().indexOf(String(lockedTitle || '').slice(0, 12).toLowerCase()) >= 0) {
             s.title = n.title;
@@ -387,7 +630,19 @@ function fzRenderFrameOverlay(container, frameObj) {
           if (!s.region && n.region) s.region = n.region;
           if (!s.kind && n.kind) s.kind = n.kind;
           if (n.chapters && n.chapters.length && (!s.chapters || !s.chapters.length || n.chapters.length >= s.chapters.length)) {
-            s.chapters = n.chapters;
+            var prevMap = {};
+            (s.chapters || []).forEach(function (oc) {
+              var k = String(oc && (oc.folder || oc.id || ('cp' + (oc.no || oc.chapter_number || '')))).toLowerCase();
+              if (k) prevMap[k] = oc;
+            });
+            s.chapters = n.chapters.map(function (nc) {
+              var k = String(nc && (nc.folder || nc.id || ('cp' + (nc.no || nc.chapter_number || '')))).toLowerCase();
+              var old = prevMap[k];
+              if (old && Array.isArray(old.pages) && old.pages.length) {
+                nc.pages = old.pages.slice();
+              }
+              return nc;
+            });
           }
           if (n.total_chapters && n.total_chapters > (s.total_chapters || 0)) {
             s.total_chapters = n.total_chapters;
@@ -413,11 +668,11 @@ function fzRenderFrameOverlay(container, frameObj) {
     return a;
   }
   function pagesOf(s, c) {
-    if (c.pages && c.pages.length) return Promise.resolve(c.pages);
+    if (c.pages && c.pages.length) return Promise.resolve(window.__FAHMZY_CLEAN_PAGES__(c.pages));
     var fld = encodeURIComponent(s.folder || s.title);
     var cpFile = c.folder || (/^cp\d+$/i.test(String(c.id)) ? c.id : ('cp' + (c.no || 1)));
     return fj('komik/' + fld + '/kode/' + encodeURIComponent(cpFile) + '.json').then(function (d) {
-      if (d && Array.isArray(d.pages) && d.pages.length) { c.pages = d.pages; return d.pages; }
+      if (d && Array.isArray(d.pages) && d.pages.length) { c.pages = window.__FAHMZY_CLEAN_PAGES__(d.pages); return d.pages; }
       return [];
     });
   }
@@ -436,25 +691,48 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (!S.user) return '';
     return '<span class="u-badges"><span class="mbadge leg">' + cic('crown') + '</span><span class="mbadge rare">' + cic('star') + '</span></span>';
   }
-  function curAvatarUrl() { return (S.user && S.user.avatar) ? S.user.avatar : (S.profile || '/repo-api/img/fahmzy_profile.png'); }
+  function curAvatarUrl() { return (S.user && S.user.avatar) ? S.user.avatar : (S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg=='); }
   function curFrameCls() { return (S.user && S.user.frame) ? S.user.frame : 'fr-none'; }
-  function renderAvaWithFrame(url, frameCls, sizePx) {
+  function renderNameFrameChip(frameCls) {
+    if (!frameCls || frameCls === 'fr-none') return '';
+    var fObj = FRAMES.filter(function (x) { return x.id === frameCls; })[0];
+    if (!fObj) return '';
+    var rawUrl = fObj.image || fObj.thumb || '';
+    if (!rawUrl) return '';
+    return '<span title="' + esc(fObj.name) + '" style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:5px;width:24px;height:24px;flex-shrink:0">' +
+      '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(rawUrl) + '" style="width:24px;height:24px;object-fit:contain;display:block" alt="' + esc(fObj.name) + '" onerror="this.style.display=\'none\';">' +
+      '</span>';
+  }
+
+  function renderAvaWithFrame(url, frameCls, sizePx, useThumb) {
     var sz = sizePx || 58;
-    var svg = CUTE_SVGS[frameCls] || '';
-    return '<span class="ava-stage" style="width:' + sz + 'px;height:' + sz + 'px">' +
-      '<img src="' + esc(url) + '" style="width:' + sz + 'px;height:' + sz + 'px" alt="" onerror="this.style.visibility=\'hidden\'">' +
-      svg + '</span>';
+    var overlayHtml = '';
+    if (frameCls && frameCls !== 'fr-none') {
+      var fObj = FRAMES.filter(function (x) { return x.id === frameCls; })[0];
+      var rawUrl = fObj ? (useThumb ? (fObj.thumb || fObj.image || '') : (fObj.image || fObj.thumb || '')) : '';
+      if (rawUrl) {
+        overlayHtml = '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="ava-border-img" src="' + esc(rawUrl) + '" ' +
+      'style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:124%;height:124%;aspect-ratio:1/1;z-index:5" ' +
+          'alt="" onerror="this.style.display=\'none\';">';
+      } else if (CUTE_SVGS[frameCls]) {
+        overlayHtml = '<span class="ava-border-img" style="position:absolute;inset:0;pointer-events:none;z-index:5">' + CUTE_SVGS[frameCls] + '</span>';
+      }
+    }
+    return '<span class="ava-stage" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:' + sz + 'px;height:' + sz + 'px;min-width:' + sz + 'px;max-width:' + sz + 'px;aspect-ratio:1/1;border-radius:50%;border:0;outline:none;background:transparent;box-shadow:none;filter:none;overflow:visible;flex-shrink:0">' +
+      '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="ava-photo" src="' + esc(url) + '" style="width:calc(' + sz + 'px * 1.12);height:calc(' + sz + 'px * 1.12);border-radius:50%;border:0;object-fit:cover;display:block;position:relative;z-index:1" alt="" onerror="this.style.visibility=\'hidden\'">' +
+      overlayHtml + '</span>';
   }
 
   function topBar() {
     var avaUrl = curAvatarUrl();
-    return '<div class="top"><a class="brand" href="/" data-go="/"><img class="avatar" data-fz-avatar="header" src="' + esc(S.profile || '/repo-api/img/fahmzy_profile.png') + '" alt="" onerror="this.style.visibility=\'hidden\'"><div class="brand-txt"><b>FAHMZY</b>' + WAVE + '</div></a>' +
+    var frCls = curFrameCls();
+    return '<div class="top"><a class="brand" href="/" data-go="/"><div class="brand-txt"><b>FAHMZY</b>' + WAVE + '</div></a>' +
       '<div class="acts">' +
       '<button class="ib" data-act="search" aria-label="Cari">' + ic('search') + '</button>' +
       '<button class="ib alt" data-act="nav" data-v="komunitas" aria-label="Komunitas">' + ic('chat') + '<i class="dot"></i></button>' +
       '<button class="ib" data-act="notif" aria-label="Notifikasi">' + ic('bell') + '<i class="dot"></i></button>' +
       (S.user
-        ? '<button class="ib-ava" data-act="nav" data-v="profil" aria-label="Profil"><img src="' + esc(avaUrl) + '" alt="" onerror="this.style.display=\'none\'"></button>'
+        ? '<button class="ib-ava" style="width:36px;height:36px;padding:0;border-radius:50%;border:0;background:transparent;box-shadow:none;overflow:visible;display:inline-flex;align-items:center;justify-content:center" data-act="nav" data-v="profil" aria-label="Profil">' + renderAvaWithFrame(avaUrl, frCls, 36) + '</button>'
         : '<button class="ib" data-act="nav" data-v="profil" aria-label="Profil">' + ic('user') + '</button>') +
       '</div></div>' +
       (S.search ? '<div class="search"><input id="q" value="' + esc(S.q) + '" placeholder="Cari judul komik..." autocomplete="off"></div>' : '');
@@ -470,7 +748,7 @@ function fzRenderFrameOverlay(container, frameObj) {
 
   function footerBlock() {
     return '<div class="prof-footer">' +
-      '<div class="pf-brand"><img src="' + esc(S.profile || '/repo-api/img/fahmzy_profile.png') + '" alt="" onerror="this.style.display=\'none\'">' +
+      '<div class="pf-brand"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==') + '" alt="" onerror="this.style.display=\'none\'">' +
       '<div><b>FAHMZY MANGA</b>' + WAVE + '</div></div>' +
       '<p class="pf-desc">Baca manga, manhwa, dan manhua terbaru. Simpan bacaan di Pustaka dan ngobrol bareng di Komunitas.</p>' +
       '<div class="pf-cols">' +
@@ -483,7 +761,7 @@ function fzRenderFrameOverlay(container, frameObj) {
       '<div class="pf-copy">&copy; 2026 FAHMZY MANGA. Semua hak dilindungi.</div></div>';
   }
 
-  function cover(s) { return s.cover ? '<img src="' + esc(img(s.cover, s)) + '" loading="lazy" alt="" onerror="this.style.display=\'none\'">' : ''; }
+  function cover(s) { return s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(s.cover, s)) + '" loading="lazy" alt="" onerror="this.style.display=\'none\'">' : ''; }
   function flagCode(s) {
     var r = (s.region || '').toLowerCase().trim();
     var k = (s.kind || '').toLowerCase().trim();
@@ -492,7 +770,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (r.indexOf('china') >= 0 || r === 'cn' || r === 'zh' || r === 'tw' || r === 'hk' || k.indexOf('manhua') >= 0) return 'CN';
     return 'KR';
   }
-  function hydrateMissingSeries() {
+  function hydrateMissingSeries() { return;
     var missing = (S.series || []).filter(function (s) { return !s._hydrated && (!s.total_chapters || !s.region); });
     if (!missing.length) return;
     var idx = 0;
@@ -521,7 +799,160 @@ function fzRenderFrameOverlay(container, frameObj) {
     }
     for (var w = 0; w < 4; w++) next();
   }
-  function card(s, i) {
+  
+  function fahmzyOriginBadge(s){
+    var raw = String((s && (s.country || s.lang || s.type || s.format || s.origin)) || '').toUpperCase();
+    if(raw.indexOf('CN') !== -1 || raw.indexOf('MANHUA') !== -1) return '<span class="badge-lang">CN</span>';
+    if(raw.indexOf('KR') !== -1 || raw.indexOf('MANHWA') !== -1) return '<span class="badge-lang">KR</span>';
+    if(raw.indexOf('JP') !== -1 || raw.indexOf('MANGA') !== -1) return '<span class="badge-lang">JP</span>';
+    return '';
+  }
+
+
+
+
+/* === FAHMZY CLEAN DIRECT RENDER (NO BLINK, LOCAL ONLY) === */
+var FZ_UI = {
+  openFilter: false,
+  sort: 'update',
+  type: 'Semua',
+  status: 'Semua',
+  format: 'Semua',
+  minCh: 0,
+  genre: '',
+  qGenre: '',
+  moreGen: false,
+  pStatus: 'Semua',
+  pSort: 'rilis'
+};
+
+function fzChTotal(s) {
+  if (!s) return 0;
+  if (Array.isArray(s.chapters) && s.chapters.length) return s.chapters.length;
+  var n = parseInt(s.chapters_count || s.chapter_count || s.total_ch || s.total_chapters || s.jumlah_chapter || s.ch_count || 0, 10);
+  return isNaN(n) ? 0 : n;
+}
+
+function fzChLabel(s) {
+  var tot = fzChTotal(s);
+  var lat = (s && (s.latest_chapter || s.last_chapter || s.ch || s.chapter)) || '';
+  if (!lat && tot > 0) lat = 'Chapter ' + tot;
+  if (!lat) lat = 'Chapter 1';
+  return tot > 0 ? (lat + ' · ' + tot + ' cp') : lat;
+}
+
+function fzDescText(s) {
+  var d = (s && (s.description || s.desc || s.sinopsis || s.synopsis || s.summary || s.sub)) || '';
+  if (d && String(d).trim()) return String(d).trim();
+  var t = (s && (s.title || s.name || s.folder)) || 'Komik';
+  return 'Baca ' + t + ' dengan update chapter terbaru di FAHMZY.';
+}
+
+function fzCoverUrl(s) {
+  var raw = (s && (s.cover || s.thumb || s.thumbnail || s.image || s.poster || s.img)) || '';
+  if (!raw) return '';
+  if (typeof img === 'function') {
+    try { return img(raw); } catch (e) {}
+  }
+  return raw;
+}
+
+
+function fzOpenSeriesItem(s) {
+  if (!s) return;
+  var slug = s.id || s.slug || s.folder || '';
+  if (typeof openSeries === 'function') {
+    try { openSeries(s); return; } catch (e) {}
+  }
+  if (typeof go === 'function' && slug) {
+    try { go('/series/' + encodeURIComponent(slug)); return; } catch (e) {}
+  }
+  if (slug) {
+    window.location.href = '/series/' + encodeURIComponent(slug);
+  }
+}
+
+function fzLeftCard(s, i) {
+  var rawTitle = (s && (s.title || s.name || s.folder)) || ('Komik #' + (i + 1));
+  var title = esc(String(rawTitle).replace(/^\d+\s*[.)\-:]?\s*/, '').trim() || rawTitle);
+  var chInfo = esc(fzChLabel(s));
+  var desc = esc(fzDescText(s));
+  var cov = fzCoverUrl(s);
+  var sid = encodeURIComponent((s && (s.id || s.folder || s.slug)) || i);
+  var orig = String((s && (s.country || s.lang || s.type || s.format || s.origin)) || '').toUpperCase();
+  var badge = '';
+  if (orig.indexOf('CN') !== -1 || orig.indexOf('MANHUA') !== -1) badge = '<span class="fz-badge">CN</span>';
+  else if (orig.indexOf('KR') !== -1 || orig.indexOf('MANHWA') !== -1) badge = '<span class="fz-badge">KR</span>';
+  else if (orig.indexOf('JP') !== -1 || orig.indexOf('MANGA') !== -1) badge = '<span class="fz-badge">JP</span>';
+
+  return '<a class="fz-card" href="/series/' + sid + '" data-go="/series/' + sid + '">'
+    + '<div class="fz-img-box">'
+    + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" src="' + esc(cov) + '" alt="' + title + '">' : '')
+    + badge
+    + '</div>'
+    + '<div class="fz-body">'
+    + '<div class="fz-title">' + (i + 1) + '. ' + title + '</div>'
+    + '<div class="fz-chline">' + chInfo + '</div>'
+    + '<div class="fz-desc">' + desc + '</div>'
+    + '</div></a>';
+}
+
+function fzRenderKomikFilterBar(count) {
+  var genres = ['Action','Adventure','Comedy','Drama','Fantasy','Martial Arts','Murim','Romance','School Life','Sci-Fi','Thriller','Isekai','System','Tower'];
+  if (FZ_UI.qGenre) {
+    genres = genres.filter(function(g){ return g.toLowerCase().indexOf(FZ_UI.qGenre.toLowerCase()) !== -1; });
+  }
+  var shownG = FZ_UI.moreGen ? genres : genres.slice(0, 8);
+  var h = '<div class="fz-bar">'
+    + '<button type="button" class="fz-btn ' + (FZ_UI.openFilter ? 'on' : '') + '" id="fzToggleF">Filter</button>'
+    + '<select class="fz-sel" id="fzSortS">'
+    + '<option value="update"' + (FZ_UI.sort==='update'?' selected':'') + '>Update terbaru</option>'
+    + '<option value="new"' + (FZ_UI.sort==='new'?' selected':'') + '>Seri terbaru</option>'
+    + '<option value="pop"' + (FZ_UI.sort==='pop'?' selected':'') + '>Paling populer</option>'
+    + '<option value="az"' + (FZ_UI.sort==='az'?' selected':'') + '>A - Z</option>'
+    + '</select>'
+    + '<span style="margin-left:auto;font-size:13px;font-style:italic;color:#5ce6d0">' + count + ' tampil</span>'
+    + '</div>';
+
+  if (FZ_UI.openFilter) {
+    h += '<div class="fz-sheet">'
+      + '<div class="fz-sheet-top"><span class="fz-sheet-t">Filter Komik</span><button type="button" class="fz-btn" id="fzResetF">Hapus semua</button></div>'
+      + '<input type="text" class="fz-sel" style="width:100%" id="fzGenreQ" placeholder="Cari genre..." value="' + esc(FZ_UI.qGenre) + '">'
+      + '<div class="fz-grp"><div class="fz-lbl">Format</div><div class="fz-chips">'
+      + ['Semua','Manhwa','Manga','Manhua'].map(function(v){ return '<button type="button" class="fz-ch ' + (FZ_UI.format===v?'on':'') + '" data-fzformat="' + esc(v) + '">' + esc(v) + '</button>'; }).join('')
+      + '</div></div>'
+      + '<div class="fz-grp"><div class="fz-lbl">Minimal Chapter</div><div class="fz-chips">'
+      + [0,10,50,100,200].map(function(n){ return '<button type="button" class="fz-ch ' + (FZ_UI.minCh===n?'on':'') + '" data-fzminch="' + n + '">' + (n===0?'Semua':n) + '</button>'; }).join('')
+      + '</div></div>'
+      + '<div class="fz-grp"><div class="fz-lbl">Genre</div><div class="fz-chips">'
+      + shownG.map(function(g){ return '<button type="button" class="fz-ch ' + (FZ_UI.genre===g?'on':'') + '" data-fzgenre="' + esc(g) + '">' + esc(g) + '</button>'; }).join('')
+      + (genres.length > 8 ? '<button type="button" class="fz-ch" id="fzMoreG">' + (FZ_UI.moreGen ? 'Tutup' : ('+' + (genres.length - 8) + ' lainnya')) + '</button>' : '')
+      + '</div></div>'
+      + '<div class="fz-grp"><button type="button" class="fz-btn fz-ac" style="width:100%" id="fzApplyF">Tampilkan hasil</button></div>'
+      + '</div>';
+  }
+  return h;
+}
+
+function fzBindKomikEvents() {
+  var tf = document.getElementById('fzToggleF');
+  if (tf) tf.onclick = function(){ FZ_UI.openFilter = !FZ_UI.openFilter; render(); };
+  var ss = document.getElementById('fzSortS');
+  if (ss) ss.onchange = function(){ FZ_UI.sort = ss.value; render(); };
+  var rf = document.getElementById('fzResetF');
+  if (rf) rf.onclick = function(){ FZ_UI.type='Semua'; FZ_UI.status='Semua'; FZ_UI.format='Semua'; FZ_UI.minCh=0; FZ_UI.genre=''; FZ_UI.qGenre=''; render(); };
+  var gq = document.getElementById('fzGenreQ');
+  if (gq) gq.oninput = function(){ FZ_UI.qGenre = gq.value; };
+  document.querySelectorAll('[data-fzformat]').forEach(function(b){ b.onclick = function(){ FZ_UI.format = b.getAttribute('data-fzformat'); render(); }; });
+  document.querySelectorAll('[data-fzminch]').forEach(function(b){ b.onclick = function(){ FZ_UI.minCh = parseInt(b.getAttribute('data-fzminch'), 10) || 0; render(); }; });
+  document.querySelectorAll('[data-fzgenre]').forEach(function(b){ var v = b.getAttribute('data-fzgenre'); b.onclick = function(){ FZ_UI.genre = (FZ_UI.genre === v ? '' : v); render(); }; });
+  var mg = document.getElementById('fzMoreG');
+  if (mg) mg.onclick = function(){ FZ_UI.moreGen = !FZ_UI.moreGen; render(); };
+  var af = document.getElementById('fzApplyF');
+  if (af) af.onclick = function(){ FZ_UI.openFilter = false; render(); };
+}
+
+function card(s, i) {
     var chCount = s.chapters.length || s.total_chapters || 0;
     var flg = flagCode(s);
     return '<a class="gi" href="/series/' + encodeURIComponent(s.id) + '" data-go="/series/' + encodeURIComponent(s.id) + '">' +
@@ -631,10 +1062,10 @@ function fzRenderFrameOverlay(container, frameObj) {
 
   function openBannerModal() {
     if (!S.user) return;
-    var bn = S.draftBanner || S.user.banner || S.profile || '/repo-api/img/fahmzy_profile.png';
+    var bn = S.draftBanner || S.user.banner || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
     var h = '<div class="box"><div class="sec"><span class="pill">Atur banner profil</span><button class="pf-link" style="width:auto" data-act="close-sheet">Tutup</button></div>' +
       '<p class="mute" style="margin-top:0">Pakai slider buat zoom dan atur posisi vertikal banner profil kamu.</p>' +
-      '<div class="crop-box"><img id="bnImg" src="' + esc(bn) + '" style="transform:scale(' + S.bannerZoom + ');object-position:50% ' + S.bannerY + '%" alt=""></div>' +
+      '<div class="crop-box"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" id="bnImg" src="' + esc(bn) + '" style="transform:scale(' + S.bannerZoom + ');object-position:50% ' + S.bannerY + '%" alt=""></div>' +
       '<div class="zoom-row"><span class="mute">Zoom</span><input type="range" id="bnZoom" min="1" max="2.4" step="0.05" value="' + S.bannerZoom + '"><b style="font-family:var(--head)">' + Number(S.bannerZoom).toFixed(1) + 'x</b></div>' +
       '<div class="zoom-row"><span class="mute">Posisi</span><input type="range" id="bnPosY" min="0" max="100" step="1" value="' + S.bannerY + '"><b style="font-family:var(--head)">' + S.bannerY + '%</b></div>' +
       '<div class="row2" style="margin-bottom:0">' +
@@ -657,7 +1088,38 @@ function fzRenderFrameOverlay(container, frameObj) {
     } else {
       h += '<div class="sec"><span class="pill">' + (S.nav === 'komik' ? 'Daftar komik' : 'Hasil pencarian') + '</span><span class="mute">' + l.length + ' judul</span></div>';
     }
-    h += l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
+    if (S.nav === 'komik') {
+      var kl = l.filter(function(item){
+        if (!item) return false;
+        var t = String(item.type || item.tipe || '').toLowerCase();
+        var stt = String(item.status || '').toLowerCase();
+        var fmt = String(item.format || item.country || item.lang || '').toLowerCase();
+        if (FZ_UI.type !== 'Semua' && t.indexOf(FZ_UI.type.toLowerCase()) === -1) return false;
+        if (FZ_UI.status !== 'Semua' && stt.indexOf(FZ_UI.status.toLowerCase()) === -1) return false;
+        if (FZ_UI.format !== 'Semua') {
+          var fm = {'manhwa':'kr','manga':'jp','manhua':'cn'};
+          var cd = fm[FZ_UI.format.toLowerCase()] || FZ_UI.format.toLowerCase();
+          if (fmt.indexOf(FZ_UI.format.toLowerCase()) === -1 && fmt.indexOf(cd) === -1) return false;
+        }
+        if (FZ_UI.minCh > 0 && fzChTotal(item) < FZ_UI.minCh) return false;
+        if (FZ_UI.genre) {
+          var gs = JSON.stringify(item.genres || item.genre || item.tags || '').toLowerCase();
+          if (gs.indexOf(FZ_UI.genre.toLowerCase()) === -1) return false;
+        }
+        return true;
+      }).sort(function(a, b){
+        var ta = String(a.title || a.name || a.folder || '');
+        var tb = String(b.title || b.name || b.folder || '');
+        if (FZ_UI.sort === 'az') return ta.localeCompare(tb);
+        if (FZ_UI.sort === 'new') return fzChTotal(b) - fzChTotal(a);
+        if (FZ_UI.sort === 'pop') return (Number(b.views || b.rating || fzChTotal(b)) - Number(a.views || a.rating || fzChTotal(a)));
+        return 0;
+      });
+      h += fzRenderKomikFilterBar(kl.length);
+      h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.map(fzLeftCard).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
+    } else {
+      h += l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
+    }
     return h + '</div>' + bottomNav();
   }
 
@@ -751,48 +1213,119 @@ function fzRenderFrameOverlay(container, frameObj) {
     return h + footerBlock() + '</div>' + bottomNav();
   }
 
+  function loadLeaderboardData() {
+    if (S.lbLoading) return;
+    S.lbLoading = true;
+    fetch('/api/leaderboard')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        S.lbLoading = false;
+        S.lbLoaded = true;
+        if (d && Array.isArray(d.users) && d.users.length) {
+          S.lbUsers = d.users;
+        }
+      })
+      .catch(function () { S.lbLoading = false; S.lbLoaded = true; });
+  }
+
   function pageLeaderboard() {
-    var topSeason = [
-      { rank: 1, name: 'Yhrul x Sect BT', aura: 17471, badge: 'MYTHICAL', bcls: 'myth', ava: S.profile || '/repo-api/img/fahmzy_profile.png' },
-      { rank: 2, name: 'Aoki', aura: 14016, badge: 'LEGENDARY', bcls: 'leg', ava: S.profile || '/repo-api/img/fahmzy_profile.png' },
-      { rank: 3, name: 'NyongTef', aura: 12819, badge: 'LEGENDARY', bcls: 'leg', ava: S.profile || '/repo-api/img/fahmzy_profile.png' },
-      { rank: 4, name: 'Andhini X MOMMY', aura: 12613, badge: 'EPIC', bcls: 'epic', ava: S.profile || '/repo-api/img/fahmzy_profile.png' },
-      { rank: 5, name: 'Zwei x Yhrul', aura: 11828, badge: 'EPIC', bcls: 'epic', ava: S.profile || '/repo-api/img/fahmzy_profile.png' },
-      { rank: 6, name: 'MOMMY Chalaraa', aura: 11251, badge: 'RARE', bcls: 'rare', ava: S.profile || '/repo-api/img/fahmzy_profile.png' },
-      { rank: 7, name: 'Yona ft. Yhrul', aura: 11224, badge: 'RARE', bcls: 'rare', ava: S.profile || '/repo-api/img/fahmzy_profile.png' }
-    ];
-    if (S.lbTab === 'alltime') {
-      topSeason[0].aura = 54210; topSeason[1].aura = 48920; topSeason[2].aura = 41305;
+    if (!S.lbLoaded && !S.lbLoading) loadLeaderboardData();
+    var rawList = Array.isArray(S.lbUsers) ? S.lbUsers.slice() : [];
+    var defAva = S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
+
+    if (S.user) {
+      var foundMe = false;
+      rawList = rawList.map(function (u) {
+        if ((S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username)) {
+          foundMe = true;
+          return Object.assign({}, u, {
+            name: S.user.name || u.name,
+            username: S.user.username || u.username,
+            ava: curAvatarUrl(),
+            frame: curFrameCls(),
+            aura: Math.max(Number(u.aura || 0), userAura())
+          });
+        }
+        return u;
+      });
+      if (!foundMe) {
+        var myAu = userAura();
+        rawList.push({
+          id: S.user.id || 0,
+          rank: 1,
+          name: S.user.name,
+          username: S.user.username || '',
+          ava: curAvatarUrl(),
+          frame: curFrameCls(),
+          aura: myAu,
+          badge: myAu >= 50000 ? 'MYTHICAL' : myAu >= 12000 ? 'LEGENDARY' : myAu >= 5000 ? 'EPIC' : myAu >= 500 ? 'RARE' : 'HUNTER',
+          bcls: myAu >= 50000 ? 'myth' : myAu >= 12000 ? 'leg' : myAu >= 5000 ? 'epic' : myAu >= 500 ? 'rare' : 'com'
+        });
+      }
     }
-    var p1 = topSeason[0], p2 = topSeason[1], p3 = topSeason[2];
+
+    rawList.sort(function (a, b) { return (Number(b.aura || 0) - Number(a.aura || 0)) || (Number(a.id || 0) - Number(b.id || 0)); });
+    rawList.forEach(function (u, i) {
+      u.rank = i + 1;
+      if (!u.ava) u.ava = defAva;
+      if (!u.frame) u.frame = 'fr-none';
+    });
+
+    var p1 = rawList[0] || null, p2 = rawList[1] || null, p3 = rawList[2] || null;
+    var myRankObj = S.user ? rawList.filter(function (u) {
+      return (S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username);
+    })[0] : null;
+    var myRankNum = myRankObj ? myRankObj.rank : '-';
     var myName = S.user ? S.user.name : 'Tamu FAHMZY';
     var myAva = curAvatarUrl();
+    var myFrame = curFrameCls();
 
     var h = topBar() + '<div class="wrap page-anim">' +
       '<div class="set-head"><button class="ib" data-act="nav" data-v="profil" aria-label="Kembali">' + ic('back') + '</button><h1>Leaderboard</h1></div>' +
-      '<p class="ob-sub">Pengguna teratas berdasarkan Aura musim ini dari aktivitas baca dan upvote komunitas. <button class="pf-link" style="display:inline;width:auto;color:var(--ac)" data-act="go-badge">Cara kerja Aura &rsaquo;</button></p>';
+      '<p class="ob-sub">Pengguna asli terdaftar berdasarkan Aura musim ini dari aktivitas baca dan upvote komunitas. <button class="pf-link" style="display:inline;width:auto;color:var(--ac)" data-act="go-badge">Cara kerja Aura &rsaquo;</button></p>';
 
     h += '<div class="seg-switch"><button class="seg-btn ' + (S.lbTab === 'season' ? 'on' : '') + '" data-act="lbtab" data-v="season"><span>Musim ini</span></button>' +
       '<button class="seg-btn ' + (S.lbTab === 'alltime' ? 'on' : '') + '" data-act="lbtab" data-v="alltime"><span>Sepanjang masa</span></button></div>' +
-      '<div class="mute" style="margin-bottom:6px">Musim 1 &bull; berakhir 31 Des 2026</div>';
+      '<div class="mute" style="margin-bottom:6px">Musim 1 &bull; berakhir 31 Des 2026 &bull; ' + rawList.length + ' pengguna asli</div>';
 
-    h += '<div class="podium-wrap">' +
-      '<div class="pod-col r2"><div class="pod-rank">2</div><img class="pod-ava" src="' + esc(p2.ava) + '" alt=""><div class="pod-name">' + esc(p2.name) + '</div><span class="mbadge ' + p2.bcls + '" style="margin-top:4px">' + p2.badge + '</span><div class="pod-aura">' + p2.aura.toLocaleString('id-ID') + '</div></div>' +
-      '<div class="pod-col r1"><div class="pod-rank">1</div><img class="pod-ava" src="' + esc(p1.ava) + '" alt=""><div class="pod-name">' + esc(p1.name) + '</div><span class="mbadge ' + p1.bcls + '" style="margin-top:4px">' + p1.badge + '</span><div class="pod-aura">' + p1.aura.toLocaleString('id-ID') + '</div></div>' +
-      '<div class="pod-col r3"><div class="pod-rank">3</div><img class="pod-ava" src="' + esc(p3.ava) + '" alt=""><div class="pod-name">' + esc(p3.name) + '</div><span class="mbadge ' + p3.bcls + '" style="margin-top:4px">' + p3.badge + '</span><div class="pod-aura">' + p3.aura.toLocaleString('id-ID') + '</div></div>' +
-      '</div>';
+    if (!rawList.length) {
+      h += '<div class="empty">' + (S.lbLoading ? 'Memuat data pengguna asli...' : 'Belum ada pengguna terdaftar di database.') + '</div>';
+    } else {
+      function podCard(u, cls, rankNum, sz) {
+        if (!u) {
+          return '<div class="pod-col ' + cls + '" style="opacity:.45"><div class="pod-rank">' + rankNum + '</div>' +
+            '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#171b22;margin:4px auto"></div>' +
+            '<div class="pod-name">Kosong</div><div class="pod-aura">-</div></div>';
+        }
+        return '<div class="pod-col ' + cls + '"><div class="pod-rank">' + rankNum + '</div>' +
+          '<div style="display:flex;justify-content:center;margin:4px 0 6px">' + renderAvaWithFrame(u.ava, u.frame, sz) + '</div>' +
+          '<div class="pod-name" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px"><span>' + esc(u.name) + '</span>' + '</div>' +
+          '<span class="mbadge ' + u.bcls + '" style="margin-top:4px">' + esc(u.badge) + '</span>' +
+          '<div class="pod-aura">' + Number(u.aura || 0).toLocaleString('id-ID') + '</div></div>';
+      }
 
-    h += '<div class="sec"><span class="mute">RANK &bull; PENGGUNA</span><span class="mute">AURA MUSIM INI</span></div>';
-    h += topSeason.slice(3).map(function (u) {
-      return '<div class="lb-row"><span class="lb-num">' + u.rank + '</span><img class="lb-pic" src="' + esc(u.ava) + '" alt="">' +
-        '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px">' + esc(u.name) + ' <span class="mbadge ' + u.bcls + '">' + u.badge + '</span></div></div>' +
-        '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + u.aura.toLocaleString('id-ID') + '</b></div>';
-    }).join('');
+      h += '<div class="podium-wrap">' +
+        podCard(p2, 'r2', 2, 54) +
+        podCard(p1, 'r1', 1, 64) +
+        podCard(p3, 'r3', 3, 54) +
+        '</div>';
 
-    h += '<div class="lb-row me" style="margin-top:14px"><span class="lb-num">-</span><img class="lb-pic" src="' + esc(myAva) + '" alt="">' +
-      '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px">' + esc(myName) + ' <span class="mbadge com">KAMU</span></div>' +
+      if (rawList.length > 3) {
+        h += '<div class="sec"><span class="mute">RANK &bull; PENGGUNA</span><span class="mute">AURA</span></div>';
+        h += rawList.slice(3).map(function (u) {
+          return '<div class="lb-row"><span class="lb-num">' + u.rank + '</span>' +
+            renderAvaWithFrame(u.ava, u.frame, 42) +
+            '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>' + esc(u.name) + '</span>' + ' <span class="mbadge ' + u.bcls + '">' + esc(u.badge) + '</span></div></div>' +
+            '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + Number(u.aura || 0).toLocaleString('id-ID') + '</b></div>';
+        }).join('');
+      }
+    }
+
+    h += '<div class="lb-row me" style="margin-top:14px"><span class="lb-num">' + myRankNum + '</span>' +
+      renderAvaWithFrame(myAva, myFrame, 42) +
+      '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>' + esc(myName) + '</span>' + ' <span class="mbadge com">KAMU</span></div>' +
       '<div class="ch-sub">Kumpulkan upvote &amp; baca chapter untuk naik peringkat</div></div>' +
-      '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + userAura() + '</b></div>';
+      '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + userAura().toLocaleString('id-ID') + '</b></div>';
 
     return h + footerBlock() + '</div>' + bottomNav();
   }
@@ -821,7 +1354,7 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function renderOnboarding() {
-    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || '/repo-api/img/fahmzy_profile.png';
+    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
     var h = '<div class="wrap page-anim"><div class="ob-top"><b>FAHMZY ID</b><span>Langkah ' + step + ' dari 4</span></div>' +
       '<div class="ob-bars">' + [1, 2, 3, 4].map(function (i) { return '<div class="ob-bar ' + (i <= step ? 'on' : '') + '"></div>'; }).join('') + '</div>';
     if (step === 1) {
@@ -833,7 +1366,7 @@ function fzRenderFrameOverlay(container, frameObj) {
       h += '<h1 class="ob-title">Pilih username kamu</h1><p class="ob-sub">Nama ini yang muncul saat kamu chat di Komunitas dan komentar komik.</p>' +
         '<label class="otp-lbl">Nama Tampilan</label><input class="otp-inp" id="obName" value="' + esc(S.obName || u.name || '') + '" placeholder="Nama kamu">' +
         '<label class="otp-lbl">Username (@)</label><input class="otp-inp" id="obUser" value="' + esc(S.obUser || u.username || '') + '" placeholder="username">' +
-        '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:10px"><img class="ob-ava-img" src="' + esc(ava) + '" alt=""><div><div class="ch-name">Foto profil</div><div class="ch-sub">JPG, PNG atau WebP</div></div></div>' +
+        '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:10px"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="ob-ava-img" src="' + esc(ava) + '" alt=""><div><div class="ch-name">Foto profil</div><div class="ch-sub">JPG, PNG atau WebP</div></div></div>' +
         '<label class="btn-sketch dark" style="padding:6px 12px;font-size:16px">Ganti<input type="file" id="avaPick" accept="image/*" hidden></label></div>' +
         '<button class="btn-sketch" style="width:100%;margin-top:10px" data-act="ob-next" data-v="3">Simpan &amp; Lanjut</button>';
     } else if (step === 3) {
@@ -843,42 +1376,800 @@ function fzRenderFrameOverlay(container, frameObj) {
         '<button class="btn-sketch" style="width:100%" ' + (S.obGenres.length < 3 ? 'disabled' : '') + ' data-act="ob-next" data-v="4">Lanjut</button>';
     } else {
       h += '<h1 class="ob-title">Kamu udah siap, ' + esc(S.obName || u.name || 'Pembaca') + '.</h1><p class="ob-sub">Profil kamu sudah tersimpan di database. Semua fitur Komunitas &amp; Pustaka terbuka penuh.</p>' +
-        '<div class="prof-card"><div class="prof-hero"><img class="prof-pic" src="' + esc(ava) + '" alt=""><div><div class="prof-name">' + esc(S.obName || u.name || '') + '</div>' +
+        '<div class="prof-card"><div class="prof-hero"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="prof-pic" src="' + esc(ava) + '" alt=""><div><div class="prof-name">' + esc(S.obName || u.name || '') + '</div>' +
         '<div class="prof-handle">@' + esc(S.obUser || u.username || '') + '</div><div class="prof-join">' + esc(S.obGenres.join(', ') || 'Semua genre') + '</div></div></div></div>' +
         '<button class="btn-sketch" style="width:100%" data-act="ob-finish">Mulai Baca</button>';
     }
     return h + '</div>';
   }
 
-  function pagePustaka() {
-    var bm = store.get('fm_bm', []), hist = store.get('fm_hist', []), queue = store.get('fm_queue', []);
-    var h = topBar() + '<div class="wrap page-anim"><div class="lib-head">Pustaka</div>';
-    h += '<div class="lib-tabs">' +
-      '<button class="lib-tab ' + (S.ltab === 'bm' ? 'on' : '') + '" data-act="ltab" data-v="bm">' + ic('mark') + '<span>Bookmark</span></button>' +
-      '<button class="lib-tab ' + (S.ltab === 'hist' ? 'on' : '') + '" data-act="ltab" data-v="hist">' + cic('eye') + '<span>Riwayat</span></button>' +
-      '<button class="lib-tab ' + (S.ltab === 'queue' ? 'on' : '') + '" data-act="ltab" data-v="queue">' + ic('list') + '<span>Antrean ' + queue.length + '/30</span></button></div>';
+  
 
-    if (!S.user) {
-      h += '<div class="gate-box"><div class="gate-ico"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></div>' +
-        '<div class="gate-title">Masuk untuk melihat library</div>' +
-        '<div class="gate-sub">Masuk dengan akun kamu atau daftar pakai OTP Gmail untuk membuka Pustaka dan chat Komunitas.</div>' +
-        '<button class="btn-sketch" style="min-width:130px" data-act="go-otp">Masuk</button></div>';
-      return h + '</div>' + bottomNav();
-    }
+function pageAuraBadge() {
+    var au = userAura();
+    var allBadges = [];
+    BADGE_CATS.forEach(function (c) { c.items.forEach(function (it) { allBadges.push(it); }); });
+    var unlockedCnt = allBadges.filter(isBadgeUnlocked).length;
 
-    if (S.ltab === 'bm') {
-      var mine = S.series.filter(function (s) { return bm.indexOf(s.id) >= 0; });
-      h += mine.length ? '<div class="grid">' + mine.map(card).join('') + '</div>' : '<div class="empty">Belum ada bookmark tersimpan.</div>';
-    } else if (S.ltab === 'hist') {
-      h += hist.length ? hist.map(function (x) {
-        return '<a class="ch" href="/chapter/' + encodeURIComponent(x.s) + '/' + encodeURIComponent(x.c) + '" data-go="/chapter/' + encodeURIComponent(x.s) + '/' + encodeURIComponent(x.c) + '"><div><div class="tt">' + esc(x.st) + '</div><div class="dd">' + esc(x.ct) + '</div></div></a>';
-      }).join('') : '<div class="empty">Belum ada riwayat baca.</div>';
+    var h = topBar() + '<div class="wrap page-anim">' +
+      '<div class="set-head"><button class="ib" data-act="nav" data-v="profil" aria-label="Kembali">' + ic('back') + '</button><h1>Aura &amp; Badge</h1></div>' +
+      '<div class="divine-hero"><span class="divine-tag">' + cic('crown') + '<span>SISTEM REPUTASI DEWA</span></span>' +
+      '<h2 class="divine-title">Reputasi Kamu di FAHMZY</h2>' +
+      '<p class="ob-sub" style="margin-bottom:0">Aura bertambah setiap komentar atau review kamu di-upvote pembaca lain serta saat membaca chapter baru.</p></div>';
+
+    h += '<div class="det-tabs" style="margin-top:0">' +
+      '<button class="det-tab ' + (S.auraTab === 'aura' ? 'on' : '') + '" data-act="atab" data-v="aura"><span>Aura (' + au + ')</span></button>' +
+      '<button class="det-tab ' + (S.auraTab === 'badge' ? 'on' : '') + '" data-act="atab" data-v="badge"><span>Badge (' + allBadges.length + ')</span></button>' +
+      '<button class="det-tab ' + (S.auraTab === 'faq' ? 'on' : '') + '" data-act="atab" data-v="faq"><span>FAQ</span></button></div>';
+
+    if (S.auraTab === 'badge') {
+      var rarCounts = { all: allBadges.length, mine: unlockedCnt, com: 0, rare: 0, epic: 0, leg: 0, myth: 0 };
+      allBadges.forEach(function (b) { rarCounts[b.rar] = (rarCounts[b.rar] || 0) + 1; });
+
+      h += '<div class="prof-card"><div class="aura-top"><b style="font-family:var(--head);font-size:21px">' + unlockedCnt + ' dari ' + allBadges.length + ' badge terkumpul</b></div>' +
+        '<div class="aura-bar"><div class="aura-fill" style="width:' + Math.round((unlockedCnt / allBadges.length) * 100) + '%"></div></div>' +
+        '<div class="mute">Di komentar &amp; review, 2 badge dengan rarity tertinggi kamu otomatis tampil di samping nama.</div></div>';
+
+      var chips = [
+        ['all', 'Semua ' + rarCounts.all], ['mine', 'Punyaku ' + rarCounts.mine],
+        ['myth', 'Mythical ' + rarCounts.myth], ['leg', 'Legendary ' + rarCounts.leg],
+        ['epic', 'Epic ' + rarCounts.epic], ['rare', 'Rare ' + rarCounts.rare], ['com', 'Common ' + rarCounts.com]
+      ];
+      h += '<div class="filter-strip">' + chips.map(function (c) {
+        return '<button class="f-chip ' + (S.badgeFilter === c[0] ? 'on' : '') + '" data-act="bfilt" data-v="' + c[0] + '">' + esc(c[1]) + '</button>';
+      }).join('') + '</div>';
+
+      BADGE_CATS.forEach(function (cat) {
+        var list = cat.items.filter(function (b) {
+          if (S.badgeFilter === 'all') return true;
+          if (S.badgeFilter === 'mine') return isBadgeUnlocked(b);
+          return b.rar === S.badgeFilter;
+        });
+        if (!list.length) return;
+        var catOwn = cat.items.filter(isBadgeUnlocked).length;
+        h += '<div class="sec" style="margin-top:8px"><span class="pill">' + esc(cat.title) + ' (' + catOwn + '/' + cat.items.length + ')</span></div>' +
+          '<p class="mute" style="margin:-4px 0 10px">' + esc(cat.sub) + '</p>' +
+          '<div class="badge-grid">' + list.map(function (b) {
+            var own = isBadgeUnlocked(b);
+            return '<div class="b-card ' + (own ? 'unlocked' : 'locked') + '">' +
+              '<div class="sigil ' + b.rar + '">' + (b.txt ? esc(b.txt) : cic(b.ico || 'star')) + '</div>' +
+              '<div class="b-name">' + esc(b.name) + '</div>' +
+              '<div class="b-rar ' + b.rar + '">' + esc(b.label) + '</div>' +
+              '<div class="b-desc">' + esc(b.desc) + '</div></div>';
+          }).join('') + '</div>';
+      });
+    } else if (S.auraTab === 'faq') {
+      var aFaqs = [
+        { q: 'Bagaimana cara kerja Aura di FAHMZY MANGA?', a: 'Setiap aktivitas membaca, menulis komentar bermutu, dan mendapat upvote dari pembaca lain akan menambah poin Aura akun secara otomatis.' },
+        { q: 'Bagaimana cara mendapatkan badge Shadow Monarch?', a: 'Shadow Monarch adalah gelar Mythical tertinggi yang diberikan kepada peringkat #1 Aura sepanjang masa di papan peringkat.' },
+        { q: 'Apakah badge Hunter naik otomatis?', a: 'Ya, begitu poin Aura melewati 500 (E-Rank), 2.000 (D-Rank), 5.000 (C-Rank), 12.000 (B-Rank), 25.000 (A-Rank), hingga 50.000 (S-Rank), badge otomatis terbuka.' }
+      ];
+      h += aFaqs.map(function (f, i) {
+        var open = S.faqOpen === i;
+        return '<div class="faq-item"><button class="faq-q" data-act="faq-tgl" data-v="' + i + '"><span>' + esc(f.q) + '</span><span>' + (open ? '-' : '+') + '</span></button>' +
+          (open ? '<div class="faq-a">' + esc(f.a) + '</div>' : '') + '</div>';
+      }).join('');
     } else {
-      var qList = S.series.filter(function (s) { return queue.indexOf(s.id) >= 0; });
-      h += qList.length ? '<div class="grid">' + qList.map(card).join('') + '</div>' : '<div class="empty">Antrean baca masih kosong (0/30).</div>';
+      var nextTarget = au < 500 ? 500 : (au < 2000 ? 2000 : (au < 5000 ? 5000 : 12000));
+      var pct = Math.min(100, Math.round((au / nextTarget) * 100));
+      h += '<div class="aura-box"><div class="aura-top"><b style="font-family:var(--head);font-size:25px;color:var(--ac)">' + au + ' Aura</b><span class="mute">Target ' + nextTarget + '</span></div>' +
+        '<div class="aura-bar"><div class="aura-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="mute">' + Math.max(0, nextTarget - au) + ' aura lagi menuju tingkatan Hunter berikutnya</div></div>';
+
+      h += '<div class="comm-grp-lbl">CARA DAPAT AURA</div>' +
+        '<div class="tgl-row"><span class="ch-ico">' + cic('chat') + '</span><div style="flex:1"><div class="set-t" style="font-size:19px">Komentar kamu di-upvote</div><div class="set-s">Tiap pembaca lain upvote komentar kamu, Aura otomatis bertambah (+10 Aura).</div></div></div>' +
+        '<div class="tgl-row"><span class="ch-ico">' + cic('star') + '</span><div style="flex:1"><div class="set-t" style="font-size:19px">Review komik kamu di-upvote</div><div class="set-s">Ulasan mendalam memberi 5x lipat poin reputasi (+50 Aura).</div></div></div>';
+
+      h += '<div class="comm-grp-lbl">TANGGA AURA HUNTER</div><div class="ladder">' +
+        BADGE_CATS[3].items.map(function (hr) {
+          var done = au >= hr.reqAura;
+          return '<div class="lad-step ' + (done ? 'done' : '') + '"><div style="display:flex;align-items:center;gap:10px">' +
+            '<span class="mbadge ' + hr.rar + '" style="width:28px;height:28px;font-size:16px">' + esc(hr.txt) + '</span>' +
+            '<div><div class="set-t" style="font-size:19px">' + esc(hr.name) + '</div><div class="set-s">' + esc(hr.desc) + '</div></div></div>' +
+            '<span class="mute" style="color:' + (done ? 'var(--ac)' : 'var(--mute)') + '">' + hr.reqAura.toLocaleString('id-ID') + ' aura</span></div>';
+        }).join('') + '</div>';
+
+      h += '<div class="prof-card" style="margin-top:14px"><div class="set-t">Leaderboard &amp; Peringkat</div><div class="set-s" style="margin-bottom:10px">Lihat takhta 3 penguasa Aura musim ini dan posisi kamu.</div>' +
+        '<button class="btn-sketch" style="width:100%" data-act="go-lb">Buka Leaderboard</button></div>';
     }
-    return h + '</div>' + bottomNav();
+    return h + footerBlock() + '</div>' + bottomNav();
   }
+
+  function loadLeaderboardData() {
+    if (S.lbLoading) return;
+    S.lbLoading = true;
+    fetch('/api/leaderboard')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        S.lbLoading = false;
+        S.lbLoaded = true;
+        if (d && Array.isArray(d.users) && d.users.length) {
+          S.lbUsers = d.users;
+        }
+      })
+      .catch(function () { S.lbLoading = false; S.lbLoaded = true; });
+  }
+
+  function pageLeaderboard() {
+    if (!S.lbLoaded && !S.lbLoading) loadLeaderboardData();
+    var rawList = Array.isArray(S.lbUsers) ? S.lbUsers.slice() : [];
+    var defAva = S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
+
+    if (S.user) {
+      var foundMe = false;
+      rawList = rawList.map(function (u) {
+        if ((S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username)) {
+          foundMe = true;
+          return Object.assign({}, u, {
+            name: S.user.name || u.name,
+            username: S.user.username || u.username,
+            ava: curAvatarUrl(),
+            frame: curFrameCls(),
+            aura: Math.max(Number(u.aura || 0), userAura())
+          });
+        }
+        return u;
+      });
+      if (!foundMe) {
+        var myAu = userAura();
+        rawList.push({
+          id: S.user.id || 0,
+          rank: 1,
+          name: S.user.name,
+          username: S.user.username || '',
+          ava: curAvatarUrl(),
+          frame: curFrameCls(),
+          aura: myAu,
+          badge: myAu >= 50000 ? 'MYTHICAL' : myAu >= 12000 ? 'LEGENDARY' : myAu >= 5000 ? 'EPIC' : myAu >= 500 ? 'RARE' : 'HUNTER',
+          bcls: myAu >= 50000 ? 'myth' : myAu >= 12000 ? 'leg' : myAu >= 5000 ? 'epic' : myAu >= 500 ? 'rare' : 'com'
+        });
+      }
+    }
+
+    rawList.sort(function (a, b) { return (Number(b.aura || 0) - Number(a.aura || 0)) || (Number(a.id || 0) - Number(b.id || 0)); });
+    rawList.forEach(function (u, i) {
+      u.rank = i + 1;
+      if (!u.ava) u.ava = defAva;
+      if (!u.frame) u.frame = 'fr-none';
+    });
+
+    var p1 = rawList[0] || null, p2 = rawList[1] || null, p3 = rawList[2] || null;
+    var myRankObj = S.user ? rawList.filter(function (u) {
+      return (S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username);
+    })[0] : null;
+    var myRankNum = myRankObj ? myRankObj.rank : '-';
+    var myName = S.user ? S.user.name : 'Tamu FAHMZY';
+    var myAva = curAvatarUrl();
+    var myFrame = curFrameCls();
+
+    var h = topBar() + '<div class="wrap page-anim">' +
+      '<div class="set-head"><button class="ib" data-act="nav" data-v="profil" aria-label="Kembali">' + ic('back') + '</button><h1>Leaderboard</h1></div>' +
+      '<p class="ob-sub">Pengguna asli terdaftar berdasarkan Aura musim ini dari aktivitas baca dan upvote komunitas. <button class="pf-link" style="display:inline;width:auto;color:var(--ac)" data-act="go-badge">Cara kerja Aura &rsaquo;</button></p>';
+
+    h += '<div class="seg-switch"><button class="seg-btn ' + (S.lbTab === 'season' ? 'on' : '') + '" data-act="lbtab" data-v="season"><span>Musim ini</span></button>' +
+      '<button class="seg-btn ' + (S.lbTab === 'alltime' ? 'on' : '') + '" data-act="lbtab" data-v="alltime"><span>Sepanjang masa</span></button></div>' +
+      '<div class="mute" style="margin-bottom:6px">Musim 1 &bull; berakhir 31 Des 2026 &bull; ' + rawList.length + ' pengguna asli</div>';
+
+    if (!rawList.length) {
+      h += '<div class="empty">' + (S.lbLoading ? 'Memuat data pengguna asli...' : 'Belum ada pengguna terdaftar di database.') + '</div>';
+    } else {
+      function podCard(u, cls, rankNum, sz) {
+        if (!u) {
+          return '<div class="pod-col ' + cls + '" style="opacity:.45"><div class="pod-rank">' + rankNum + '</div>' +
+            '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#171b22;margin:4px auto"></div>' +
+            '<div class="pod-name">Kosong</div><div class="pod-aura">-</div></div>';
+        }
+        return '<div class="pod-col ' + cls + '"><div class="pod-rank">' + rankNum + '</div>' +
+          '<div style="display:flex;justify-content:center;margin:4px 0 6px">' + renderAvaWithFrame(u.ava, u.frame, sz) + '</div>' +
+          '<div class="pod-name" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px"><span>' + esc(u.name) + '</span>' + '</div>' +
+          '<span class="mbadge ' + u.bcls + '" style="margin-top:4px">' + esc(u.badge) + '</span>' +
+          '<div class="pod-aura">' + Number(u.aura || 0).toLocaleString('id-ID') + '</div></div>';
+      }
+
+      h += '<div class="podium-wrap">' +
+        podCard(p2, 'r2', 2, 54) +
+        podCard(p1, 'r1', 1, 64) +
+        podCard(p3, 'r3', 3, 54) +
+        '</div>';
+
+      if (rawList.length > 3) {
+        h += '<div class="sec"><span class="mute">RANK &bull; PENGGUNA</span><span class="mute">AURA</span></div>';
+        h += rawList.slice(3).map(function (u) {
+          return '<div class="lb-row"><span class="lb-num">' + u.rank + '</span>' +
+            renderAvaWithFrame(u.ava, u.frame, 42) +
+            '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>' + esc(u.name) + '</span>' + ' <span class="mbadge ' + u.bcls + '">' + esc(u.badge) + '</span></div></div>' +
+            '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + Number(u.aura || 0).toLocaleString('id-ID') + '</b></div>';
+        }).join('');
+      }
+    }
+
+    h += '<div class="lb-row me" style="margin-top:14px"><span class="lb-num">' + myRankNum + '</span>' +
+      renderAvaWithFrame(myAva, myFrame, 42) +
+      '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>' + esc(myName) + '</span>' + ' <span class="mbadge com">KAMU</span></div>' +
+      '<div class="ch-sub">Kumpulkan upvote &amp; baca chapter untuk naik peringkat</div></div>' +
+      '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + userAura().toLocaleString('id-ID') + '</b></div>';
+
+    return h + footerBlock() + '</div>' + bottomNav();
+  }
+
+  function renderAuthBox() {
+    var h = '<div class="auth-box"><div class="auth-tabs">' +
+      '<button class="auth-tab ' + (S.authMode === 'login' ? 'on' : '') + '" data-act="amode" data-v="login">Masuk Akun</button>' +
+      '<button class="auth-tab ' + (S.authMode === 'register' ? 'on' : '') + '" data-act="amode" data-v="register">Daftar (OTP Gmail)</button></div>';
+    if (S.authMode === 'login') {
+      h += '<label class="otp-lbl">Username atau Gmail</label><input class="otp-inp" id="loginIdent" value="' + esc(S.loginIdent) + '" placeholder="contoh: fahmiakbar097">' +
+        '<label class="otp-lbl">Password</label><input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Masukkan password">' +
+        '<button class="btn-sketch" style="width:100%" data-act="do-login">Masuk Sekarang</button>';
+    } else {
+      h += '<label class="otp-lbl">Username</label><input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmiakbar097">' +
+        '<label class="otp-lbl">Password</label><input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Buat password akun">' +
+        '<label class="otp-lbl">Alamat Gmail (untuk kirim OTP)</label><input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail) + '" placeholder="contoh: fahmiakbar08@gmail.com">';
+      if (S.otpSent) {
+        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label><input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
+          '<div class="row2" style="margin-bottom:0"><button class="btn-sketch" data-act="otp-verify">Verifikasi &amp; Simpan</button><button class="btn-sketch dark" data-act="otp-send">Kirim Ulang</button></div>';
+      } else {
+        h += '<button class="btn-sketch" style="width:100%" data-act="otp-send">Kirim Kode OTP ke Gmail</button>';
+      }
+    }
+    if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '">' + esc(S.authMsg) + '</div>';
+    return h + '</div>';
+  }
+
+  function renderOnboarding() {
+    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
+    var h = '<div class="wrap page-anim"><div class="ob-top"><b>FAHMZY ID</b><span>Langkah ' + step + ' dari 4</span></div>' +
+      '<div class="ob-bars">' + [1, 2, 3, 4].map(function (i) { return '<div class="ob-bar ' + (i <= step ? 'on' : '') + '"></div>'; }).join('') + '</div>';
+    if (step === 1) {
+      h += '<h1 class="ob-title">Halo, pembaca baru.</h1><p class="ob-sub">Satu pertanyaan dulu, biar profil kamu langsung siap dipakai di Komunitas &amp; Pustaka.</p>' +
+        '<button class="ob-opt ' + (S.obChoice === 'old' ? 'on' : '') + '" data-act="ob-choice" data-v="old"><span class="ob-radio"></span><div><div class="ch-name">Iya, aku punya data bacaan</div><div class="ch-sub">Sinkronkan bookmark dan riwayat baca di perangkat ini.</div></div></button>' +
+        '<button class="ob-opt ' + (S.obChoice === 'new' ? 'on' : '') + '" data-act="ob-choice" data-v="new"><span class="ob-radio"></span><div><div class="ch-name">Baru banget, mulai dari nol</div><div class="ch-sub">Langsung bikin profil dan atur selera baca kamu.</div></div></button>' +
+        '<button class="btn-sketch" style="width:100%;margin-top:12px" data-act="ob-next" data-v="2">Lanjut</button>';
+    } else if (step === 2) {
+      h += '<h1 class="ob-title">Pilih username kamu</h1><p class="ob-sub">Nama ini yang muncul saat kamu chat di Komunitas dan komentar komik.</p>' +
+        '<label class="otp-lbl">Nama Tampilan</label><input class="otp-inp" id="obName" value="' + esc(S.obName || u.name || '') + '" placeholder="Nama kamu">' +
+        '<label class="otp-lbl">Username (@)</label><input class="otp-inp" id="obUser" value="' + esc(S.obUser || u.username || '') + '" placeholder="username">' +
+        '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:10px"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="ob-ava-img" src="' + esc(ava) + '" alt=""><div><div class="ch-name">Foto profil</div><div class="ch-sub">JPG, PNG atau WebP</div></div></div>' +
+        '<label class="btn-sketch dark" style="padding:6px 12px;font-size:16px">Ganti<input type="file" id="avaPick" accept="image/*" hidden></label></div>' +
+        '<button class="btn-sketch" style="width:100%;margin-top:10px" data-act="ob-next" data-v="3">Simpan &amp; Lanjut</button>';
+    } else if (step === 3) {
+      var genres = ['Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Game', 'Historical', 'Horror', 'Isekai', 'Magic', 'Martial Arts', 'Murim', 'Mystery', 'Psychological', 'Romance', 'School Life', 'Sci-fi', 'Supernatural', 'Thriller', 'Tragedy', 'Wuxia'];
+      h += '<h1 class="ob-title">Kamu suka baca apa?</h1><p class="ob-sub">Pilih minimal 3 genre (' + S.obGenres.length + ' dipilih).</p>' +
+        '<div class="genre-grid">' + genres.map(function (g) { return '<button class="g-chip ' + (S.obGenres.indexOf(g) >= 0 ? 'on' : '') + '" data-act="ob-genre" data-v="' + esc(g) + '">' + esc(g) + '</button>'; }).join('') + '</div>' +
+        '<button class="btn-sketch" style="width:100%" ' + (S.obGenres.length < 3 ? 'disabled' : '') + ' data-act="ob-next" data-v="4">Lanjut</button>';
+    } else {
+      h += '<h1 class="ob-title">Kamu udah siap, ' + esc(S.obName || u.name || 'Pembaca') + '.</h1><p class="ob-sub">Profil kamu sudah tersimpan di database. Semua fitur Komunitas &amp; Pustaka terbuka penuh.</p>' +
+        '<div class="prof-card"><div class="prof-hero"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="prof-pic" src="' + esc(ava) + '" alt=""><div><div class="prof-name">' + esc(S.obName || u.name || '') + '</div>' +
+        '<div class="prof-handle">@' + esc(S.obUser || u.username || '') + '</div><div class="prof-join">' + esc(S.obGenres.join(', ') || 'Semua genre') + '</div></div></div></div>' +
+        '<button class="btn-sketch" style="width:100%" data-act="ob-finish">Mulai Baca</button>';
+    }
+    return h + '</div>';
+  }
+
+  
+
+  function pageAuraBadge() {
+    var au = userAura();
+    var allBadges = [];
+    BADGE_CATS.forEach(function (c) { c.items.forEach(function (it) { allBadges.push(it); }); });
+    var unlockedCnt = allBadges.filter(isBadgeUnlocked).length;
+
+    var h = topBar() + '<div class="wrap page-anim">' +
+      '<div class="set-head"><button class="ib" data-act="nav" data-v="profil" aria-label="Kembali">' + ic('back') + '</button><h1>Aura &amp; Badge</h1></div>' +
+      '<div class="divine-hero"><span class="divine-tag">' + cic('crown') + '<span>SISTEM REPUTASI DEWA</span></span>' +
+      '<h2 class="divine-title">Reputasi Kamu di FAHMZY</h2>' +
+      '<p class="ob-sub" style="margin-bottom:0">Aura bertambah setiap komentar atau review kamu di-upvote pembaca lain serta saat membaca chapter baru.</p></div>';
+
+    h += '<div class="det-tabs" style="margin-top:0">' +
+      '<button class="det-tab ' + (S.auraTab === 'aura' ? 'on' : '') + '" data-act="atab" data-v="aura"><span>Aura (' + au + ')</span></button>' +
+      '<button class="det-tab ' + (S.auraTab === 'badge' ? 'on' : '') + '" data-act="atab" data-v="badge"><span>Badge (' + allBadges.length + ')</span></button>' +
+      '<button class="det-tab ' + (S.auraTab === 'faq' ? 'on' : '') + '" data-act="atab" data-v="faq"><span>FAQ</span></button></div>';
+
+    if (S.auraTab === 'badge') {
+      var rarCounts = { all: allBadges.length, mine: unlockedCnt, com: 0, rare: 0, epic: 0, leg: 0, myth: 0 };
+      allBadges.forEach(function (b) { rarCounts[b.rar] = (rarCounts[b.rar] || 0) + 1; });
+
+      h += '<div class="prof-card"><div class="aura-top"><b style="font-family:var(--head);font-size:21px">' + unlockedCnt + ' dari ' + allBadges.length + ' badge terkumpul</b></div>' +
+        '<div class="aura-bar"><div class="aura-fill" style="width:' + Math.round((unlockedCnt / allBadges.length) * 100) + '%"></div></div>' +
+        '<div class="mute">Di komentar &amp; review, 2 badge dengan rarity tertinggi kamu otomatis tampil di samping nama.</div></div>';
+
+      var chips = [
+        ['all', 'Semua ' + rarCounts.all], ['mine', 'Punyaku ' + rarCounts.mine],
+        ['myth', 'Mythical ' + rarCounts.myth], ['leg', 'Legendary ' + rarCounts.leg],
+        ['epic', 'Epic ' + rarCounts.epic], ['rare', 'Rare ' + rarCounts.rare], ['com', 'Common ' + rarCounts.com]
+      ];
+      h += '<div class="filter-strip">' + chips.map(function (c) {
+        return '<button class="f-chip ' + (S.badgeFilter === c[0] ? 'on' : '') + '" data-act="bfilt" data-v="' + c[0] + '">' + esc(c[1]) + '</button>';
+      }).join('') + '</div>';
+
+      BADGE_CATS.forEach(function (cat) {
+        var list = cat.items.filter(function (b) {
+          if (S.badgeFilter === 'all') return true;
+          if (S.badgeFilter === 'mine') return isBadgeUnlocked(b);
+          return b.rar === S.badgeFilter;
+        });
+        if (!list.length) return;
+        var catOwn = cat.items.filter(isBadgeUnlocked).length;
+        h += '<div class="sec" style="margin-top:8px"><span class="pill">' + esc(cat.title) + ' (' + catOwn + '/' + cat.items.length + ')</span></div>' +
+          '<p class="mute" style="margin:-4px 0 10px">' + esc(cat.sub) + '</p>' +
+          '<div class="badge-grid">' + list.map(function (b) {
+            var own = isBadgeUnlocked(b);
+            return '<div class="b-card ' + (own ? 'unlocked' : 'locked') + '">' +
+              '<div class="sigil ' + b.rar + '">' + (b.txt ? esc(b.txt) : cic(b.ico || 'star')) + '</div>' +
+              '<div class="b-name">' + esc(b.name) + '</div>' +
+              '<div class="b-rar ' + b.rar + '">' + esc(b.label) + '</div>' +
+              '<div class="b-desc">' + esc(b.desc) + '</div></div>';
+          }).join('') + '</div>';
+      });
+    } else if (S.auraTab === 'faq') {
+      var aFaqs = [
+        { q: 'Bagaimana cara kerja Aura di FAHMZY MANGA?', a: 'Setiap aktivitas membaca, menulis komentar bermutu, dan mendapat upvote dari pembaca lain akan menambah poin Aura akun secara otomatis.' },
+        { q: 'Bagaimana cara mendapatkan badge Shadow Monarch?', a: 'Shadow Monarch adalah gelar Mythical tertinggi yang diberikan kepada peringkat #1 Aura sepanjang masa di papan peringkat.' },
+        { q: 'Apakah badge Hunter naik otomatis?', a: 'Ya, begitu poin Aura melewati 500 (E-Rank), 2.000 (D-Rank), 5.000 (C-Rank), 12.000 (B-Rank), 25.000 (A-Rank), hingga 50.000 (S-Rank), badge otomatis terbuka.' }
+      ];
+      h += aFaqs.map(function (f, i) {
+        var open = S.faqOpen === i;
+        return '<div class="faq-item"><button class="faq-q" data-act="faq-tgl" data-v="' + i + '"><span>' + esc(f.q) + '</span><span>' + (open ? '-' : '+') + '</span></button>' +
+          (open ? '<div class="faq-a">' + esc(f.a) + '</div>' : '') + '</div>';
+      }).join('');
+    } else {
+      var nextTarget = au < 500 ? 500 : (au < 2000 ? 2000 : (au < 5000 ? 5000 : 12000));
+      var pct = Math.min(100, Math.round((au / nextTarget) * 100));
+      h += '<div class="aura-box"><div class="aura-top"><b style="font-family:var(--head);font-size:25px;color:var(--ac)">' + au + ' Aura</b><span class="mute">Target ' + nextTarget + '</span></div>' +
+        '<div class="aura-bar"><div class="aura-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="mute">' + Math.max(0, nextTarget - au) + ' aura lagi menuju tingkatan Hunter berikutnya</div></div>';
+
+      h += '<div class="comm-grp-lbl">CARA DAPAT AURA</div>' +
+        '<div class="tgl-row"><span class="ch-ico">' + cic('chat') + '</span><div style="flex:1"><div class="set-t" style="font-size:19px">Komentar kamu di-upvote</div><div class="set-s">Tiap pembaca lain upvote komentar kamu, Aura otomatis bertambah (+10 Aura).</div></div></div>' +
+        '<div class="tgl-row"><span class="ch-ico">' + cic('star') + '</span><div style="flex:1"><div class="set-t" style="font-size:19px">Review komik kamu di-upvote</div><div class="set-s">Ulasan mendalam memberi 5x lipat poin reputasi (+50 Aura).</div></div></div>';
+
+      h += '<div class="comm-grp-lbl">TANGGA AURA HUNTER</div><div class="ladder">' +
+        BADGE_CATS[3].items.map(function (hr) {
+          var done = au >= hr.reqAura;
+          return '<div class="lad-step ' + (done ? 'done' : '') + '"><div style="display:flex;align-items:center;gap:10px">' +
+            '<span class="mbadge ' + hr.rar + '" style="width:28px;height:28px;font-size:16px">' + esc(hr.txt) + '</span>' +
+            '<div><div class="set-t" style="font-size:19px">' + esc(hr.name) + '</div><div class="set-s">' + esc(hr.desc) + '</div></div></div>' +
+            '<span class="mute" style="color:' + (done ? 'var(--ac)' : 'var(--mute)') + '">' + hr.reqAura.toLocaleString('id-ID') + ' aura</span></div>';
+        }).join('') + '</div>';
+
+      h += '<div class="prof-card" style="margin-top:14px"><div class="set-t">Leaderboard &amp; Peringkat</div><div class="set-s" style="margin-bottom:10px">Lihat takhta 3 penguasa Aura musim ini dan posisi kamu.</div>' +
+        '<button class="btn-sketch" style="width:100%" data-act="go-lb">Buka Leaderboard</button></div>';
+    }
+    return h + footerBlock() + '</div>' + bottomNav();
+  }
+
+  function loadLeaderboardData() {
+    if (S.lbLoading) return;
+    S.lbLoading = true;
+    fetch('/api/leaderboard')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        S.lbLoading = false;
+        S.lbLoaded = true;
+        if (d && Array.isArray(d.users) && d.users.length) {
+          S.lbUsers = d.users;
+        }
+      })
+      .catch(function () { S.lbLoading = false; S.lbLoaded = true; });
+  }
+
+  function pageLeaderboard() {
+    if (!S.lbLoaded && !S.lbLoading) loadLeaderboardData();
+    var rawList = Array.isArray(S.lbUsers) ? S.lbUsers.slice() : [];
+    var defAva = S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
+
+    if (S.user) {
+      var foundMe = false;
+      rawList = rawList.map(function (u) {
+        if ((S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username)) {
+          foundMe = true;
+          return Object.assign({}, u, {
+            name: S.user.name || u.name,
+            username: S.user.username || u.username,
+            ava: curAvatarUrl(),
+            frame: curFrameCls(),
+            aura: Math.max(Number(u.aura || 0), userAura())
+          });
+        }
+        return u;
+      });
+      if (!foundMe) {
+        var myAu = userAura();
+        rawList.push({
+          id: S.user.id || 0,
+          rank: 1,
+          name: S.user.name,
+          username: S.user.username || '',
+          ava: curAvatarUrl(),
+          frame: curFrameCls(),
+          aura: myAu,
+          badge: myAu >= 50000 ? 'MYTHICAL' : myAu >= 12000 ? 'LEGENDARY' : myAu >= 5000 ? 'EPIC' : myAu >= 500 ? 'RARE' : 'HUNTER',
+          bcls: myAu >= 50000 ? 'myth' : myAu >= 12000 ? 'leg' : myAu >= 5000 ? 'epic' : myAu >= 500 ? 'rare' : 'com'
+        });
+      }
+    }
+
+    rawList.sort(function (a, b) { return (Number(b.aura || 0) - Number(a.aura || 0)) || (Number(a.id || 0) - Number(b.id || 0)); });
+    rawList.forEach(function (u, i) {
+      u.rank = i + 1;
+      if (!u.ava) u.ava = defAva;
+      if (!u.frame) u.frame = 'fr-none';
+    });
+
+    var p1 = rawList[0] || null, p2 = rawList[1] || null, p3 = rawList[2] || null;
+    var myRankObj = S.user ? rawList.filter(function (u) {
+      return (S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username);
+    })[0] : null;
+    var myRankNum = myRankObj ? myRankObj.rank : '-';
+    var myName = S.user ? S.user.name : 'Tamu FAHMZY';
+    var myAva = curAvatarUrl();
+    var myFrame = curFrameCls();
+
+    var h = topBar() + '<div class="wrap page-anim">' +
+      '<div class="set-head"><button class="ib" data-act="nav" data-v="profil" aria-label="Kembali">' + ic('back') + '</button><h1>Leaderboard</h1></div>' +
+      '<p class="ob-sub">Pengguna asli terdaftar berdasarkan Aura musim ini dari aktivitas baca dan upvote komunitas. <button class="pf-link" style="display:inline;width:auto;color:var(--ac)" data-act="go-badge">Cara kerja Aura &rsaquo;</button></p>';
+
+    h += '<div class="seg-switch"><button class="seg-btn ' + (S.lbTab === 'season' ? 'on' : '') + '" data-act="lbtab" data-v="season"><span>Musim ini</span></button>' +
+      '<button class="seg-btn ' + (S.lbTab === 'alltime' ? 'on' : '') + '" data-act="lbtab" data-v="alltime"><span>Sepanjang masa</span></button></div>' +
+      '<div class="mute" style="margin-bottom:6px">Musim 1 &bull; berakhir 31 Des 2026 &bull; ' + rawList.length + ' pengguna asli</div>';
+
+    if (!rawList.length) {
+      h += '<div class="empty">' + (S.lbLoading ? 'Memuat data pengguna asli...' : 'Belum ada pengguna terdaftar di database.') + '</div>';
+    } else {
+      function podCard(u, cls, rankNum, sz) {
+        if (!u) {
+          return '<div class="pod-col ' + cls + '" style="opacity:.45"><div class="pod-rank">' + rankNum + '</div>' +
+            '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#171b22;margin:4px auto"></div>' +
+            '<div class="pod-name">Kosong</div><div class="pod-aura">-</div></div>';
+        }
+        return '<div class="pod-col ' + cls + '"><div class="pod-rank">' + rankNum + '</div>' +
+          '<div style="display:flex;justify-content:center;margin:4px 0 6px">' + renderAvaWithFrame(u.ava, u.frame, sz) + '</div>' +
+          '<div class="pod-name" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px"><span>' + esc(u.name) + '</span>' + '</div>' +
+          '<span class="mbadge ' + u.bcls + '" style="margin-top:4px">' + esc(u.badge) + '</span>' +
+          '<div class="pod-aura">' + Number(u.aura || 0).toLocaleString('id-ID') + '</div></div>';
+      }
+
+      h += '<div class="podium-wrap">' +
+        podCard(p2, 'r2', 2, 54) +
+        podCard(p1, 'r1', 1, 64) +
+        podCard(p3, 'r3', 3, 54) +
+        '</div>';
+
+      if (rawList.length > 3) {
+        h += '<div class="sec"><span class="mute">RANK &bull; PENGGUNA</span><span class="mute">AURA</span></div>';
+        h += rawList.slice(3).map(function (u) {
+          return '<div class="lb-row"><span class="lb-num">' + u.rank + '</span>' +
+            renderAvaWithFrame(u.ava, u.frame, 42) +
+            '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>' + esc(u.name) + '</span>' + ' <span class="mbadge ' + u.bcls + '">' + esc(u.badge) + '</span></div></div>' +
+            '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + Number(u.aura || 0).toLocaleString('id-ID') + '</b></div>';
+        }).join('');
+      }
+    }
+
+    h += '<div class="lb-row me" style="margin-top:14px"><span class="lb-num">' + myRankNum + '</span>' +
+      renderAvaWithFrame(myAva, myFrame, 42) +
+      '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>' + esc(myName) + '</span>' + ' <span class="mbadge com">KAMU</span></div>' +
+      '<div class="ch-sub">Kumpulkan upvote &amp; baca chapter untuk naik peringkat</div></div>' +
+      '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + userAura().toLocaleString('id-ID') + '</b></div>';
+
+    return h + footerBlock() + '</div>' + bottomNav();
+  }
+
+  function renderAuthBox() {
+    var h = '<div class="auth-box"><div class="auth-tabs">' +
+      '<button class="auth-tab ' + (S.authMode === 'login' ? 'on' : '') + '" data-act="amode" data-v="login">Masuk Akun</button>' +
+      '<button class="auth-tab ' + (S.authMode === 'register' ? 'on' : '') + '" data-act="amode" data-v="register">Daftar (OTP Gmail)</button></div>';
+    if (S.authMode === 'login') {
+      h += '<label class="otp-lbl">Username atau Gmail</label><input class="otp-inp" id="loginIdent" value="' + esc(S.loginIdent) + '" placeholder="contoh: fahmiakbar097">' +
+        '<label class="otp-lbl">Password</label><input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Masukkan password">' +
+        '<button class="btn-sketch" style="width:100%" data-act="do-login">Masuk Sekarang</button>';
+    } else {
+      h += '<label class="otp-lbl">Username</label><input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmiakbar097">' +
+        '<label class="otp-lbl">Password</label><input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Buat password akun">' +
+        '<label class="otp-lbl">Alamat Gmail (untuk kirim OTP)</label><input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail) + '" placeholder="contoh: fahmiakbar08@gmail.com">';
+      if (S.otpSent) {
+        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label><input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
+          '<div class="row2" style="margin-bottom:0"><button class="btn-sketch" data-act="otp-verify">Verifikasi &amp; Simpan</button><button class="btn-sketch dark" data-act="otp-send">Kirim Ulang</button></div>';
+      } else {
+        h += '<button class="btn-sketch" style="width:100%" data-act="otp-send">Kirim Kode OTP ke Gmail</button>';
+      }
+    }
+    if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '">' + esc(S.authMsg) + '</div>';
+    return h + '</div>';
+  }
+
+  function renderOnboarding() {
+    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
+    var h = '<div class="wrap page-anim"><div class="ob-top"><b>FAHMZY ID</b><span>Langkah ' + step + ' dari 4</span></div>' +
+      '<div class="ob-bars">' + [1, 2, 3, 4].map(function (i) { return '<div class="ob-bar ' + (i <= step ? 'on' : '') + '"></div>'; }).join('') + '</div>';
+    if (step === 1) {
+      h += '<h1 class="ob-title">Halo, pembaca baru.</h1><p class="ob-sub">Satu pertanyaan dulu, biar profil kamu langsung siap dipakai di Komunitas &amp; Pustaka.</p>' +
+        '<button class="ob-opt ' + (S.obChoice === 'old' ? 'on' : '') + '" data-act="ob-choice" data-v="old"><span class="ob-radio"></span><div><div class="ch-name">Iya, aku punya data bacaan</div><div class="ch-sub">Sinkronkan bookmark dan riwayat baca di perangkat ini.</div></div></button>' +
+        '<button class="ob-opt ' + (S.obChoice === 'new' ? 'on' : '') + '" data-act="ob-choice" data-v="new"><span class="ob-radio"></span><div><div class="ch-name">Baru banget, mulai dari nol</div><div class="ch-sub">Langsung bikin profil dan atur selera baca kamu.</div></div></button>' +
+        '<button class="btn-sketch" style="width:100%;margin-top:12px" data-act="ob-next" data-v="2">Lanjut</button>';
+    } else if (step === 2) {
+      h += '<h1 class="ob-title">Pilih username kamu</h1><p class="ob-sub">Nama ini yang muncul saat kamu chat di Komunitas dan komentar komik.</p>' +
+        '<label class="otp-lbl">Nama Tampilan</label><input class="otp-inp" id="obName" value="' + esc(S.obName || u.name || '') + '" placeholder="Nama kamu">' +
+        '<label class="otp-lbl">Username (@)</label><input class="otp-inp" id="obUser" value="' + esc(S.obUser || u.username || '') + '" placeholder="username">' +
+        '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:10px"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="ob-ava-img" src="' + esc(ava) + '" alt=""><div><div class="ch-name">Foto profil</div><div class="ch-sub">JPG, PNG atau WebP</div></div></div>' +
+        '<label class="btn-sketch dark" style="padding:6px 12px;font-size:16px">Ganti<input type="file" id="avaPick" accept="image/*" hidden></label></div>' +
+        '<button class="btn-sketch" style="width:100%;margin-top:10px" data-act="ob-next" data-v="3">Simpan &amp; Lanjut</button>';
+    } else if (step === 3) {
+      var genres = ['Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Game', 'Historical', 'Horror', 'Isekai', 'Magic', 'Martial Arts', 'Murim', 'Mystery', 'Psychological', 'Romance', 'School Life', 'Sci-fi', 'Supernatural', 'Thriller', 'Tragedy', 'Wuxia'];
+      h += '<h1 class="ob-title">Kamu suka baca apa?</h1><p class="ob-sub">Pilih minimal 3 genre (' + S.obGenres.length + ' dipilih).</p>' +
+        '<div class="genre-grid">' + genres.map(function (g) { return '<button class="g-chip ' + (S.obGenres.indexOf(g) >= 0 ? 'on' : '') + '" data-act="ob-genre" data-v="' + esc(g) + '">' + esc(g) + '</button>'; }).join('') + '</div>' +
+        '<button class="btn-sketch" style="width:100%" ' + (S.obGenres.length < 3 ? 'disabled' : '') + ' data-act="ob-next" data-v="4">Lanjut</button>';
+    } else {
+      h += '<h1 class="ob-title">Kamu udah siap, ' + esc(S.obName || u.name || 'Pembaca') + '.</h1><p class="ob-sub">Profil kamu sudah tersimpan di database. Semua fitur Komunitas &amp; Pustaka terbuka penuh.</p>' +
+        '<div class="prof-card"><div class="prof-hero"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="prof-pic" src="' + esc(ava) + '" alt=""><div><div class="prof-name">' + esc(S.obName || u.name || '') + '</div>' +
+        '<div class="prof-handle">@' + esc(S.obUser || u.username || '') + '</div><div class="prof-join">' + esc(S.obGenres.join(', ') || 'Semua genre') + '</div></div></div></div>' +
+        '<button class="btn-sketch" style="width:100%" data-act="ob-finish">Mulai Baca</button>';
+    }
+    return h + '</div>';
+  }
+
+  
+
+  function pageAuraBadge() {
+    var au = userAura();
+    var allBadges = [];
+    BADGE_CATS.forEach(function (c) { c.items.forEach(function (it) { allBadges.push(it); }); });
+    var unlockedCnt = allBadges.filter(isBadgeUnlocked).length;
+
+    var h = topBar() + '<div class="wrap page-anim">' +
+      '<div class="set-head"><button class="ib" data-act="nav" data-v="profil" aria-label="Kembali">' + ic('back') + '</button><h1>Aura &amp; Badge</h1></div>' +
+      '<div class="divine-hero"><span class="divine-tag">' + cic('crown') + '<span>SISTEM REPUTASI DEWA</span></span>' +
+      '<h2 class="divine-title">Reputasi Kamu di FAHMZY</h2>' +
+      '<p class="ob-sub" style="margin-bottom:0">Aura bertambah setiap komentar atau review kamu di-upvote pembaca lain serta saat membaca chapter baru.</p></div>';
+
+    h += '<div class="det-tabs" style="margin-top:0">' +
+      '<button class="det-tab ' + (S.auraTab === 'aura' ? 'on' : '') + '" data-act="atab" data-v="aura"><span>Aura (' + au + ')</span></button>' +
+      '<button class="det-tab ' + (S.auraTab === 'badge' ? 'on' : '') + '" data-act="atab" data-v="badge"><span>Badge (' + allBadges.length + ')</span></button>' +
+      '<button class="det-tab ' + (S.auraTab === 'faq' ? 'on' : '') + '" data-act="atab" data-v="faq"><span>FAQ</span></button></div>';
+
+    if (S.auraTab === 'badge') {
+      var rarCounts = { all: allBadges.length, mine: unlockedCnt, com: 0, rare: 0, epic: 0, leg: 0, myth: 0 };
+      allBadges.forEach(function (b) { rarCounts[b.rar] = (rarCounts[b.rar] || 0) + 1; });
+
+      h += '<div class="prof-card"><div class="aura-top"><b style="font-family:var(--head);font-size:21px">' + unlockedCnt + ' dari ' + allBadges.length + ' badge terkumpul</b></div>' +
+        '<div class="aura-bar"><div class="aura-fill" style="width:' + Math.round((unlockedCnt / allBadges.length) * 100) + '%"></div></div>' +
+        '<div class="mute">Di komentar &amp; review, 2 badge dengan rarity tertinggi kamu otomatis tampil di samping nama.</div></div>';
+
+      var chips = [
+        ['all', 'Semua ' + rarCounts.all], ['mine', 'Punyaku ' + rarCounts.mine],
+        ['myth', 'Mythical ' + rarCounts.myth], ['leg', 'Legendary ' + rarCounts.leg],
+        ['epic', 'Epic ' + rarCounts.epic], ['rare', 'Rare ' + rarCounts.rare], ['com', 'Common ' + rarCounts.com]
+      ];
+      h += '<div class="filter-strip">' + chips.map(function (c) {
+        return '<button class="f-chip ' + (S.badgeFilter === c[0] ? 'on' : '') + '" data-act="bfilt" data-v="' + c[0] + '">' + esc(c[1]) + '</button>';
+      }).join('') + '</div>';
+
+      BADGE_CATS.forEach(function (cat) {
+        var list = cat.items.filter(function (b) {
+          if (S.badgeFilter === 'all') return true;
+          if (S.badgeFilter === 'mine') return isBadgeUnlocked(b);
+          return b.rar === S.badgeFilter;
+        });
+        if (!list.length) return;
+        var catOwn = cat.items.filter(isBadgeUnlocked).length;
+        h += '<div class="sec" style="margin-top:8px"><span class="pill">' + esc(cat.title) + ' (' + catOwn + '/' + cat.items.length + ')</span></div>' +
+          '<p class="mute" style="margin:-4px 0 10px">' + esc(cat.sub) + '</p>' +
+          '<div class="badge-grid">' + list.map(function (b) {
+            var own = isBadgeUnlocked(b);
+            return '<div class="b-card ' + (own ? 'unlocked' : 'locked') + '">' +
+              '<div class="sigil ' + b.rar + '">' + (b.txt ? esc(b.txt) : cic(b.ico || 'star')) + '</div>' +
+              '<div class="b-name">' + esc(b.name) + '</div>' +
+              '<div class="b-rar ' + b.rar + '">' + esc(b.label) + '</div>' +
+              '<div class="b-desc">' + esc(b.desc) + '</div></div>';
+          }).join('') + '</div>';
+      });
+    } else if (S.auraTab === 'faq') {
+      var aFaqs = [
+        { q: 'Bagaimana cara kerja Aura di FAHMZY MANGA?', a: 'Setiap aktivitas membaca, menulis komentar bermutu, dan mendapat upvote dari pembaca lain akan menambah poin Aura akun secara otomatis.' },
+        { q: 'Bagaimana cara mendapatkan badge Shadow Monarch?', a: 'Shadow Monarch adalah gelar Mythical tertinggi yang diberikan kepada peringkat #1 Aura sepanjang masa di papan peringkat.' },
+        { q: 'Apakah badge Hunter naik otomatis?', a: 'Ya, begitu poin Aura melewati 500 (E-Rank), 2.000 (D-Rank), 5.000 (C-Rank), 12.000 (B-Rank), 25.000 (A-Rank), hingga 50.000 (S-Rank), badge otomatis terbuka.' }
+      ];
+      h += aFaqs.map(function (f, i) {
+        var open = S.faqOpen === i;
+        return '<div class="faq-item"><button class="faq-q" data-act="faq-tgl" data-v="' + i + '"><span>' + esc(f.q) + '</span><span>' + (open ? '-' : '+') + '</span></button>' +
+          (open ? '<div class="faq-a">' + esc(f.a) + '</div>' : '') + '</div>';
+      }).join('');
+    } else {
+      var nextTarget = au < 500 ? 500 : (au < 2000 ? 2000 : (au < 5000 ? 5000 : 12000));
+      var pct = Math.min(100, Math.round((au / nextTarget) * 100));
+      h += '<div class="aura-box"><div class="aura-top"><b style="font-family:var(--head);font-size:25px;color:var(--ac)">' + au + ' Aura</b><span class="mute">Target ' + nextTarget + '</span></div>' +
+        '<div class="aura-bar"><div class="aura-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="mute">' + Math.max(0, nextTarget - au) + ' aura lagi menuju tingkatan Hunter berikutnya</div></div>';
+
+      h += '<div class="comm-grp-lbl">CARA DAPAT AURA</div>' +
+        '<div class="tgl-row"><span class="ch-ico">' + cic('chat') + '</span><div style="flex:1"><div class="set-t" style="font-size:19px">Komentar kamu di-upvote</div><div class="set-s">Tiap pembaca lain upvote komentar kamu, Aura otomatis bertambah (+10 Aura).</div></div></div>' +
+        '<div class="tgl-row"><span class="ch-ico">' + cic('star') + '</span><div style="flex:1"><div class="set-t" style="font-size:19px">Review komik kamu di-upvote</div><div class="set-s">Ulasan mendalam memberi 5x lipat poin reputasi (+50 Aura).</div></div></div>';
+
+      h += '<div class="comm-grp-lbl">TANGGA AURA HUNTER</div><div class="ladder">' +
+        BADGE_CATS[3].items.map(function (hr) {
+          var done = au >= hr.reqAura;
+          return '<div class="lad-step ' + (done ? 'done' : '') + '"><div style="display:flex;align-items:center;gap:10px">' +
+            '<span class="mbadge ' + hr.rar + '" style="width:28px;height:28px;font-size:16px">' + esc(hr.txt) + '</span>' +
+            '<div><div class="set-t" style="font-size:19px">' + esc(hr.name) + '</div><div class="set-s">' + esc(hr.desc) + '</div></div></div>' +
+            '<span class="mute" style="color:' + (done ? 'var(--ac)' : 'var(--mute)') + '">' + hr.reqAura.toLocaleString('id-ID') + ' aura</span></div>';
+        }).join('') + '</div>';
+
+      h += '<div class="prof-card" style="margin-top:14px"><div class="set-t">Leaderboard &amp; Peringkat</div><div class="set-s" style="margin-bottom:10px">Lihat takhta 3 penguasa Aura musim ini dan posisi kamu.</div>' +
+        '<button class="btn-sketch" style="width:100%" data-act="go-lb">Buka Leaderboard</button></div>';
+    }
+    return h + footerBlock() + '</div>' + bottomNav();
+  }
+
+  function loadLeaderboardData() {
+    if (S.lbLoading) return;
+    S.lbLoading = true;
+    fetch('/api/leaderboard')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        S.lbLoading = false;
+        S.lbLoaded = true;
+        if (d && Array.isArray(d.users) && d.users.length) {
+          S.lbUsers = d.users;
+        }
+      })
+      .catch(function () { S.lbLoading = false; S.lbLoaded = true; });
+  }
+
+  function pageLeaderboard() {
+    if (!S.lbLoaded && !S.lbLoading) loadLeaderboardData();
+    var rawList = Array.isArray(S.lbUsers) ? S.lbUsers.slice() : [];
+    var defAva = S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
+
+    if (S.user) {
+      var foundMe = false;
+      rawList = rawList.map(function (u) {
+        if ((S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username)) {
+          foundMe = true;
+          return Object.assign({}, u, {
+            name: S.user.name || u.name,
+            username: S.user.username || u.username,
+            ava: curAvatarUrl(),
+            frame: curFrameCls(),
+            aura: Math.max(Number(u.aura || 0), userAura())
+          });
+        }
+        return u;
+      });
+      if (!foundMe) {
+        var myAu = userAura();
+        rawList.push({
+          id: S.user.id || 0,
+          rank: 1,
+          name: S.user.name,
+          username: S.user.username || '',
+          ava: curAvatarUrl(),
+          frame: curFrameCls(),
+          aura: myAu,
+          badge: myAu >= 50000 ? 'MYTHICAL' : myAu >= 12000 ? 'LEGENDARY' : myAu >= 5000 ? 'EPIC' : myAu >= 500 ? 'RARE' : 'HUNTER',
+          bcls: myAu >= 50000 ? 'myth' : myAu >= 12000 ? 'leg' : myAu >= 5000 ? 'epic' : myAu >= 500 ? 'rare' : 'com'
+        });
+      }
+    }
+
+    rawList.sort(function (a, b) { return (Number(b.aura || 0) - Number(a.aura || 0)) || (Number(a.id || 0) - Number(b.id || 0)); });
+    rawList.forEach(function (u, i) {
+      u.rank = i + 1;
+      if (!u.ava) u.ava = defAva;
+      if (!u.frame) u.frame = 'fr-none';
+    });
+
+    var p1 = rawList[0] || null, p2 = rawList[1] || null, p3 = rawList[2] || null;
+    var myRankObj = S.user ? rawList.filter(function (u) {
+      return (S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username);
+    })[0] : null;
+    var myRankNum = myRankObj ? myRankObj.rank : '-';
+    var myName = S.user ? S.user.name : 'Tamu FAHMZY';
+    var myAva = curAvatarUrl();
+    var myFrame = curFrameCls();
+
+    var h = topBar() + '<div class="wrap page-anim">' +
+      '<div class="set-head"><button class="ib" data-act="nav" data-v="profil" aria-label="Kembali">' + ic('back') + '</button><h1>Leaderboard</h1></div>' +
+      '<p class="ob-sub">Pengguna asli terdaftar berdasarkan Aura musim ini dari aktivitas baca dan upvote komunitas. <button class="pf-link" style="display:inline;width:auto;color:var(--ac)" data-act="go-badge">Cara kerja Aura &rsaquo;</button></p>';
+
+    h += '<div class="seg-switch"><button class="seg-btn ' + (S.lbTab === 'season' ? 'on' : '') + '" data-act="lbtab" data-v="season"><span>Musim ini</span></button>' +
+      '<button class="seg-btn ' + (S.lbTab === 'alltime' ? 'on' : '') + '" data-act="lbtab" data-v="alltime"><span>Sepanjang masa</span></button></div>' +
+      '<div class="mute" style="margin-bottom:6px">Musim 1 &bull; berakhir 31 Des 2026 &bull; ' + rawList.length + ' pengguna asli</div>';
+
+    if (!rawList.length) {
+      h += '<div class="empty">' + (S.lbLoading ? 'Memuat data pengguna asli...' : 'Belum ada pengguna terdaftar di database.') + '</div>';
+    } else {
+      function podCard(u, cls, rankNum, sz) {
+        if (!u) {
+          return '<div class="pod-col ' + cls + '" style="opacity:.45"><div class="pod-rank">' + rankNum + '</div>' +
+            '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:#171b22;margin:4px auto"></div>' +
+            '<div class="pod-name">Kosong</div><div class="pod-aura">-</div></div>';
+        }
+        return '<div class="pod-col ' + cls + '"><div class="pod-rank">' + rankNum + '</div>' +
+          '<div style="display:flex;justify-content:center;margin:4px 0 6px">' + renderAvaWithFrame(u.ava, u.frame, sz) + '</div>' +
+          '<div class="pod-name" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px"><span>' + esc(u.name) + '</span>' + '</div>' +
+          '<span class="mbadge ' + u.bcls + '" style="margin-top:4px">' + esc(u.badge) + '</span>' +
+          '<div class="pod-aura">' + Number(u.aura || 0).toLocaleString('id-ID') + '</div></div>';
+      }
+
+      h += '<div class="podium-wrap">' +
+        podCard(p2, 'r2', 2, 54) +
+        podCard(p1, 'r1', 1, 64) +
+        podCard(p3, 'r3', 3, 54) +
+        '</div>';
+
+      if (rawList.length > 3) {
+        h += '<div class="sec"><span class="mute">RANK &bull; PENGGUNA</span><span class="mute">AURA</span></div>';
+        h += rawList.slice(3).map(function (u) {
+          return '<div class="lb-row"><span class="lb-num">' + u.rank + '</span>' +
+            renderAvaWithFrame(u.ava, u.frame, 42) +
+            '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>' + esc(u.name) + '</span>' + ' <span class="mbadge ' + u.bcls + '">' + esc(u.badge) + '</span></div></div>' +
+            '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + Number(u.aura || 0).toLocaleString('id-ID') + '</b></div>';
+        }).join('');
+      }
+    }
+
+    h += '<div class="lb-row me" style="margin-top:14px"><span class="lb-num">' + myRankNum + '</span>' +
+      renderAvaWithFrame(myAva, myFrame, 42) +
+      '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>' + esc(myName) + '</span>' + ' <span class="mbadge com">KAMU</span></div>' +
+      '<div class="ch-sub">Kumpulkan upvote &amp; baca chapter untuk naik peringkat</div></div>' +
+      '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + userAura().toLocaleString('id-ID') + '</b></div>';
+
+    return h + footerBlock() + '</div>' + bottomNav();
+  }
+
+  function renderAuthBox() {
+    var h = '<div class="auth-box"><div class="auth-tabs">' +
+      '<button class="auth-tab ' + (S.authMode === 'login' ? 'on' : '') + '" data-act="amode" data-v="login">Masuk Akun</button>' +
+      '<button class="auth-tab ' + (S.authMode === 'register' ? 'on' : '') + '" data-act="amode" data-v="register">Daftar (OTP Gmail)</button></div>';
+    if (S.authMode === 'login') {
+      h += '<label class="otp-lbl">Username atau Gmail</label><input class="otp-inp" id="loginIdent" value="' + esc(S.loginIdent) + '" placeholder="contoh: fahmiakbar097">' +
+        '<label class="otp-lbl">Password</label><input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Masukkan password">' +
+        '<button class="btn-sketch" style="width:100%" data-act="do-login">Masuk Sekarang</button>';
+    } else {
+      h += '<label class="otp-lbl">Username</label><input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmiakbar097">' +
+        '<label class="otp-lbl">Password</label><input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Buat password akun">' +
+        '<label class="otp-lbl">Alamat Gmail (untuk kirim OTP)</label><input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail) + '" placeholder="contoh: fahmiakbar08@gmail.com">';
+      if (S.otpSent) {
+        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label><input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
+          '<div class="row2" style="margin-bottom:0"><button class="btn-sketch" data-act="otp-verify">Verifikasi &amp; Simpan</button><button class="btn-sketch dark" data-act="otp-send">Kirim Ulang</button></div>';
+      } else {
+        h += '<button class="btn-sketch" style="width:100%" data-act="otp-send">Kirim Kode OTP ke Gmail</button>';
+      }
+    }
+    if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '">' + esc(S.authMsg) + '</div>';
+    return h + '</div>';
+  }
+
+  function renderOnboarding() {
+    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
+    var h = '<div class="wrap page-anim"><div class="ob-top"><b>FAHMZY ID</b><span>Langkah ' + step + ' dari 4</span></div>' +
+      '<div class="ob-bars">' + [1, 2, 3, 4].map(function (i) { return '<div class="ob-bar ' + (i <= step ? 'on' : '') + '"></div>'; }).join('') + '</div>';
+    if (step === 1) {
+      h += '<h1 class="ob-title">Halo, pembaca baru.</h1><p class="ob-sub">Satu pertanyaan dulu, biar profil kamu langsung siap dipakai di Komunitas &amp; Pustaka.</p>' +
+        '<button class="ob-opt ' + (S.obChoice === 'old' ? 'on' : '') + '" data-act="ob-choice" data-v="old"><span class="ob-radio"></span><div><div class="ch-name">Iya, aku punya data bacaan</div><div class="ch-sub">Sinkronkan bookmark dan riwayat baca di perangkat ini.</div></div></button>' +
+        '<button class="ob-opt ' + (S.obChoice === 'new' ? 'on' : '') + '" data-act="ob-choice" data-v="new"><span class="ob-radio"></span><div><div class="ch-name">Baru banget, mulai dari nol</div><div class="ch-sub">Langsung bikin profil dan atur selera baca kamu.</div></div></button>' +
+        '<button class="btn-sketch" style="width:100%;margin-top:12px" data-act="ob-next" data-v="2">Lanjut</button>';
+    } else if (step === 2) {
+      h += '<h1 class="ob-title">Pilih username kamu</h1><p class="ob-sub">Nama ini yang muncul saat kamu chat di Komunitas dan komentar komik.</p>' +
+        '<label class="otp-lbl">Nama Tampilan</label><input class="otp-inp" id="obName" value="' + esc(S.obName || u.name || '') + '" placeholder="Nama kamu">' +
+        '<label class="otp-lbl">Username (@)</label><input class="otp-inp" id="obUser" value="' + esc(S.obUser || u.username || '') + '" placeholder="username">' +
+        '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:10px"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="ob-ava-img" src="' + esc(ava) + '" alt=""><div><div class="ch-name">Foto profil</div><div class="ch-sub">JPG, PNG atau WebP</div></div></div>' +
+        '<label class="btn-sketch dark" style="padding:6px 12px;font-size:16px">Ganti<input type="file" id="avaPick" accept="image/*" hidden></label></div>' +
+        '<button class="btn-sketch" style="width:100%;margin-top:10px" data-act="ob-next" data-v="3">Simpan &amp; Lanjut</button>';
+    } else if (step === 3) {
+      var genres = ['Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Game', 'Historical', 'Horror', 'Isekai', 'Magic', 'Martial Arts', 'Murim', 'Mystery', 'Psychological', 'Romance', 'School Life', 'Sci-fi', 'Supernatural', 'Thriller', 'Tragedy', 'Wuxia'];
+      h += '<h1 class="ob-title">Kamu suka baca apa?</h1><p class="ob-sub">Pilih minimal 3 genre (' + S.obGenres.length + ' dipilih).</p>' +
+        '<div class="genre-grid">' + genres.map(function (g) { return '<button class="g-chip ' + (S.obGenres.indexOf(g) >= 0 ? 'on' : '') + '" data-act="ob-genre" data-v="' + esc(g) + '">' + esc(g) + '</button>'; }).join('') + '</div>' +
+        '<button class="btn-sketch" style="width:100%" ' + (S.obGenres.length < 3 ? 'disabled' : '') + ' data-act="ob-next" data-v="4">Lanjut</button>';
+    } else {
+      h += '<h1 class="ob-title">Kamu udah siap, ' + esc(S.obName || u.name || 'Pembaca') + '.</h1><p class="ob-sub">Profil kamu sudah tersimpan di database. Semua fitur Komunitas &amp; Pustaka terbuka penuh.</p>' +
+        '<div class="prof-card"><div class="prof-hero"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="prof-pic" src="' + esc(ava) + '" alt=""><div><div class="prof-name">' + esc(S.obName || u.name || '') + '</div>' +
+        '<div class="prof-handle">@' + esc(S.obUser || u.username || '') + '</div><div class="prof-join">' + esc(S.obGenres.join(', ') || 'Semua genre') + '</div></div></div></div>' +
+        '<button class="btn-sketch" style="width:100%" data-act="ob-finish">Mulai Baca</button>';
+    }
+    return h + '</div>';
+  }
+
+  
 
   var COMM_GROUPS = [
     { label: 'INFO', items: [
@@ -1005,7 +2296,7 @@ function fzRenderFrameOverlay(container, frameObj) {
           '<div><div class="set-t">Avatar &amp; bingkai (56 Gratis)</div><div class="set-s">Bingkai bercahaya untuk komentar &amp; profil</div></div></div>' +
           '<button class="btn-sketch dark" style="padding:6px 12px;font-size:16px" data-act="open-avam" data-v="frame">Pilih</button></div>' +
 
-          '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:12px"><div style="width:66px;height:38px;border-radius:8px;overflow:hidden;background:#1d222d;border:1px solid rgba(100,216,203,.3)"><img src="' + esc(S.user.banner || S.profile || '') + '" style="width:100%;height:100%;object-fit:cover" alt="" onerror="this.style.display=\'none\'"></div>' +
+          '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:12px"><div style="width:66px;height:38px;border-radius:8px;overflow:hidden;background:#1d222d;border:1px solid rgba(100,216,203,.3)"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(S.user.banner || S.profile || '') + '" style="width:100%;height:100%;object-fit:cover" alt="" onerror="this.style.display=\'none\'"></div>' +
           '<div><div class="set-t">Banner profil</div><div class="set-s">Atur gambar, zoom &amp; posisi</div></div></div>' +
           '<button class="btn-sketch dark" style="padding:6px 12px;font-size:16px" data-act="open-bnm">Ganti</button></div>' +
 
@@ -1100,8 +2391,8 @@ function fzRenderFrameOverlay(container, frameObj) {
       var aura = userAura();
       var pct = Math.min(100, Math.round((aura / 500) * 100));
       h += '<div class="prof-card">' +
-        (S.user.banner ? '<div class="prof-banner"><img src="' + esc(S.user.banner) + '" style="transform:scale(' + (S.user.bannerZoom || 1) + ');object-position:50% ' + (S.user.bannerY != null ? S.user.bannerY : 50) + '%" alt=""></div>' : '') +
-        '<div class="prof-hero"><div data-act="open-avam" data-v="frame" style="cursor:pointer">' + renderAvaWithFrame(ava, fr, 60) + '</div>' +
+        (S.user.banner ? '<div class="prof-banner"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(S.user.banner) + '" style="transform:scale(' + (S.user.bannerZoom || 1) + ');object-position:50% ' + (S.user.bannerY != null ? S.user.bannerY : 50) + '%" alt=""></div>' : '') +
+        '<div class="prof-hero" style="overflow:visible"><div data-act="open-avam" data-v="frame" style="cursor:pointer;overflow:visible;display:inline-flex;align-items:center;justify-content:center;padding:4px">' + renderAvaWithFrame(ava, fr, 60) + '</div>' +
         '<div style="min-width:0;flex:1"><div class="prof-name">' + esc(S.user.name) + userMiniBadges() + '</div>' +
         '<div class="prof-handle">@' + esc(S.user.username) + '</div>' +
         '<div class="prof-join">' + esc(S.user.email) + ' &bull; Terverifikasi OTP</div></div></div>' +
@@ -1156,8 +2447,8 @@ function fzRenderFrameOverlay(container, frameObj) {
       }
       if (S.ntab === 'all' || S.ntab === 'komik') {
         h += latest.map(function (s) {
-          return '<a class="notif-row" href="/series/' + encodeURIComponent(s.id) + '" data-go="/series/' + encodeURIComponent(s.id) + '">' +
-            (s.cover ? '<img src="' + esc(img(s.cover, s)) + '" alt="">' : '') +
+          return '<a class="notif-row" href="/series/" data-go="/series/">' +
+            (s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(s.cover, s)) + '" alt="">' : '') +
             '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px">' + esc(s.title) + '</div><div class="ch-sub">Seri baru sudah bisa dibaca</div></div>' +
             '<span class="nw" style="background:var(--ac);color:var(--ac-d);padding:3px 10px;border-radius:8px;font-family:var(--head);font-weight:700">Baca</span></a>';
         }).join('');
@@ -1180,6 +2471,7 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function pageSeries(id) {
+    id = String(id || '').trim();
     var dec = decodeURIComponent(String(id || ""));
     var rawId = String(id || ""); var s = S.series.filter(function (x) { return String(x.folder || "").toLowerCase() === dec.toLowerCase() || encodeURIComponent(String(x.folder || "")) === rawId; })[0] || S.series.filter(function (x) { return String(x.id) === dec || String(x.id) === rawId; })[0];
     if (!s) return Promise.resolve(topBar() + '<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>' + bottomNav());
@@ -1196,13 +2488,13 @@ function fzRenderFrameOverlay(container, frameObj) {
       var first = ordered(s).slice(-1)[0], go = hist ? { id: hist.c } : first;
 
       var h = '<div class="page-anim"><div class="bar"><button class="ib" data-act="back" aria-label="Kembali">' + ic('back') + '</button></div><div class="hero">' +
-        (s.cover ? '<img class="cv" src="' + esc(img(s.cover, s)) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
+        (s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="cv" src="' + esc(img(s.cover, s)) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
         '<h1>' + esc(s.title) + '</h1><div class="sq-center">' + WAVE + '</div><div class="kind">' + esc([s.kind || 'Manhwa', s.status || 'Ongoing'].filter(Boolean).join(' / ')) + '</div></div><div class="wrap">';
 
       h += '<div class="stats">' + stats.map(function (x) { return '<div class="st"><b>' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div>';
 
       h += '<div class="act-grid">' +
-        (go ? '<a class="s-btn pri" href="/chapter/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(go.id) + '" data-go="/chapter/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(go.id) + '">' + ic('play') + '<span>' + (hist ? 'Lanjut baca' : 'Mulai baca') + '</span></a>' : '<span></span>') +
+        (go ? '<a class="s-btn pri" href="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '#mode=strip" data-go="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '#mode=strip">' + ic('play') + '<span>' + (hist ? 'Lanjut baca' : 'Mulai baca') + '</span></a>' : '<span></span>') +
         '<button class="s-btn ' + (sNotif ? 'on' : '') + '" data-act="snotif" data-v="' + esc(s.id) + '">' + ic(sNotif ? 'bell' : 'bellOff') + '<span>' + (sNotif ? 'Notif aktif' : 'Notif mati') + '</span></button>' +
         '<button class="s-btn ' + (bm ? 'on' : '') + '" data-act="bm" data-v="' + esc(s.id) + '">' + ic('mark') + '<span>' + (bm ? 'Tersimpan' : 'Bookmark') + '</span></button>' +
         '<button class="s-btn ' + (myRate ? 'on' : '') + '" data-act="rate-open" data-v="' + esc(s.id) + '">' + cic('star') + '<span>' + (myRate ? 'Rating ' + myRate + '/5' : 'Beri Rating') + '</span></button>' +
@@ -1267,9 +2559,9 @@ function fzRenderFrameOverlay(container, frameObj) {
         h += '<div class="mute">' + s.chapters.length + ' chapter</div><div class="tools"><input id="cq" value="' + esc(S.cq) + '" placeholder="Cari chapter..." autocomplete="off"><button class="btn" style="width:auto" data-act="order">' + ic('sort') + '</button></div>';
         var newest = ordered(s)[0];
         h += chs.length ? chs.map(function (c) {
-          var u = '/chapter/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(c.id) + '#mode=strip';
+          var u = '/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(c.id || c.chapter_id || c.folder || '')) + '#mode=strip';
           var th = c.thumb ? img(c.thumb, s, c) : (s.cover ? img(s.cover, s) : '');
-          return '<a class="ch" href="' + u + '" data-go="' + u + '"><div class="th">' + (th ? '<img src="' + esc(th) + '" loading="lazy" alt="" onerror="this.style.display=\'none\'">' : '') + '</div><div><div class="tt">' + esc(c.title) + '</div>' + (c.date ? '<div class="dd">' + esc(c.date) + '</div>' : '') + '</div>' + (newest && newest.id === c.id ? '<span class="nw">Baru</span>' : '') + '</a>';
+          return '<a class="ch" href="' + u + '" data-go="' + u + '"><div class="th">' + (th ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(th) + '" loading="lazy" alt="" onerror="this.style.display=\'none\'">' : '') + '</div><div><div class="tt">' + esc(c.title) + '</div>' + (c.date ? '<div class="dd">' + esc(c.date) + '</div>' : '') + '</div>' + (newest && newest.id === c.id ? '<span class="nw">Baru</span>' : '') + '</a>';
         }).join('') : '<div class="empty">Belum ada chapter.</div>';
       }
       return h + '</div></div>' + bottomNav();
@@ -1277,11 +2569,27 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function pageChapter(sid, cid) {
-    var decSid = decodeURIComponent(String(sid || "")); var s = S.series.filter(function (x) { return String(x.folder || "") === decSid || encodeURIComponent(String(x.folder || "")) === String(sid || ""); })[0] || S.series.filter(function (x) { return String(x.id) === decSid || String(x.id) === String(sid || ""); })[0];
+    var decSid = decodeURIComponent(String(sid || "")).trim().toLowerCase();
+    var s = S.series.filter(function (x) {
+      return String(x.id || "").toLowerCase() === decSid ||
+             String(x.manga_id || "").toLowerCase() === decSid ||
+             String(x.uuid || "").toLowerCase() === decSid ||
+             String(x.slug || "").toLowerCase() === decSid ||
+             String(x.folder || "").toLowerCase() === decSid;
+    })[0];
     if (!s) return Promise.resolve('<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>');
     return detail(s).then(function () {
       var list = ordered(s), idx = -1;
-      list.forEach(function (c, i) { if (c.id === cid) idx = i; });
+      var decCid = decodeURIComponent(String(cid || '')).trim().toLowerCase();
+      list.forEach(function (c, i) {
+        var cands = [
+          c.id, c.chapter_id, c.folder,
+          c.no != null ? ('cp' + c.no) : '',
+          c.chapter_number != null ? ('cp' + c.chapter_number) : '',
+          String(c.no || ''), String(c.chapter_number || '')
+        ].map(function (v) { return String(v || '').trim().toLowerCase(); }).filter(Boolean);
+        if (cands.indexOf(decCid) !== -1) idx = i;
+      });
       var c = list[idx] || normCh({ id: cid }, 0);
       return pagesOf(s, c).then(function (pg) {
         var hist = store.get('fm_hist', []).filter(function (x) { return !(x.s === s.id); });
@@ -1289,11 +2597,11 @@ function fzRenderFrameOverlay(container, frameObj) {
         store.set('fm_hist', hist.slice(0, 30));
         var older = idx >= 0 && idx + 1 < list.length ? list[idx + 1] : null;
         var newer = idx > 0 ? list[idx - 1] : null;
-        var url = function (x) { return '/chapter/' + encodeURIComponent(s.id) + '/' + encodeURIComponent(x.id) + '#mode=strip'; };
+        var url = function (x) { return '/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String((x && (x.id || x.chapter_id || x.folder)) || '')) + '#mode=strip'; };
         window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer) };
         var isNarrow = S.narrow || S.prefs.pageWidth === 'fit';
         return '<div class="rbar"><button class="ib" data-act="back-series" data-v="' + esc(s.id) + '" aria-label="Kembali">' + ic('back') + '</button><div class="tl"><b>' + esc(s.title) + '</b><span>' + esc(c.title) + '</span></div></div>' +
-          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? pg.map(function (u) { return '<img src="' + esc(img(u, s, c)) + '" loading="lazy" alt="">'; }).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
+          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" alt="">'; }); })(pg).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
           '<div class="tbar"><button data-act="rprev"' + (older ? '' : ' disabled') + '>' + ic('prev') + '<span>Lalu</span></button><button data-act="rlist">' + ic('list') + '<span>Chapter</span></button>' +
           '<button data-act="rauto" class="' + (auto ? 'on' : '') + '" id="autob">' + ic(auto ? 'pause' : 'play') + '<span>Auto</span></button><button data-act="rmode" class="' + (isNarrow ? 'on' : '') + '">' + ic('sliders') + '<span>Mode</span></button>' +
           '<button data-act="rnext"' + (newer ? '' : ' disabled') + '>' + ic('next') + '<span>Lanjut</span></button></div>';
@@ -1302,10 +2610,160 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function stopAuto() { if (auto) { clearInterval(auto); auto = null; } }
+  function pagePustaka() {
+    var bm = [], hist = [], queue = [];
+    try {
+      bm = (typeof store !== 'undefined' && store.get) ? store.get('fm_bm', []) : JSON.parse(localStorage.getItem('fm_bm') || '[]');
+      hist = (typeof store !== 'undefined' && store.get) ? store.get('fm_hist', []) : JSON.parse(localStorage.getItem('fm_hist') || '[]');
+      queue = (typeof store !== 'undefined' && store.get) ? store.get('fm_queue', []) : JSON.parse(localStorage.getItem('fm_queue') || '[]');
+    } catch (e) {}
+    if (!Array.isArray(bm)) bm = [];
+    if (!Array.isArray(hist)) hist = [];
+    if (!Array.isArray(queue)) queue = [];
+
+    var h = topBar() + '<div class="wrap page-anim"><div class="lib-head">Pustaka</div>';
+    h += '<div class="lib-tabs">' +
+      '<button type="button" class="lib-tab ' + (S.ltab === 'bm' ? 'on' : '') + '" data-act="ltab" data-v="bm">' + ic('mark') + '<span>Bookmark ' + bm.length + '</span></button>' +
+      '<button type="button" class="lib-tab ' + (S.ltab === 'hist' ? 'on' : '') + '" data-act="ltab" data-v="hist">' + cic('eye') + '<span>Riwayat ' + hist.length + '</span></button>' +
+      '<button type="button" class="lib-tab ' + (S.ltab === 'queue' ? 'on' : '') + '" data-act="ltab" data-v="queue">' + ic('list') + '<span>Antrean ' + queue.length + '/30</span></button></div>';
+
+    if (!S.user) {
+      h += '<div class="gate-box"><div class="gate-ico"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></div>' +
+        '<div class="gate-title">Masuk untuk melihat library</div>' +
+        '<div class="gate-sub">Masuk dengan akun kamu atau daftar pakai OTP Gmail untuk membuka Pustaka dan chat Komunitas.</div>' +
+        '<button type="button" class="btn-sketch" style="min-width:130px" data-act="go-otp">Masuk</button></div>';
+      return h + '</div>' + bottomNav();
+    }
+
+    h += '<div class="fz-bar">' +
+      '<select class="fz-sel" id="fzPSt">' +
+      ['Semua','Sedang Dibaca','Baca Nanti','Selesai','Berhenti'].map(function(sv){
+        return '<option value="' + esc(sv) + '"' + (FZ_UI.pStatus === sv ? ' selected' : '') + '>' + esc(sv) + '</option>';
+      }).join('') +
+      '</select>' +
+      '<select class="fz-sel" id="fzPSo">' +
+      '<option value="rilis"' + (FZ_UI.pSort === 'rilis' ? ' selected' : '') + '>Rilis Terbaru</option>' +
+      '<option value="added"' + (FZ_UI.pSort === 'added' ? ' selected' : '') + '>Terakhir Ditambahkan</option>' +
+      '<option value="read"' + (FZ_UI.pSort === 'read' ? ' selected' : '') + '>Terakhir Dibaca</option>' +
+      '</select>' +
+      (S.ltab === 'hist' ? '<button type="button" class="fz-subbtn" style="margin-left:auto" id="fzClearHistNow">Hapus riwayat</button>' : '') +
+      '</div>';
+
+    function matchStatus(item) {
+      if (!FZ_UI.pStatus || FZ_UI.pStatus === 'Semua') return true;
+      var st = String((item && (item.status || item.readStatus || item.state || item.reading_status)) || 'Sedang Dibaca').toLowerCase();
+      return st === FZ_UI.pStatus.toLowerCase();
+    }
+
+    function sortSeriesList(arr) {
+      var copy = arr.slice();
+      if (FZ_UI.pSort === 'added') return copy.reverse();
+      if (FZ_UI.pSort === 'read') {
+        return copy.sort(function(a, b){
+          var idxA = hist.findIndex(function(x){ return x.s === a.id || x.s === a.folder || x.s === a.slug; });
+          var idxB = hist.findIndex(function(x){ return x.s === b.id || x.s === b.folder || x.s === b.slug; });
+          return (idxA === -1 ? 9999 : idxA) - (idxB === -1 ? 9999 : idxB);
+        });
+      }
+      return copy.sort(function(a, b){ return fzChTotal(b) - fzChTotal(a); });
+    }
+
+    var seriesArr = (typeof S !== 'undefined' && Array.isArray(S.series)) ? S.series : [];
+
+    if (S.ltab === 'bm') {
+      var mine = sortSeriesList(seriesArr.filter(function (s) {
+        if (!s) return false;
+        var inBm = bm.indexOf(s.id) >= 0 || (s.folder && bm.indexOf(s.folder) >= 0) || (s.slug && bm.indexOf(s.slug) >= 0);
+        return inBm && matchStatus(s);
+      }));
+      if (mine.length) {
+        h += '<div class="fz-list">' + mine.map(function(s, i){
+          var sid = String(s.id || s.folder || s.slug || '');
+          var href = '/series/' + encodeURIComponent(sid);
+          var rawT = String(s.title || s.name || s.folder || 'Komik');
+          var title = esc(rawT.replace(/^[0-9]+[.)\-:\s]*/, '').trim() || rawT);
+          var cov = fzCoverUrl(s);
+          var totCp = fzChTotal(s);
+          var chLine = totCp > 0 ? ('Belum dibaca · ' + totCp + ' chapter') : 'Belum dibaca';
+          return '<a class="fz-card" href="' + href + '" data-go="' + href + '">' +
+            '<div class="fz-img-box">' + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" src="' + esc(cov) + '" alt="' + title + '">' : '') + '</div>' +
+            '<div class="fz-body">' +
+            '<div class="fz-title">' + (i + 1) + '. ' + title + '</div>' +
+            '<div class="fz-p-sub">' + esc(chLine) + '</div>' +
+            '<div class="fz-p-ago">Disimpan di Pustaka</div>' +
+            '<div class="fz-p-row-act"><span class="fz-cta">Mulai baca</span></div>' +
+            '</div></a>';
+        }).join('') + '</div>';
+      } else {
+        h += '<div class="empty">Belum ada bookmark tersimpan.</div>';
+      }
+    } else if (S.ltab === 'hist') {
+      var hList = hist.filter(matchStatus).slice();
+      if (FZ_UI.pSort === 'added') hList.reverse();
+      if (FZ_UI.pSort === 'rilis') {
+        hList.sort(function(a, b){
+          var na = parseInt(String(a.ct || a.c || '0').replace(/[^0-9]/g, ''), 10) || 0;
+          var nb = parseInt(String(b.ct || b.c || '0').replace(/[^0-9]/g, ''), 10) || 0;
+          return nb - na;
+        });
+      }
+      if (hList.length) {
+        h += '<div class="fz-chline" style="margin-bottom:8px">' + hList.length + ' judul dibaca</div>';
+        h += '<div class="fz-list">' + hList.map(function (x, i) {
+          var ser = seriesArr.find(function(it){
+            return it && (it.id === x.s || it.folder === x.s || it.slug === x.s || it.title === x.st);
+          }) || {};
+          var resolvedS = String(ser.id || ser.folder || ser.slug || x.s || '');
+          var cov = fzCoverUrl(ser);
+          var rawL = String(x.st || ser.title || ser.name || ser.folder || resolvedS || 'Komik');
+          var tLabel = esc(rawL.replace(/^[0-9]+[.)\-:\s]*/, '').trim() || rawL);
+          var chPart = String(x.c || x.ch || '').trim();
+          var chUrl = chPart ? ('/chapter/' + encodeURIComponent(resolvedS) + '/' + encodeURIComponent(chPart)) : ('/series/' + encodeURIComponent(resolvedS));
+          return '<div class="fz-card">' +
+            '<div class="fz-img-box">' + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" src="' + esc(cov) + '" alt="' + tLabel + '">' : '') + '</div>' +
+            '<div class="fz-body"><div class="fz-title">' + (i + 1) + '. ' + tLabel + '</div>' +
+            '<div class="fz-p-sub">' + esc(x.ct || 'Chapter') + '</div>' +
+            '<div class="fz-p-ago">Riwayat baca</div></div>' +
+            '<a class="fz-cta" href="' + chUrl + '" data-go="' + chUrl + '">Lanjut</a></div>';
+        }).join('') + '</div>';
+      } else {
+        h += '<div class="empty">Belum ada riwayat baca.</div>';
+      }
+    } else {
+      var qList = sortSeriesList(seriesArr.filter(function (s) {
+        if (!s) return false;
+        var inQ = queue.indexOf(s.id) >= 0 || (s.folder && queue.indexOf(s.folder) >= 0) || (s.slug && queue.indexOf(s.slug) >= 0);
+        return inQ && matchStatus(s);
+      }));
+      if (qList.length) {
+        h += '<div class="fz-list">' + qList.map(function(s, i){
+          var sid = String(s.id || s.folder || s.slug || '');
+          var href = '/series/' + encodeURIComponent(sid);
+          var rawT = String(s.title || s.name || s.folder || 'Komik');
+          var title = esc(rawT.replace(/^[0-9]+[.)\-:\s]*/, '').trim() || rawT);
+          var cov = fzCoverUrl(s);
+          var totCp = fzChTotal(s);
+          var chStr = esc(fzChLabel(s));
+          var desc = esc(fzDescText(s));
+          return '<a class="fz-card" href="' + href + '" data-go="' + href + '">' +
+            '<div class="fz-img-box">' + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" src="' + esc(cov) + '" alt="' + title + '">' : '') + '</div>' +
+            '<div class="fz-body"><div class="fz-title">' + (i + 1) + '. ' + title + '</div>' +
+            '<div class="fz-chline">' + chStr + '</div>' +
+            '<div class="fz-desc">' + desc + '</div>' +
+            (totCp ? '<div class="fz-p-ago">' + totCp + ' chapter</div>' : '') +
+            '</div></a>';
+        }).join('') + '</div>';
+      } else {
+        h += '<div class="empty">Antrean baca masih kosong (0/30).</div>';
+      }
+    }
+    return h + '</div>' + bottomNav();
+  }
+
   function render() {
-    var p = location.pathname, m;
+    var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/', m;
     stopAuto();
-    var done = function (html) { app.innerHTML = html; sheet.hidden = true; updateStagePhysics(0, false); if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, 0); };
+    var done = function (html) { app.innerHTML = html; sheet.hidden = true; updateStagePhysics(0, false); if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
@@ -1319,7 +2777,15 @@ function fzRenderFrameOverlay(container, frameObj) {
       return done(pageHome());
     });
   }
-  function go(u) { history.pushState({}, '', u); render(); }
+  function go(u) {
+    var base = /^\/Fahmzy-manga(?=\/|$)/i.test(location.pathname || '') ? '/Fahmzy-manga' : '';
+    var target = String(u || '/');
+    if (base && target.charAt(0) === '/' && target.indexOf(base) !== 0) {
+      target = base + (target === '/' ? '/' : target);
+    }
+    history.pushState({}, '', target);
+    render();
+  }
   window.addEventListener('popstate', render);
 
   var _blockClick = false;
@@ -1355,7 +2821,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (act === 'go-settings') { S.nav = 'settings'; S.setSub = ''; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'set-sub') { S.nav = 'settings'; S.setSub = v; return render(); }
     if (act === 'go-panduan' || act === 'go-guide') { S.nav = 'panduan'; return location.pathname === '/' ? render() : go('/'); }
-    if (act === 'go-lb') { S.nav = 'leaderboard'; return location.pathname === '/' ? render() : go('/'); }
+    if (act === 'go-lb') { S.nav = 'leaderboard'; loadLeaderboardData(); return location.pathname === '/' ? render() : go('/'); }
     if (act === 'go-badge') { S.nav = 'badge'; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'go-support') { S.nav = 'komunitas'; S.ctab = 'chat'; S.croom = 'respon-aduan'; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'faq-tgl') { var idxF = Number(v); S.faqOpen = S.faqOpen === idxF ? -1 : idxF; return render(); }
@@ -1373,14 +2839,22 @@ function fzRenderFrameOverlay(container, frameObj) {
       S.user.avatar = S.draftAva || curAvatarUrl();
       S.user.frame = S.draftFrame || 'fr-none';
       store.set('fm_user', S.user);
+      if (Array.isArray(S.lbUsers)) {
+        S.lbUsers = S.lbUsers.map(function (u) {
+          if ((S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username)) {
+            return Object.assign({}, u, { ava: S.user.avatar, frame: S.user.frame, name: S.user.name });
+          }
+          return u;
+        });
+      }
       fetch('/auth/profile-save', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: S.user.id, name: S.user.name, username: S.user.username, avatar: S.user.avatar, genres: S.user.genres || [], onboarding_done: true })
+        body: JSON.stringify({ id: S.user.id, name: S.user.name, username: S.user.username, avatar: S.user.avatar, frame: S.user.frame, banner: S.user.banner || '', genres: S.user.genres || [], onboarding_done: true })
       }).catch(function () {});
       sheet.hidden = true; return render();
     }
     if (act === 'open-bnm') {
-      S.draftBanner = (S.user && S.user.banner) || S.profile || '/repo-api/img/fahmzy_profile.png';
+      S.draftBanner = (S.user && S.user.banner) || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
       S.bannerZoom = (S.user && S.user.bannerZoom) || 1;
       S.bannerY = (S.user && S.user.bannerY != null) ? S.user.bannerY : 50;
       return openBannerModal();
@@ -1785,7 +3259,7 @@ function fzRenderFrameOverlay(container, frameObj) {
             ? '<div class="fm-spoiler-box" data-reveal="1" data-txt="' + escH(p.body) + '">Spoiler — Ketuk untuk melihat</div>'
             : '<div class="fm-body">' + escH(p.body) + '</div>';
           var imgs = (p.images && p.images.length)
-            ? '<div class="fm-imgs">' + p.images.map(function (u) { return '<img src="' + escH(u) + '" alt="">'; }).join('') + '</div>'
+            ? '<div class="fm-imgs">' + p.images.map(function (u) { return '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + escH(u) + '" alt="">'; }).join('') + '</div>'
             : '';
           var poll = '';
           if (p.poll && Array.isArray(p.poll.options)) {
@@ -1797,11 +3271,11 @@ function fzRenderFrameOverlay(container, frameObj) {
             }).join('') + '</div>';
           }
           var comic = p.comic_title
-            ? '<div class="fm-comic-embed"><div class="fm-comic-embed-left">' + (p.comic_cover ? '<img src="' + escH(p.comic_cover) + '">' : '') + '<div class="fm-comic-embed-title">' + escH(p.comic_title) + '</div></div><button type="button" class="fm-read-btn" data-oc="' + escH(p.comic_id || p.comic_title) + '">Baca</button></div>'
+            ? '<div class="fm-comic-embed"><div class="fm-comic-embed-left">' + (p.comic_cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + escH(p.comic_cover) + '">' : '') + '<div class="fm-comic-embed-title">' + escH(p.comic_title) + '</div></div><button type="button" class="fm-read-btn" data-oc="' + escH(p.comic_id || p.comic_title) + '">Baca</button></div>'
             : '';
           return '<article class="fm-card">' +
             (p.is_pinned ? '<div class="fm-pin">&#128204; PINNED</div>' : '') +
-            '<div class="fm-author"><img src="' + escH(p.author_avatar || '/favicon.ico') + '" style="width:34px;height:34px;border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'"><span class="fm-author-name">' + escH(p.author_name || 'Hunter') + '</span>' + (p.author_badge ? '<span class="fm-badge">' + escH(p.author_badge) + '</span>' : '') + '</div>' +
+            '<div class="fm-author"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + escH(p.author_avatar || '/favicon.ico') + '" style="width:34px;height:34px;border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'"><span class="fm-author-name">' + escH(p.author_name || 'Hunter') + '</span>' + (p.author_badge ? '<span class="fm-badge">' + escH(p.author_badge) + '</span>' : '') + '</div>' +
             stars +
             '<h3 class="fm-post-title">' + escH(p.title) + '</h3>' +
             '<div class="fm-meta"><span class="fm-tag">' + escH(p.category) + '</span><span>' + timeAgo(p.created_at) + '</span></div>' +
@@ -2182,36 +3656,43 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function fetchCatalogList() {
+    if (typeof S !== 'undefined' && S && Array.isArray(S.series) && S.series.length) {
+      window.ALL_SERIES = S.series;
+      return Promise.resolve(S.series);
+    }
     if (Array.isArray(window.ALL_SERIES) && window.ALL_SERIES.length) {
       return Promise.resolve(window.ALL_SERIES);
     }
-    return fetch('/repo-api/index.json')
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        var arr = (d && (d.komik || d.series || d.data)) || (Array.isArray(d) ? d : []);
-        window.ALL_SERIES = arr;
-        return arr;
-      })
-      .catch(function () { return []; });
+    var localCandidates = [
+      '/repo-api/index.json',
+      'fahmzy_local_catalog.json',
+      '/fahmzy_local_catalog.json',
+      'web/fahmzy_local_catalog.json',
+      'public/fahmzy_local_catalog.json'
+    ];
+    function tryNext(idx) {
+      if (idx >= localCandidates.length) return Promise.resolve([]);
+      return fetch(localCandidates[idx], { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var arr = d ? ((d.items || d.komik || d.series || d.data) || (Array.isArray(d) ? d : [])) : [];
+          if (Array.isArray(arr) && arr.length) {
+            window.ALL_SERIES = arr;
+            return arr;
+          }
+          return tryNext(idx + 1);
+        })
+        .catch(function () { return tryNext(idx + 1); });
+    }
+    return tryNext(0);
   }
 
   // Deteksi ketat apakah user benar-benar sedang di tab HOME (bukan tab Komik / Pustaka / Komunitas / Profil)
   function isRealHomeTab() {
-    var path = location.pathname || '/';
-    if (path !== '/' && path !== '') return false;
-
-    var root = document.getElementById('app');
-    if (!root) return false;
-
-    // Jika ada elemen khas halaman lain (misal heading "Daftar komik", "Pustaka", "Profil", "Forum") -> BUKAN Home
-    var txtHead = Array.from(root.querySelectorAll('h1, h2, .sec-title, .head-title')).map(function (el) {
-      return (el.textContent || '').trim().toLowerCase();
-    }).join(' | ');
-    if (/daftar komik|pustaka|bookmark|riwayat|komunitas|forum|profil/.test(txtHead)) return false;
-
-    // Home selalu memiliki hero slider / tab Rekomendasi
-    var hasHeroOrRec = root.querySelector('.hero, .carousel, .slider') || /rekomendasi|rank harian/i.test(root.textContent || '');
-    return Boolean(hasHeroOrRec);
+    if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
+    if (typeof S !== 'undefined' && S && S.q) return false;
+    var pn = (location.pathname || '/').replace(/\/Fahmzy-manga/i, '') || '/';
+    return pn === '/' || pn === '/index.html' || pn === '/home';
   }
 
   function detectComicKind(it) {
@@ -2248,7 +3729,7 @@ function fzRenderFrameOverlay(container, frameObj) {
           var flag = kind === 'manhua' ? 'CN' : (kind === 'manga' ? 'JP' : 'KR');
           return '<div class="fz-shelf-card" data-series-open="' + escS(sid) + '">' +
             '<div class="fz-shelf-poster">' +
-              '<img src="' + escS(cov) + '" alt="' + escS(name) + '" loading="lazy" onerror="this.src=\'/favicon.ico\'">' +
+              '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + escS(cov) + '" alt="' + escS(name) + '" loading="lazy" onerror="this.src=\'/favicon.ico\'">' +
               '<span class="fz-u-flag">' + flag + '</span>' +
             '</div>' +
             '<div class="fz-shelf-meta">' +
@@ -2262,6 +3743,7 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function renderFullHomeExtras(container, list) {
+    if (!Array.isArray(list) || !list.length) { var _fb = (window.__FAHMZY_CATALOG_ITEMS || window.FAHMZY_CATALOG_ITEMS || window.comicsData || window.COMICS || []); if (Array.isArray(_fb) && _fb.length) list = _fb; }
     var all = Array.isArray(list) ? list : [];
     var types = [
       { id: 'semua', label: 'Semua', color: '#64d8cb' },
@@ -2312,7 +3794,7 @@ function fzRenderFrameOverlay(container, frameObj) {
 
       return '<article class="fz-u-card">' +
         '<div class="fz-u-cover-wrap" data-series-open="' + escS(sid) + '">' +
-          '<img src="' + escS(cover) + '" alt="' + escS(title) + '" loading="lazy" onerror="this.src=\'/favicon.ico\'">' +
+          '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + escS(cover) + '" alt="' + escS(title) + '" loading="lazy" onerror="this.src=\'/favicon.ico\'">' +
           badgeHtml +
           '<span class="fz-u-flag">' + flag + '</span>' +
         '</div>' +
@@ -2411,7 +3893,7 @@ function fzRenderFrameOverlay(container, frameObj) {
         if (READ_QUEUE.length) {
           var first = READ_QUEUE.shift().split(':');
           saveQueue();
-          history.pushState({}, '', '/chapter/' + encodeURIComponent(first[0]) + '/' + encodeURIComponent(first[1]) + '#mode=strip');
+          history.pushState({}, '', '/chapter/#mode=strip');
           window.dispatchEvent(new PopStateEvent('popstate'));
         } else {
           alert('Tahan (tekan lama) pada tombol Chapter di kartu komik mana saja untuk menambahkannya ke antrean baca!');
@@ -2447,7 +3929,7 @@ function fzRenderFrameOverlay(container, frameObj) {
         if (held) return;
         var sid = el.getAttribute('data-ch-open');
         var cp = el.getAttribute('data-cp');
-        history.pushState({}, '', '/chapter/' + encodeURIComponent(sid) + '/' + encodeURIComponent(cp) + '#mode=strip');
+        history.pushState({}, '', '/chapter/#mode=strip');
         window.dispatchEvent(new PopStateEvent('popstate'));
       };
     });
@@ -2508,7 +3990,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     return fetch('/repo-api/index.json')
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        var arr = (d && (d.komik || d.series || d.data)) || (Array.isArray(d) ? d : []);
+        var arr = (typeof S !== 'undefined' && S && Array.isArray(S.series) && S.series.length) ? S.series : (((d && (d.komik || d.series || d.data)) || (Array.isArray(d) ? d : [])));
         window.ALL_SERIES = arr;
         return arr;
       })
@@ -2517,8 +3999,8 @@ function fzRenderFrameOverlay(container, frameObj) {
 
   // Deteksi ketat apakah user benar-benar sedang di tab HOME (bukan tab Komik / Pustaka / Komunitas / Profil)
   function isRealHomeTab() {
-    var path = location.pathname || '/';
-    if (path !== '/' && path !== '') return false;
+    var path = (location.pathname || '/').replace(/\/Fahmzy-manga/i, '') || '/';
+    if (path !== '/' && path !== '' && path !== '/index.html') return false;
 
     var root = document.getElementById('app');
     if (!root) return false;
@@ -2550,7 +4032,7 @@ function fzRenderFrameOverlay(container, frameObj) {
           var flag = String(it.country_id || it.country || 'KR').toUpperCase();
           return '<div class="fz-u-card" data-series-open="' + escS(sid) + '" style="cursor:pointer">' +
             '<div class="fz-u-cover-wrap">' +
-              '<img src="' + escS(cov) + '" alt="' + escS(name) + '" loading="lazy">' +
+              '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + escS(cov) + '" alt="' + escS(name) + '" loading="lazy">' +
               '<span class="fz-u-flag">' + escS(flag) + '</span>' +
             '</div>' +
             '<div class="fz-u-body" style="padding:7px 8px">' +
@@ -2595,6 +4077,7 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function renderFullHomeExtras(container, list) {
+    if (!Array.isArray(list) || !list.length) { var _fb = (window.__FAHMZY_CATALOG_ITEMS || window.FAHMZY_CATALOG_ITEMS || window.comicsData || window.COMICS || []); if (Array.isArray(_fb) && _fb.length) list = _fb; }
     var types = [
       { id: 'semua', label: 'Semua', color: '#64d8cb' },
       { id: 'project', label: 'Project', color: '#eab308' },
@@ -2639,7 +4122,7 @@ function fzRenderFrameOverlay(container, frameObj) {
 
       return '<article class="fz-u-card">' +
         '<div class="fz-u-cover-wrap" data-series-open="' + escS(sid) + '">' +
-          '<img src="' + escS(cover) + '" alt="' + escS(title) + '" loading="lazy">' +
+          '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + escS(cover) + '" alt="' + escS(title) + '" loading="lazy">' +
           badgeHtml +
           '<span class="fz-u-flag">' + escS(flag) + '</span>' +
         '</div>' +
@@ -2719,7 +4202,7 @@ function fzRenderFrameOverlay(container, frameObj) {
         if (READ_QUEUE.length) {
           var first = READ_QUEUE.shift().split(':');
           saveQueue();
-          history.pushState({}, '', '/chapter/' + encodeURIComponent(first[0]) + '/' + encodeURIComponent(first[1]) + '#mode=strip');
+          history.pushState({}, '', '/chapter/#mode=strip');
           window.dispatchEvent(new PopStateEvent('popstate'));
         } else {
           alert('Tahan (tekan lama) pada tombol Chapter di kartu komik mana saja untuk menambahkannya ke antrean baca!');
@@ -2755,7 +4238,7 @@ function fzRenderFrameOverlay(container, frameObj) {
         if (held) return;
         var sid = el.getAttribute('data-ch-open');
         var cp = el.getAttribute('data-cp');
-        history.pushState({}, '', '/chapter/' + encodeURIComponent(sid) + '/' + encodeURIComponent(cp) + '#mode=strip');
+        history.pushState({}, '', '/chapter/#mode=strip');
         window.dispatchEvent(new PopStateEvent('popstate'));
       };
     });
@@ -2929,6 +4412,15 @@ function fzRenderFrameOverlay(container, frameObj) {
       var txt = (el.textContent || '') + ' ' + (el.getAttribute('alt') || '') + ' ' + (el.getAttribute('src') || '') + ' ' + (el.getAttribute('href') || '');
       if (txt.length < 220 && AD_WORDS.test(txt)) {
         el.remove();
+        return;
+      }
+      if (el.tagName === 'IMG') {
+        var nw = el.naturalWidth || Number(el.getAttribute('width')) || 0;
+        var nh = el.naturalHeight || Number(el.getAttribute('height')) || 0;
+        var srcv = (el.getAttribute('src') || '');
+        if ((nw === 800 && nh === 600) || /\.gif(?:\?|$)|adeb47/i.test(srcv)) {
+          el.remove();
+        }
       }
     });
   }
@@ -2940,6 +4432,7 @@ function fzRenderFrameOverlay(container, frameObj) {
 
 (function () {
   function purgeOldBorders() {
+    if (document.body && (document.body.dataset.curNav === 'profil' || document.body.dataset.curNav === 'leaderboard')) return;
     document.querySelectorAll("svg").forEach(function (el) {
       var r = el.getBoundingClientRect ? el.getBoundingClientRect() : { width: 0, height: 0 };
       if ((r.width >= 28 && r.height >= 28) || el.closest("[class*='frame'], [class*='border'], [class*='ava']")) {
@@ -3045,4 +4538,507 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
 
   function nukeAllLegacyFrames() {}
+})();
+
+/* === FAHMZY PUSTAKA SERIES OPEN FIX (LOCAL ONLY) === */
+(function(){
+  if (window.__FZ_PUSTAKA_OPEN_FIX__) return;
+  window.__FZ_PUSTAKA_OPEN_FIX__ = true;
+
+  document.addEventListener('click', function(e){
+    var cardEl = e.target && e.target.closest && e.target.closest('#app a.fz-card[data-sid]');
+    if (!cardEl) return;
+    var sid = decodeURIComponent(cardEl.getAttribute('data-sid') || '');
+    var list = (typeof S !== 'undefined' && Array.isArray(S.series)) ? S.series : [];
+    var found = list.find(function(x){
+      return String(x.id || '') === sid || String(x.slug || '') === sid || String(x.folder || '') === sid;
+    });
+    if (found) {
+      e.preventDefault();
+      e.stopPropagation();
+      fzOpenSeriesItem(found);
+    }
+  }, true);
+})();
+
+/* === FAHMZY SINGLE PUSTAKA & SERIES FIX (LOCAL ONLY) === */
+(function(){
+  if (window.__FZ_PUSTAKA_SYNC_V54__) return;
+  window.__FZ_PUSTAKA_SYNC_V54__ = true;
+
+  function doRender() {
+    if (typeof render === 'function') {
+      try { render(); } catch (e) {}
+    }
+  }
+
+  function clearHistStorage() {
+    try {
+      if (typeof store !== 'undefined' && store && typeof store.set === 'function') {
+        store.set('fm_hist', []);
+        store.set('fz_hist', []);
+      }
+    } catch (e) {}
+    try {
+      ['fm_hist', 'fz_hist', 'fz_pers_hi_v1'].forEach(function(k){
+        localStorage.setItem(k, '[]');
+      });
+    } catch (e) {}
+    try {
+      if (typeof S !== 'undefined' && S) S.hist = [];
+    } catch (e) {}
+  }
+
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if (!t || typeof FZ_UI === 'undefined') return;
+    if (t.id === 'fzPSt') {
+      FZ_UI.pStatus = t.value;
+      doRender();
+    } else if (t.id === 'fzPSo') {
+      FZ_UI.pSort = t.value;
+      doRender();
+    } else if (t.id === 'fzSortS') {
+      FZ_UI.sort = t.value;
+      doRender();
+    }
+  }, true);
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t) return;
+
+    var clr = t.closest && t.closest('#fzClearHistNow');
+    if (clr) {
+      e.preventDefault();
+      e.stopPropagation();
+      clearHistStorage();
+      doRender();
+      return;
+    }
+
+    var navBtn = t.closest && t.closest('[data-act="nav"][data-v="pustaka"]');
+    if (navBtn && typeof S !== 'undefined' && typeof go === 'function') {
+      e.preventDefault();
+      e.stopPropagation();
+      S.nav = 'pustaka';
+      go('/pustaka');
+      return;
+    }
+
+    var ltabBtn = t.closest && t.closest('[data-act="ltab"]');
+    if (ltabBtn && typeof S !== 'undefined') {
+      e.preventDefault();
+      e.stopPropagation();
+      S.ltab = ltabBtn.getAttribute('data-v') || 'bm';
+      doRender();
+      return;
+    }
+  }, true);
+})();
+
+/* === FAHMZY SERIES CHAPTER ROUTE FIX === */
+(function () {
+  if (window.__fzSeriesChapterFixInstalled) return;
+  window.__fzSeriesChapterFixInstalled = true;
+
+  function resolveTargetChapterUrl() {
+    try {
+      var h = String(window.location.pathname || "");
+      var mSer = h.match(/^\/series\/([^/?#]+)/);
+      var sid = mSer ? decodeURIComponent(mSer[1]) : "";
+      var seriesArr = Array.isArray(window.__FZ_SERIES_LIST) ? window.__FZ_SERIES_LIST : (Array.isArray(window.SERIES) ? window.SERIES : []);
+      var found = null;
+      if (sid && seriesArr.length) {
+        found = seriesArr.find(function (x) {
+          return x && (String(x.manga_id || "") === sid || String(x.id || "") === sid || String(x.folder || "") === sid || String(x.title || "") === sid);
+        }) || null;
+      }
+      if (!found && window.__FZ_CURRENT_SERIES) found = window.__FZ_CURRENT_SERIES;
+      if (found) {
+        var realSid = encodeURIComponent(String(found.manga_id || found.id || found.folder || sid));
+        var chs = Array.isArray(found.chapters) ? found.chapters : [];
+        var firstCh = chs.length ? chs[0] : null;
+        var cid = firstCh ? encodeURIComponent(String(firstCh.chapter_id || firstCh.id || firstCh.folder || "cp1")) : "cp1";
+        return "/chapter/" + realSid + "/" + cid + "#mode=strip";
+      }
+      if (sid) {
+        return "/chapter/" + encodeURIComponent(sid) + "/cp1#mode=strip";
+      }
+    } catch (e) {}
+    return "/";
+  }
+
+  document.addEventListener("click", function (ev) {
+    try {
+      var el = ev.target && ev.target.closest ? ev.target.closest('a[href="/chapter/"], a[href="/chapter/#mode=strip"], [data-go="/chapter/"], [data-go="/chapter/#mode=strip"]') : null;
+      if (!el) return;
+      var targetUrl = resolveTargetChapterUrl();
+      if (targetUrl && targetUrl !== "/chapter/" && targetUrl !== "/chapter/#mode=strip") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof window.go === "function") {
+          window.go(targetUrl);
+        } else {
+          window.location.href = targetUrl;
+        }
+      }
+    } catch (e) {}
+  }, true);
+})();
+
+/* === FAHMZY NEXT CHAPTER FIX === */
+(function () {
+  if (window.__fzNextChapterFixInstalled) return;
+  window.__fzNextChapterFixInstalled = true;
+
+  function findNextChapterUrl() {
+    try {
+      var path = String(window.location.pathname || "");
+      var m = path.match(/^\/chapter\/([^/?#]+)\/([^/?#]+)/);
+      if (!m) return null;
+      var sid = decodeURIComponent(m[1]);
+      var curCid = decodeURIComponent(m[2]);
+
+      var list = Array.isArray(window.__FZ_SERIES_LIST) ? window.__FZ_SERIES_LIST : (Array.isArray(window.SERIES) ? window.SERIES : []);
+      var ser = window.__FZ_CURRENT_SERIES || null;
+      if (!ser && list.length) {
+        ser = list.find(function (x) {
+          return x && (String(x.manga_id || "") === sid || String(x.id || "") === sid || String(x.folder || "") === sid || String(x.title || "") === sid);
+        }) || null;
+      }
+      if (!ser) return null;
+
+      var realSid = encodeURIComponent(String(ser.manga_id || ser.id || ser.folder || sid));
+      var chs = Array.isArray(ser.chapters) ? ser.chapters : [];
+      if (!chs.length) return "/series/" + realSid;
+
+      var idx = -1;
+      for (var i = 0; i < chs.length; i++) {
+        var c = chs[i] || {};
+        var keys = [c.chapter_id, c.id, c.folder, c.chapter_number, c.no].map(function (v) { return v == null ? "" : String(v); });
+        if (keys.indexOf(curCid) !== -1) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx >= 0 && idx + 1 < chs.length) {
+        var nxt = chs[idx + 1] || {};
+        var nextCid = encodeURIComponent(String(nxt.chapter_id || nxt.id || nxt.folder || ""));
+        if (nextCid) {
+          return "/chapter/" + realSid + "/" + nextCid + "#mode=strip";
+        }
+      }
+      return "/series/" + realSid;
+    } catch (e) {}
+    return null;
+  }
+
+  document.addEventListener("click", function (ev) {
+    try {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("a, button, [role='button'], [data-go]") : null;
+      if (!btn) return;
+      var href = String(btn.getAttribute("href") || btn.getAttribute("data-go") || "");
+      var txt = String(btn.textContent || "").trim().toLowerCase();
+      var isBareChapter = (href === "/chapter/" || href === "/chapter/#mode=strip" || href === "/chapter");
+      var isNextLabel = (/\b(lanjut|next|chapter berikutnya|ch berikutnya)\b/i.test(txt) || /next|lanjut/i.test(String(btn.id || "") + " " + String(btn.className || "")));
+
+      if (isBareChapter || (isNextLabel && /^\/chapter\//.test(String(window.location.pathname || "")))) {
+        var nextUrl = findNextChapterUrl();
+        if (nextUrl) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (typeof window.go === "function") {
+            window.go(nextUrl);
+          } else {
+            window.location.href = nextUrl;
+          }
+        }
+      }
+    } catch (e) {}
+  }, true);
+})();
+
+/* === FAHMZY ACCOUNT READ TRACKER & SVG BADGE === */
+(function () {
+  if (window.__fzReadTrackerInstalled) return;
+  window.__fzReadTrackerInstalled = true;
+
+  var READ_SVG = '<span class="fz-ch-read-svg" title="Telah terbaca" aria-label="Telah terbaca" style="display:inline-flex;align-items:center;margin-left:auto;color:#2dd4bf;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>';
+
+  function getActiveUserKey() {
+    try {
+      var u = (typeof S !== "undefined" && S && S.user) ? S.user : null;
+      if (!u && typeof store !== "undefined" && store.get) u = store.get("fm_user", null);
+      if (!u || typeof u !== "object") return "";
+      var raw = String(u.id || u.uid || u.email || u.phone || u.username || u.name || "").trim().toLowerCase();
+      return raw ? ("u:" + raw) : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function loadReadMap(ukey) {
+    if (!ukey) return {};
+    try {
+      var raw = localStorage.getItem("fm_read_map_v1");
+      var all = raw ? JSON.parse(raw) : {};
+      return (all && typeof all[ukey] === "object" && all[ukey]) ? all[ukey] : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveReadMap(ukey, mapObj) {
+    if (!ukey) return;
+    try {
+      var raw = localStorage.getItem("fm_read_map_v1");
+      var all = raw ? JSON.parse(raw) : {};
+      if (!all || typeof all !== "object") all = {};
+      all[ukey] = mapObj;
+      localStorage.setItem("fm_read_map_v1", JSON.stringify(all));
+    } catch (e) {}
+  }
+
+  function markChapterRead(seriesId, chapId) {
+    var ukey = getActiveUserKey();
+    if (!ukey || !seriesId || !chapId) return;
+    var sid = String(seriesId).trim();
+    var cid = String(chapId).trim();
+    if (!sid || !cid) return;
+    var mapObj = loadReadMap(ukey);
+    if (!Array.isArray(mapObj[sid])) mapObj[sid] = [];
+    if (mapObj[sid].indexOf(cid) === -1) {
+      mapObj[sid].push(cid);
+      saveReadMap(ukey, mapObj);
+    }
+  }
+
+  function parseChapterRoute(pathname) {
+    var m = String(pathname || window.location.pathname || "").match(/^\/chapter\/([^/?#]+)\/([^/?#]+)/);
+    if (!m) return null;
+    return { sid: decodeURIComponent(m[1]), cid: decodeURIComponent(m[2]) };
+  }
+
+  function paintReadBadges() {
+    try {
+      var ukey = getActiveUserKey();
+      var path = String(window.location.pathname || "");
+      var mSer = path.match(/^\/series\/([^/?#]+)/);
+      if (!mSer || !ukey) return;
+      var sid = decodeURIComponent(mSer[1]);
+      var mapObj = loadReadMap(ukey);
+      var readList = Array.isArray(mapObj[sid]) ? mapObj[sid] : [];
+      if (!readList.length) return;
+
+      var ser = (typeof S !== "undefined" && Array.isArray(S.series))
+        ? S.series.find(function (x) { return x && (String(x.id || "") === sid || String(x.manga_id || "") === sid || String(x.folder || "") === sid); })
+        : null;
+      var chs = (ser && Array.isArray(ser.chapters)) ? ser.chapters : [];
+
+      var rows = document.querySelectorAll("a.ch");
+      rows.forEach(function (a, idx) {
+        if (a.querySelector(".fz-ch-read-svg")) return;
+        var href = String(a.getAttribute("href") || "");
+        var matched = false;
+        for (var i = 0; i < readList.length; i++) {
+          var rid = String(readList[i]);
+          if (rid && href.indexOf("/" + encodeURIComponent(rid)) !== -1) {
+            matched = true;
+            break;
+          }
+        }
+        if (!matched && chs[idx]) {
+          var cObj = chs[idx];
+          var cKeys = [cObj.id, cObj.chapter_id, cObj.folder].filter(Boolean).map(String);
+          matched = cKeys.some(function (k) { return readList.indexOf(k) !== -1; });
+        }
+        if (matched) {
+          a.insertAdjacentHTML("beforeend", READ_SVG);
+        }
+      }).join("");
+    } catch (e) {}
+  }
+
+  // Catat chapter aktif dan chapter sebelumnya saat pindah/klik Lanjut
+  document.addEventListener("click", function (ev) {
+    try {
+      var rt = parseChapterRoute(window.location.pathname);
+      if (!rt || !getActiveUserKey()) return;
+      var target = ev.target && ev.target.closest ? ev.target.closest("a, button, [role='button'], [data-go]") : null;
+      if (!target) return;
+      var txt = String(target.textContent || "").toLowerCase();
+      var act = String(target.getAttribute("data-act") || "").toLowerCase();
+      if (/\b(lanjut|next|chapter berikutnya|ch berikutnya)\b/.test(txt) || act.indexOf("next") !== -1) {
+        markChapterRead(rt.sid, rt.cid);
+        setTimeout(paintReadBadges, 80);
+      }
+    } catch (e) {}
+  }, true);
+
+  // Juga tandai saat berpindah dari /chapter/<sid>/<cid> ke route lain setelah membaca
+  var lastRoute = parseChapterRoute(window.location.pathname);
+  setInterval(function () {
+    try {
+      var curRoute = parseChapterRoute(window.location.pathname);
+      if (lastRoute && (!curRoute || curRoute.cid !== lastRoute.cid) && getActiveUserKey()) {
+        markChapterRead(lastRoute.sid, lastRoute.cid);
+      }
+      lastRoute = curRoute;
+      paintReadBadges();
+    } catch (e) {}
+  }, 400);
+
+  window.addEventListener("load", function () { setTimeout(paintReadBadges, 120); });
+})();
+
+
+
+
+/* FAHMZY_FORCE_97_OVERRIDE_START */
+(function () {
+  var CACHED_97 = null;
+
+  async function loadLocal97() {
+    if (Array.isArray(CACHED_97) && CACHED_97.length) return CACHED_97;
+    try {
+      var res = await fetch("./fahmzy_local_catalog.json?v=gh78", { cache: "no-store" });
+      if (!res.ok) return [];
+      var payload = await res.json();
+      var raw = Array.isArray(payload) ? payload : (Array.isArray(payload && payload.items) ? payload.items : []);
+      var mapped = (typeof norm === "function")
+        ? raw.map(norm).filter(function (x) { return x && x.title; })
+        : raw;
+      if (mapped.length) CACHED_97 = mapped;
+      return mapped;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function enforce97() {
+    if (typeof S === "object" && S && Array.isArray(S.series) && S.series.length > 0) return;
+    var list97 = await loadLocal97();
+    if (!list97.length) return;
+    if (typeof S === "object" && S) {
+      if (!Array.isArray(S.series) || !S.series.length) {
+        S.series = list97.slice();
+        window.ALL_SERIES = list97.slice();
+        if (typeof render === "function") {
+          render();
+        }
+      }
+    }
+  }
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    enforce97();
+    setTimeout(enforce97, 400);
+    setTimeout(enforce97, 1500);
+  } else {
+    window.addEventListener("DOMContentLoaded", function () {
+      enforce97();
+      setTimeout(enforce97, 400);
+      setTimeout(enforce97, 1500);
+    });
+  }
+})();
+/* FAHMZY_FORCE_97_OVERRIDE_END */
+
+// === FAHMZY_SAFE_TAIL ===
+(function () {
+  if (window.__FAHMZY_SAFE_TAIL_DONE__) return;
+  window.__FAHMZY_SAFE_TAIL_DONE__ = true;
+
+  if (!document.getElementById("fzUpdCompactCss")) {
+    var st = document.createElement("style");
+    st.id = "fzUpdCompactCss";
+    st.textContent =
+      ".fz-upd-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;scroll-snap-type:x proximity!important;gap:10px!important;padding-bottom:6px!important;scrollbar-width:none!important}" +
+      ".fz-upd-grid::-webkit-scrollbar{display:none!important}" +
+      ".fz-upd-grid > *{flex:0 0 132px!important;min-width:132px!important;max-width:148px!important;scroll-snap-align:start!important}" +
+      ".fz-upd-grid img{width:100%!important;aspect-ratio:3/4!important;object-fit:cover!important;border-radius:8px!important;display:block!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest("[data-utype], #fzUpdToggleMore") : null;
+    if (!target) return;
+    var y = window.scrollY;
+    requestAnimationFrame(function () {
+      window.scrollTo({ top: y, left: 0, behavior: "instant" });
+      setTimeout(function () { window.scrollTo({ top: y, left: 0, behavior: "instant" }); }, 30);
+    });
+  }, true);
+
+  function extractItems(d) {
+    if (!d) return [];
+    if (Array.isArray(d)) return d;
+    for (var i = 0; i < 4; i++) {
+      var k = ["items", "komik", "series", "data"][i];
+      if (Array.isArray(d[k]) && d[k].length) return d[k];
+    }
+    return [];
+  }
+
+  function refreshUpdateCounters(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    var total = items.length;
+    document.querySelectorAll("span, small, div, p, button, a").forEach(function (el) {
+      if (el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (/^\d+\s*komik$/i.test(t)) {
+        el.textContent = total + " komik";
+      } else if (/^Lihat semua\s*\(\d+\s*komik\)$/i.test(t)) {
+        el.textContent = "Lihat semua (" + total + " komik)";
+      }
+    });
+  }
+
+  function applyCatalogItems(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    window.__FAHMZY_CATALOG_ITEMS = items;
+    window.ALL_SERIES = items;
+    if (!Array.isArray(window.comicsData) || items.length > window.comicsData.length) {
+      window.comicsData = items;
+    }
+    refreshUpdateCounters(items);
+  }
+
+  var catalogUrls = [
+    "/repo-api/index.json",
+    "/api/komik",
+    "fahmzy_local_catalog.json",
+    "/fahmzy_local_catalog.json"
+  ];
+
+  function loadCatalogOnce() {
+    var best = [];
+    var idx = 0;
+    function step() {
+      if (idx >= catalogUrls.length) {
+        if (best.length) applyCatalogItems(best);
+        return;
+      }
+      var u = catalogUrls[idx++];
+      fetch(u, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var arr = extractItems(d);
+          if (arr.length > best.length) {
+            best = arr;
+            applyCatalogItems(best);
+          }
+          step();
+        })
+        .catch(function () { step(); });
+    }
+    step();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadCatalogOnce, { once: true });
+  } else {
+    loadCatalogOnce();
+  }
 })();

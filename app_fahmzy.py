@@ -1375,6 +1375,25 @@ class Handler(SimpleHTTPRequestHandler):
             return _fahmzy_proxy_repo(self, _p_repo[len('/repo-api/'):])
         p = urllib.parse.urlparse(self.path)
         path = p.path
+        if path.startswith('/shngm-api/'):
+            import subprocess
+            target_u = 'https://api.shinigami.io/v1/' + path[len('/shngm-api/'):]
+            qs = urllib.parse.urlsplit(self.path).query
+            if qs:
+                target_u += '?' + qs
+            cmd = [
+                'curl', '-sL', '--compressed', '--max-time', '20',
+                '-H', 'User-Agent: Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36',
+                '-H', 'Accept: application/json, text/plain, */*',
+                '-H', 'Origin: https://s1.shinigami.mx',
+                '-H', 'Referer: https://s1.shinigami.mx/',
+                target_u
+            ]
+            res = subprocess.run(cmd, capture_output=True)
+            out = res.stdout.strip()
+            if res.returncode == 0 and (out.startswith(b'{') or out.startswith(b'[')):
+                return self.send_bytes(200, out, 'application/json; charset=utf-8')
+            return self.send_bytes(502, b'{"error":"shngm_api_unavailable"}', 'application/json; charset=utf-8')
         if path.startswith("/auth/"):
             if not allow("auth:" + self.ip(), 30, 60):
                 return self.send_json(429, {"error": "terlalu banyak permintaan"})
@@ -1419,10 +1438,28 @@ class Handler(SimpleHTTPRequestHandler):
                 conn.close()
         if path == "/_diag":
             return self.diag()
+        # FAHMZY_SPA_CHAPTER_ROUTE: arahkan /chapter/<id> ke public/index.html agar router JS berjalan
+        try:
+            import urllib.parse as _up
+            _raw_path = _up.unquote(_up.urlsplit(self.path).path)
+            if _raw_path.startswith("/chapter/") and "." not in _raw_path.rsplit("/", 1)[-1]:
+                _idx = Path(__file__).resolve().parent / "public" / "index.html"
+                if _idx.exists():
+                    _data = _idx.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(_data)))
+                    self.end_headers()
+                    try:
+                        self.wfile.write(_data)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
+                    return
+        except Exception:
+            pass
         return self.static(path)
 
     # ---- /repo-api/ : hanya membaca dari repo GitHub sendiri ----
-
 
     def repo_api(self, rel):
         if rel.strip("/").endswith("index.json"):
@@ -1526,6 +1563,10 @@ class Handler(SimpleHTTPRequestHandler):
         rel = urllib.parse.unquote(path).lstrip("/")
         if any(seg.startswith(".") for seg in rel.split("/") if seg):
             return self.send_bytes(404, b"tidak ada", "text/plain; charset=utf-8")
+        if rel == 'Fahmzy-manga':
+            rel = ''
+        elif rel.startswith('Fahmzy-manga/'):
+            rel = rel[len('Fahmzy-manga/'):]
         full = os.path.realpath(os.path.join(WEB_DIR, rel))
         if rel and full.startswith(WEB_DIR + os.sep) and os.path.isfile(full):
             ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"

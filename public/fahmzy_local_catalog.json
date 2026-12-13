@@ -1,0 +1,5443 @@
+{
+  "ok": true,
+  "total": 54,
+  "items": [
+    {
+      "manga_id": "a-bad-person",
+      "slug": "a-bad-person",
+      "id": "a-bad-person",
+      "title": "A Bad Person",
+      "folder": "A Bad Person",
+      "cover": "api/komik/A Bad Person/Label/cover.webp",
+      "country_id": "KR",
+      "rating": "9.5",
+      "description": "Seorang pria baik yang telah berusaha untuk membuat dirinya menjadi tipe pria ideal naksirnya selama sepuluh tahun Tetapi Suatu hari dia mengatakan bahwa dia menyukai anak lakilaki nakal Mulai hari ini dan seterusnya aku akan terlahir kembali sebagai anak nakal",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "a-bad-person-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 71
+        },
+        {
+          "chapter_id": "a-bad-person-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "a-bad-person-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "a-bad-person-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "a-bad-person-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "a-bad-person-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "a-bad-person-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "a-bad-person-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "a-bad-person-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "a-bad-person-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 21
+        }
+      ]
+    },
+    {
+      "manga_id": "a-dragonslayer-s-peerless-regression",
+      "slug": "a-dragonslayer-s-peerless-regression",
+      "id": "a-dragonslayer-s-peerless-regression",
+      "title": "A Dragonslayer’s Peerless Regression",
+      "folder": "A Dragonslayer’s Peerless Regression",
+      "cover": "api/komik/A Dragonslayer’s Peerless Regression/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.9",
+      "description": "Zeke Draker adalah orang pertama dari keturunan langsung keluarga Dragon Slayer yang gagal untuk awakening Memiliki bakat sebagai Healer alihalih Swordsman dia diusir oleh keluarganya Saat berjuang untuk bertambah kuat Zeke menemui akhir yang tragis Di saatsaat kematiannya muncul katakata misterius di depan matanya Jiwa dari sesosok Elder Dragon terukir dalam tekad dia yang melawan Kekuatan yang mutlak dan dijanjikan diaktifkan Saat dia tersadar dia menyadari bahwa dirinya berada di keluarga Dragon Slayer yang telah membuangnya 20 tahun sebelumnya Jika aku bisa menjadi kuat aku akan memanfaatkan hal apapun Dilengkapi dengan kekuatan immortal legenda dari seorang Dragon Slayer dengan kelasnya sendiri dimulai.",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "a-dragonslayer-s-peerless-regression-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 22
+        }
+      ]
+    },
+    {
+      "manga_id": "a-regressor-s-tale-of-cultivation",
+      "slug": "a-regressor-s-tale-of-cultivation",
+      "id": "a-regressor-s-tale-of-cultivation",
+      "title": "A Regressor’s Tale of Cultivation",
+      "folder": "A Regressor’s Tale of Cultivation",
+      "cover": "api/komik/A Regressor’s Tale of Cultivation/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "7.5",
+      "description": "Sebuah kematian yang datang setelah penderitaan bertahun-tahun di titik terendah, tanpa bakat sedikit pun. Itulah kehidupan pertamaku, dan awal dari sebuah regresi yang terus berulang.",
+      "total_chapters": 0,
+      "chapters": []
+    },
+    {
+      "manga_id": "absolute-regression",
+      "slug": "absolute-regression",
+      "id": "absolute-regression",
+      "title": "Absolute Regression",
+      "folder": "Absolute Regression",
+      "cover": "api/komik/Absolute Regression/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.6",
+      "description": "Oleh studio yang membawakan The Return of the Crazy Demon Dan artist yang membawakan The Breaker Tolong kirim aku ke masa lalu Jika dia tidak bisa membunuh orang itu di era sekarang dia hanya perlu kembali ke masa lalu Pria itu menggunakan Great Regression Technique untuk melintasi waktu kembali ke masa lalu yang sangat dia idamidamkan Unrivaled Swordsman yang telah kehilangan segalanya keluarganya temantemannya dan kehidupannya Ini adalah langkah pertamanya untuk mendapatkan balas dendamnya",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "absolute-regression-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 33
+        },
+        {
+          "chapter_id": "absolute-regression-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "absolute-regression-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "absolute-regression-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "absolute-regression-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "absolute-regression-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "absolute-regression-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "absolute-regression-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "absolute-regression-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "absolute-regression-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 21
+        }
+      ]
+    },
+    {
+      "manga_id": "absolute-sword-sense",
+      "slug": "absolute-sword-sense",
+      "id": "absolute-sword-sense",
+      "title": "Absolute Sword Sense",
+      "folder": "Absolute Sword Sense",
+      "cover": "api/komik/Absolute Sword Sense/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.7",
+      "description": "Baca Absolute Sword Sense bahasa Indonesia terbaru di FAHMZY.",
+      "total_chapters": 3,
+      "chapters": [
+        {
+          "chapter_id": "absolute-sword-sense-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "absolute-sword-sense-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "absolute-sword-sense-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 18
+        }
+      ]
+    },
+    {
+      "manga_id": "academy-s-genius-swordmaster",
+      "slug": "academy-s-genius-swordmaster",
+      "id": "academy-s-genius-swordmaster",
+      "title": "Academy’s Genius Swordmaster",
+      "folder": "Academy’s Genius Swordmaster",
+      "cover": "api/komik/Academy’s Genius Swordmaster/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.7",
+      "description": "Baca Academy’s Genius Swordmaster bahasa Indonesia terbaru di FAHMZY.",
+      "total_chapters": 3,
+      "chapters": [
+        {
+          "chapter_id": "academy-s-genius-swordmaster-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "academy-s-genius-swordmaster-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "academy-s-genius-swordmaster-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 22
+        }
+      ]
+    },
+    {
+      "manga_id": "academy-s-undercover-professor",
+      "slug": "academy-s-undercover-professor",
+      "id": "academy-s-undercover-professor",
+      "title": "Academy’s Undercover Professor",
+      "folder": "Academy’s Undercover Professor",
+      "cover": "api/komik/Academy’s Undercover Professor/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.7",
+      "description": "Aku tidak dilahirkan kembali dengan bakat ataupun kemampuan tetapi setidaknya pengetahuanku dari bumi memungkinkanku untuk tetap selangkah lebih maju di dunia lain ini Sihir ada di sini dan kemajuan baru dengan cepat dibuat dalam sains sementara perkembangan sihir tersendat karena tradisi Menggunakan pengetahuan dari kehidupanku sebelumnya dan tidak terikat oleh pemikiran ortodok aku dapat melakukan halhal yang bahkan tidak dapat dibayangkan oleh penyihir lain Namun secara tidak sengaja menjadi profesor yang menyamar untuk perkumpulan rahasia misterius di akademi Sren yang terkenal tidak pernah ada dalam daftar tugasku.",
+      "total_chapters": 0,
+      "chapters": []
+    },
+    {
+      "manga_id": "all-my-summons-have-sss-rank-talents",
+      "slug": "all-my-summons-have-sss-rank-talents",
+      "id": "all-my-summons-have-sss-rank-talents",
+      "title": "All My Summons Have SSS-Rank Talents",
+      "folder": "All My Summons Have SSS-Rank Talents",
+      "cover": "api/komik/All My Summons Have SSS-Rank Talents/Label/cover.jpg",
+      "country_id": "CN",
+      "rating": "7.5",
+      "description": "Seratus tahun yang lalu, dunia mengalami transformasi besar-besaran yang membawa umat manusia memasuki Era Kebangkitan Kelas. Chen Lin terbangun sebagai seorang Summoner (Pemanggil), namun makhluk yang ia panggil justru tampak sebagai seekor hewan yang baru lahir dan tidak berdaya. Hal ini membuatnya menjadi bahan tertawaan orang-orang di sekitarnya. Akan tetapi, tidak ada seorang pun yang tahu bahwa setiap makhluk yang ia panggil memiliki bakat luar biasa dengan peringkat SSS! Makhluk-makhluk tersebut tidak hanya mampu tumbuh dengan kecepatan yang mencengangkan, tetapi juga bisa berubah menjadi zirah tempur dan menyatu dengannya, sehingga mereka dapat bertarung sebagai satu kesatuan! Dengan makhluk-makhluk panggilannya yang berevolusi dengan sangat cepat, Chen Lin memulai perjalanan yang tak terbendung—menghancurkan setiap musuh yang menghalangi jalannya dan menaklukkan berbagai dunia yang tak terhitung jumlahnya!",
+      "total_chapters": 5,
+      "chapters": [
+        {
+          "chapter_id": "all-my-summons-have-sss-rank-talents-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "all-my-summons-have-sss-rank-talents-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "all-my-summons-have-sss-rank-talents-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "all-my-summons-have-sss-rank-talents-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "all-my-summons-have-sss-rank-talents-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 18
+        }
+      ]
+    },
+    {
+      "manga_id": "became-the-patron-of-villains",
+      "slug": "became-the-patron-of-villains",
+      "id": "became-the-patron-of-villains",
+      "title": "Became The Patron Of Villains",
+      "folder": "Became The Patron Of Villains",
+      "cover": "api/komik/Became The Patron Of Villains/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.5",
+      "description": "The Youngest Child of the Family Is Preventing the World From Ending",
+      "total_chapters": 2,
+      "chapters": [
+        {
+          "chapter_id": "became-the-patron-of-villains-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "became-the-patron-of-villains-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 28
+        }
+      ]
+    },
+    {
+      "manga_id": "childhood-friend-of-the-zenith",
+      "slug": "childhood-friend-of-the-zenith",
+      "id": "childhood-friend-of-the-zenith",
+      "title": "Childhood Friend Of The Zenith",
+      "folder": "Childhood Friend Of The Zenith",
+      "cover": "api/komik/Childhood Friend Of The Zenith/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.7",
+      "description": "Gu Yangchun orang yang mengkhianati sektesekte ortodoks menjadi Demonic Human dibawah Heavenly Demon Hidup sebagai Demonic Human dia menjalani kehidupan yang penuh penyesalan Dia melakukan banyak kejahatan sampai tak terhitung jumlahnya bukan atas kemauannya sendiri tapi karena perintah dari Heavenly Demon Dalam perang besar Ortodoks melawan Demon berkat Wi SeolAh yang berhasil menebas Heavenly Demon yang sudah membuat 3 petinggi pasukan Ortodoks bertekuk lutut Gu Yangchun ditawan oleh pasukan Ortodoks dan menderita karena dosadosanya Dengan moral yang masih tersisa di dalam dirinya dia mati dengan memberikan informasi kepada Wi SeolAh tentang Kultus Demon karena ikatan yang diberikan oleh Heavenly Demon kepadanya Setelah itu karena beberapa alasan Gu Yangchun mengalami regresi menuju waktu pada saat dia pertama kali bertemu dengan Wi SeolAh Menyadari bahwa regresi itu bukanlah mimpi Gu Yangchun memutuskan untuk menjalani kehidupan yang tenang Akan tetapi berbagai ikatan buruk dari kehidupan sebelumnya mulai mendekat satu per satu",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "childhood-friend-of-the-zenith-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 18
+        }
+      ]
+    },
+    {
+      "manga_id": "chronicles-of-the-demon-faction",
+      "slug": "chronicles-of-the-demon-faction",
+      "id": "chronicles-of-the-demon-faction",
+      "title": "Chronicles Of The Demon Faction",
+      "folder": "Chronicles Of The Demon Faction",
+      "cover": "api/komik/Chronicles Of The Demon Faction/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.7",
+      "description": "Baca Chronicles Of The Demon Faction bahasa Indonesia terbaru di FAHMZY.",
+      "total_chapters": 2,
+      "chapters": [
+        {
+          "chapter_id": "chronicles-of-the-demon-faction-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 56
+        },
+        {
+          "chapter_id": "chronicles-of-the-demon-faction-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 48
+        }
+      ]
+    },
+    {
+      "manga_id": "chronicles-of-the-martial-god-s-return",
+      "slug": "chronicles-of-the-martial-god-s-return",
+      "id": "chronicles-of-the-martial-god-s-return",
+      "title": "Chronicles Of The Martial God’s Return",
+      "folder": "Chronicles Of The Martial God’s Return",
+      "cover": "api/komik/Chronicles Of The Martial God’s Return/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.3",
+      "description": "Manhwa Baru dari Studio DC Webtoon yang juga mengerjakan Leveling With God Ultimate Martial Divine Demon Dan Woohyun disegel karena dia terlalu kuat untuk ditangani dunia Setelah satu milenium berlalu dia dilepaskan dari segelnya dan merasa semuanya tidak ada artinya saat dia berkeliaran di ganggang belakang Tepat saat dia jatuh karena dia muak dengan dunia sebuah tangan kecil muncul di depannya Apa ini tanya Dan Woohyun Sebuah pangsit jawabnya Ini adalah pertama kalinya dalam hidupnya ada seseorang yang bersikap baik padanya tanpa niat tersembunyi dan itu mengubah nasibnya Chronicle dari seorang Martial God yang melintasi ribuan tahun ruang dan waktu",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 9
+        },
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 9
+        },
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 7
+        },
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 8
+        },
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 7
+        },
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 9
+        },
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 9
+        },
+        {
+          "chapter_id": "chronicles-of-the-martial-god-s-return-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 10
+        }
+      ]
+    },
+    {
+      "manga_id": "demonic-emperor",
+      "slug": "demonic-emperor",
+      "id": "demonic-emperor",
+      "title": "Demonic Emperor",
+      "folder": "Demonic Emperor",
+      "cover": "api/komik/Demonic Emperor/Label/cover.jpg",
+      "country_id": "CN",
+      "rating": "8.6",
+      "description": "Karena dia memiliki warisan Ancient Demonic emperor Demonic Emperor Zhuo Yifan menemui nasib sial karena dikhianati dan dibunuh oleh murid kepercayaannya Setelah terlahir kembali kultivasinya kembali ke nol dan dia terjebak oleh heart demon tidak diberi pilihan selain menjadi pengurus rumah tangga dari satusatunya nona tertua Keluarga Luo Dari menjadi Demonic Emperor menjadi pengurus rumah tangga yang tidak penting bagaimana dia bisa bergaul dengan eart demon eldest miss dan kekuatan apa yang akan dia peroleh untuk memimpin dirinya sendiri dan keluarga yang menurun untuk bangkit kembali ke puncak benuaaa",
+      "total_chapters": 1,
+      "chapters": [
+        {
+          "chapter_id": "demonic-emperor-cp948",
+          "chapter_number": 948,
+          "label": "Chapter 948",
+          "folder": "cp948",
+          "label_image": "",
+          "total_pages": 7
+        }
+      ]
+    },
+    {
+      "manga_id": "eleceed",
+      "slug": "eleceed",
+      "id": "eleceed",
+      "title": "Eleceed",
+      "folder": "Eleceed",
+      "cover": "api/komik/Eleceed/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.7",
+      "description": "Kaiden Pengguna kemampuan misterius yang bersembunyi di dalam tubuh kucing jalanan Dia kemudian dijemput oleh Jiwoo setelah terluka setelah berkelahi dengan pengguna kemampuan lain Ia memiliki kepribadian yang keras kepala dan suka memerintah Jiwoo anak SMA yang energik dan banyak bicara yang suka kucing Ia sangat baik dan juga tampaknya memiliki kemampuan khusus",
+      "total_chapters": 0,
+      "chapters": []
+    },
+    {
+      "manga_id": "eternally-regressing-knight",
+      "slug": "eternally-regressing-knight",
+      "id": "eternally-regressing-knight",
+      "title": "Eternally Regressing Knight",
+      "folder": "Eternally Regressing Knight",
+      "cover": "api/komik/Eternally Regressing Knight/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.5",
+      "description": "Oleh studio yang merilis The Greatest Estate Develovper Serta oleh author yang membawakan The Story of a LowRank Soldier Becoming a Monarch dan Genius of the Unique Lineage Kau seorang jenius Ucapan yang dia dengar saat kecil merupakan racun Encrid bermimpi untuk menjadi seorang knight namun dia segera menyadari bahwa itu siasia saja Kau mau mengandalkan pedang dengan skill seperti itu Orangorang menertawakannya Menyerah saja Beberapa orang menyarankan sebaliknya Meski begitu mimpinya tetap bertahan Dia tidur lebih sedikit berlari lebih banyak dan berlatih lebih keras Suatu hari dia tewas akibat tusukan di leher Encrid membuka matanya lagi untuk pagi hari ini",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "eternally-regressing-knight-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 46
+        },
+        {
+          "chapter_id": "eternally-regressing-knight-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 31
+        },
+        {
+          "chapter_id": "eternally-regressing-knight-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 39
+        },
+        {
+          "chapter_id": "eternally-regressing-knight-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "eternally-regressing-knight-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "eternally-regressing-knight-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "eternally-regressing-knight-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "eternally-regressing-knight-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 32
+        },
+        {
+          "chapter_id": "eternally-regressing-knight-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "eternally-regressing-knight-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 22
+        }
+      ]
+    },
+    {
+      "manga_id": "evolution-begins-with-a-big-tree",
+      "slug": "evolution-begins-with-a-big-tree",
+      "id": "evolution-begins-with-a-big-tree",
+      "title": "Evolution Begins With A Big Tree",
+      "folder": "Evolution Begins With A Big Tree",
+      "cover": "api/komik/Evolution Begins With A Big Tree/Label/cover.jpg",
+      "country_id": "CN",
+      "rating": "8.8",
+      "description": "Terlahir kembali sebagai pohon willow Kebangkitan energi spiritual munculnya segala sesuatu Willow yang terlahir kembali juga telah memulai jalur evolusi Itu bisa berevolusi tanpa batas apakah itu kekuatan ilahi atau kutukan",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 39
+        },
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 36
+        },
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 8
+        },
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 28
+        },
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 33
+        },
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 51
+        },
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "evolution-begins-with-a-big-tree-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 29
+        }
+      ]
+    },
+    {
+      "manga_id": "from-goblin-to-goblin-god",
+      "slug": "from-goblin-to-goblin-god",
+      "id": "from-goblin-to-goblin-god",
+      "title": "From Goblin To Goblin God",
+      "folder": "From Goblin To Goblin God",
+      "cover": "api/komik/From Goblin To Goblin God/Label/cover.jpg",
+      "country_id": "CN",
+      "rating": "9.4",
+      "description": "Lin Tian bereinkarnasi menjadi goblin makhluk sihir terlemah di dunia dan awalnya dia harus bersembunyi Namun dia berhasil membangkitkan potensi penuhnya sebagai goblin Dia diberkahi dengan banyak keturunan dan semakin banyak anak yang dia miliki Lin Tian akan semakin kuat berkat bantuan dari para dewa",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 9
+        },
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "from-goblin-to-goblin-god-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 12
+        }
+      ]
+    },
+    {
+      "manga_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning",
+      "slug": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning",
+      "id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning",
+      "title": "Global Superpowers Awakening the Zixiao Divine Thunder at the Beginning",
+      "folder": "Global Superpowers Awakening the Zixiao Divine Thunder at the Beginning",
+      "cover": "api/komik/Global Superpowers Awakening the Zixiao Divine Thunder at the Beginning/Label/cover.jpg",
+      "country_id": "CN",
+      "rating": "7.5",
+      "description": "Di dunia Blue Star, Binatang Buas merajalela. Setiap orang bisa membangkitkan sebuah Kemampuan dan menjadi pembangkit tenaga listrik, menguasai wilayah mereka sendiri! Namun, Xu Jingming yang telah bertransmigrasi hanya memiliki Kemampuan Peringkat-E. Untungnya, Sistem Biru Tua muncul dan meningkatkan Kemampuan Arus Lemah Peringkat-E miliknya menjadi Petir Ilahi Cakrawala Ungu Peringkat-S! Membunuh Binatang Buas memberinya Poin Kemampuan! 1.500.000 Poin Kemampuan… Petir Ilahi Cakrawala Ungu berevolusi! Petir Ilahi Kekacauan rank-SSS!",
+      "total_chapters": 12,
+      "chapters": [
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp11",
+          "chapter_number": 11,
+          "label": "Chapter 11",
+          "folder": "cp11",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "global-superpowers-awakening-the-zixiao-divine-thunder-at-the-beginning-cp12",
+          "chapter_number": 12,
+          "label": "Chapter 12",
+          "folder": "cp12",
+          "label_image": "",
+          "total_pages": 21
+        }
+      ]
+    },
+    {
+      "manga_id": "helmut-the-forsaken-child",
+      "slug": "helmut-the-forsaken-child",
+      "id": "helmut-the-forsaken-child",
+      "title": "Helmut The Forsaken Child",
+      "folder": "Helmut The Forsaken Child",
+      "cover": "api/komik/Helmut The Forsaken Child/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.5",
+      "description": "Dari studio Player Who Cant Level Up Helmut adalah seorang anak yang telah ditinggalkan di Hutan Demonic Beast saat lahir Dibesarkan oleh Demonic Beast manusia pertama yang dia temui adalah Sword Saint Darien Helmut Tak menyadari Kalau pertemua itu akan mengubah nasibnya Tumbuhlah lebih kuat jika kau ingin keluar dari sini Anak lakilaki yang selama ini hidup seperti binatang buas itu terlempar ke dunia manusia Dia memiliki Swordmanship yang luar biasa penampilan yang luar biasa dan kecerdasan yang tajam tetapi ada satu hal yang tidak dimilikinya Kemanusiaan Aku bukan lagi mangsa Aku adalah predator",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 9
+        },
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "helmut-the-forsaken-child-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 13
+        }
+      ]
+    },
+    {
+      "manga_id": "i-became-the-tyrant-of-a-defense-game",
+      "slug": "i-became-the-tyrant-of-a-defense-game",
+      "id": "i-became-the-tyrant-of-a-defense-game",
+      "title": "I Became The Tyrant Of A Defense Game",
+      "folder": "I Became The Tyrant Of A Defense Game",
+      "cover": "api/komik/I Became The Tyrant Of A Defense Game/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.7",
+      "description": "RPG Tower Defense Dungeon Attack! Aku Berhasil Menyelesaikan game yang belum pernah di selesaikan. Aku tiba-tiba pingsan dan terbangun di tempat yang tak dikenal. Ternyata aku telah masuk ke dalam game sampah super sulit ini. Aku akan menyelesaikan Game sampah ini apapun yang terjadi",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "i-became-the-tyrant-of-a-defense-game-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 17
+        }
+      ]
+    },
+    {
+      "manga_id": "i-killed-an-academy-player",
+      "slug": "i-killed-an-academy-player",
+      "id": "i-killed-an-academy-player",
+      "title": "I Killed An Academy Player",
+      "folder": "I Killed An Academy Player",
+      "cover": "api/komik/I Killed An Academy Player/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.5",
+      "description": "Dari author series The Knight King Who Returned with a God Aku sudah membunuh sang player Dia adalah bajingan yang sangat menyebalkan",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "i-killed-an-academy-player-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 37
+        },
+        {
+          "chapter_id": "i-killed-an-academy-player-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 29
+        },
+        {
+          "chapter_id": "i-killed-an-academy-player-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "i-killed-an-academy-player-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "i-killed-an-academy-player-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "i-killed-an-academy-player-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "i-killed-an-academy-player-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 28
+        },
+        {
+          "chapter_id": "i-killed-an-academy-player-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 31
+        },
+        {
+          "chapter_id": "i-killed-an-academy-player-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "i-killed-an-academy-player-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 30
+        }
+      ]
+    },
+    {
+      "manga_id": "i-obtained-a-mythic-item",
+      "slug": "i-obtained-a-mythic-item",
+      "id": "i-obtained-a-mythic-item",
+      "title": "I Obtained a Mythic Item",
+      "folder": "I Obtained a Mythic Item",
+      "cover": "api/komik/I Obtained a Mythic Item/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.6",
+      "description": "Yggdrasil Pohon Dunia Mitologi Nordik tibatiba muncul di Bumi Dan bersamaan dengan itu datanglah Demonic Creature yang menghancurkan seluruh kota Meskipun harapan umatt manusia tersebut belum hilang karena Sistem yang diperoleh beberapa manusia spesial Di dunia baru ini di mana hanya yang kuat yang selamat Min JaeHyun menyesali pilihan yang salah yang dia buat di masa lalu ketika suatu hari dia mendapatkan satusatunya item Mythic di dunia Bagaimana item ini akan membantunya Dan bisakah dia mengubah nasib buruknya..",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "i-obtained-a-mythic-item-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 18
+        }
+      ]
+    },
+    {
+      "manga_id": "i-took-over-the-academy-with-a-single-sashimi-knife",
+      "slug": "i-took-over-the-academy-with-a-single-sashimi-knife",
+      "id": "i-took-over-the-academy-with-a-single-sashimi-knife",
+      "title": "I Took over The Academy With a Single Sashimi Knife",
+      "folder": "I Took over The Academy With a Single Sashimi Knife",
+      "cover": "api/komik/I Took over The Academy With a Single Sashimi Knife/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.6",
+      "description": "Target akan langsung terpotong jika aku menebasnya Aku yang dulu pernah disebut sebagai pemotong sashimi terhebat di Korea Selatan telah terperosok ke dalam mobile game yang membuatku menghabiskan banyak uang Bahkan sudah topup pun game ampas ini masih membuatku kesulitan menyelesaikannya Apesnya aku malah jadi mob ampas disana tapi yang mengejutkannya aku juga dianugerahi Sword Gods Blessing",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 44
+        },
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "i-took-over-the-academy-with-a-single-sashimi-knife-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 23
+        }
+      ]
+    },
+    {
+      "manga_id": "immortal-s-way-of-life",
+      "slug": "immortal-s-way-of-life",
+      "id": "immortal-s-way-of-life",
+      "title": "Immortal's Way Of Life",
+      "folder": "Immortal's Way Of Life",
+      "cover": "api/komik/Immortal's Way Of Life/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.6",
+      "description": "\\[DariStudio yang mengerjakan \\<The Regressed Mercenary's Machinations dan A Regressor’s Tale of Cultivation>] Roberta, seorang pendeta wanita gereja, ditunjuk sebagai kepala pendeta wanita di wilayah terpencil di ujung utara—Dithmar. Karena penunjukan itu terjadi segera setelah hilangnya pendahulunya, Roberta tetap waspada dan mulai menyelidiki Duke Ulrich dari Dithmarschen. Menurut rumor, ia telah memerintah wilayah tersebut selama lebih dari 300 tahun, dan bahkan mengaku sebagai makhluk abadi... seseorang yang menjalani kehidupan yang seharusnya tidak mampu dimiliki manusia. Bertekad untuk mengungkap kebenaran, Roberta memutuskan untuk menelusuri jejaknya.",
+      "total_chapters": 11,
+      "chapters": [
+        {
+          "chapter_id": "immortal-s-way-of-life-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "immortal-s-way-of-life-cp11",
+          "chapter_number": 11,
+          "label": "Chapter 11",
+          "folder": "cp11",
+          "label_image": "",
+          "total_pages": 20
+        }
+      ]
+    },
+    {
+      "manga_id": "infinite-mage",
+      "slug": "infinite-mage",
+      "id": "infinite-mage",
+      "title": "Infinite Mage",
+      "folder": "Infinite Mage",
+      "cover": "api/komik/Infinite Mage/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.4",
+      "description": "Shirone seorang anak yang ditinggalkan di kandang dan dibesarkan sebagai orang biasa Seorang anak yang terbangun untuk menulis dengan wawasan bawaan Suatu hari ketika dia pergi ke kota dia mengalami keajaiban yang sangat dia ingin tahu Di jalan itu Sirone bermimpi menjadi seorang penyihir Namun tempat dengan penghalang status yang tebal ini kejam terhadap anakanak Dia menemukan sisi lain dari dunia ini bahkan sebelum dia menjadi dewasa Di dunia ini berputar di suatu tempat Akankah dia bisa menjadi penyihir impiannya.",
+      "total_chapters": 0,
+      "chapters": []
+    },
+    {
+      "manga_id": "killer-peter",
+      "slug": "killer-peter",
+      "id": "killer-peter",
+      "title": "Killer Peter",
+      "folder": "Killer Peter",
+      "cover": "api/komik/Killer Peter/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "7.5",
+      "description": "Kolaborasi dari author White Blood Im Lina dan How to Fight Kim Jeonghyun Si Pembunuh Tua yang dikhianati telah kembali Namun tidak ada yang mengenaliku Kalau begitu akulah yang terkuat",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "killer-peter-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 58
+        },
+        {
+          "chapter_id": "killer-peter-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 36
+        },
+        {
+          "chapter_id": "killer-peter-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "killer-peter-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "killer-peter-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "killer-peter-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "killer-peter-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "killer-peter-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "killer-peter-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "killer-peter-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 20
+        }
+      ]
+    },
+    {
+      "manga_id": "lazy-prince-becomes-a-genius",
+      "slug": "lazy-prince-becomes-a-genius",
+      "id": "lazy-prince-becomes-a-genius",
+      "title": "Lazy Prince Becomes A Genius",
+      "folder": "Lazy Prince Becomes A Genius",
+      "cover": "api/komik/Lazy Prince Becomes A Genius/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.1",
+      "description": "Setelah menyaksikan kematian ibunya yang mengejutkan Airen Farreira muda menggunakan tidur untuk melarikan diri dari kenyataan yang menyakitkan membuatnya mendapat julukan tuan yang malas Namun terlepas dari ejekan dan bisikan orang lain Airen tidak berniat mengubah cara hidupnya Tetapi ketika suatu hari dia terbangun dari mimpi tentang seorang pendekar pedang misterius lintasan hidupnya berubah total",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 57
+        },
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 42
+        },
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 36
+        },
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 50
+        },
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 42
+        },
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 46
+        },
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 37
+        },
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 41
+        },
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "lazy-prince-becomes-a-genius-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 46
+        }
+      ]
+    },
+    {
+      "manga_id": "legend-of-heavenly-chaos-demon",
+      "slug": "legend-of-heavenly-chaos-demon",
+      "id": "legend-of-heavenly-chaos-demon",
+      "title": "Legend Of Heavenly Chaos Demon",
+      "folder": "Legend Of Heavenly Chaos Demon",
+      "cover": "api/komik/Legend Of Heavenly Chaos Demon/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.4",
+      "description": "Dari studio yang banyak membawakan komik favorit kalian REDICE dan penulis yang membawakan Nano Machine dan Absolute Sword Sense Jeong sang Slaughtering Scythe Demon merasakan kesenangan dalam membunuh orang lain Dia kebetulan terlihat seperti Mok Gyeongwoon Tuan Muda Ketiga dari Mok Sword Manor Kalau kau ingin berpurapura menjadi diriku dan menjalani hidupku aku akan mengeluarkanmu dari penjara ini Apa kau sungguh akan memberikan aku kesempatan itu Ahhh Dia membunuh Tuan Muda Ketiga dan menjalani hidupnya berpurapura menjad dirinya Apakah Mok Gyeongwoon yang palsu akan bertahan di kehidupan ini Sang pembunuh berantai memulai hidupnya sebagai Tuan Muda Ketiga dari Mok Sword Manor yang hebat INPO Legend Of Heavenly Chaos Demon terjadi 800 Tahun lalu sebelum Cheon Yeo Woon Nano Machine Dan Soh Woonhwi Absolute Sword Sense terjadi 1000 Tahun lalu sebelum Cheon Yeo Woon Nano Machine",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 28
+        },
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "legend-of-heavenly-chaos-demon-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 21
+        }
+      ]
+    },
+    {
+      "manga_id": "legend-of-northern-blade",
+      "slug": "legend-of-northern-blade",
+      "id": "legend-of-northern-blade",
+      "title": "Legend of Northern Blade",
+      "folder": "Legend of Northern Blade",
+      "cover": "api/komik/Legend of Northern Blade/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.2",
+      "description": "Ketika dunia diliputi kegelapan oleh Malam Sunyi Seniman Bela Diri dari seluruh tempat berkumpul untuk membentuk Sekte Surgawi Utara Dengan kekuatan luar biasa dari Sekte Surgawi Utara Silent Night didesak mundur jauh dan orangorang mulai menikmati kedamaian sekali lagi Namun seiring berjalannya waktu para seniman bela diri dari daratan mulai berkonspirasi melawan Sekte Surgawi Utara dan akhirnya menyebabkan kematian Pemimpin Sekte Generasi Keempat Jin KwanHo Ketika semua orang meninggalkan sekte putra satusatunya Jin KwanHo Jin MuWon tertinggal MuWon tidak pernah belajar apapun tentang seni bela diri tetapi ia akhirnya menemukan Teknik Martial diamdiam ditinggalkan oleh ayahnya dan mulai memperoleh seni bela diri dari Sekte Surgawi Utara Lalu suatu hari seorang gadis misterius muncul di hadapan MuWon",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "legend-of-northern-blade-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "legend-of-northern-blade-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "legend-of-northern-blade-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "legend-of-northern-blade-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 28
+        },
+        {
+          "chapter_id": "legend-of-northern-blade-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "legend-of-northern-blade-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "legend-of-northern-blade-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 31
+        },
+        {
+          "chapter_id": "legend-of-northern-blade-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "legend-of-northern-blade-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 37
+        },
+        {
+          "chapter_id": "legend-of-northern-blade-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 19
+        }
+      ]
+    },
+    {
+      "manga_id": "leveling-in-the-future",
+      "slug": "leveling-in-the-future",
+      "id": "leveling-in-the-future",
+      "title": "Leveling In The Future",
+      "folder": "Leveling In The Future",
+      "cover": "api/komik/Leveling In The Future/Label/cover.jpg",
+      "country_id": "CN",
+      "rating": "8.8",
+      "description": "Pada awal dao bela diri binatang buas yang tidak normal menyerbu dunia Bela diri umat manusia harus mundur dalam kekalahan berkalikali Lu Sheng bertransmigrasi ke masa itu tetapi dalam mimpinya dia memasuki dunia 10000 tahun kemudian Metode pemurnian tubuh dasar dari 10 ribu tahun ke depan beberapa ribu kali lebih efektif daripada yang sekarang Lalu ada metode pernapasan formula pil pemurnian tubuh dan darurat militer suci dari 10 ribu tahun kemudian Meskipun seni bela diri berkembang selama 10 ribu tahun umat manusia dimusnahkan Peradaban seni bela diri mereka mencapai puncaknya namun tidak ada yang tersisa untuk mewarisinya Kecuali Lu Sheng dia adalah percikan harapan terakhir",
+      "total_chapters": 9,
+      "chapters": [
+        {
+          "chapter_id": "leveling-in-the-future-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 80
+        },
+        {
+          "chapter_id": "leveling-in-the-future-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 95
+        },
+        {
+          "chapter_id": "leveling-in-the-future-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 90
+        },
+        {
+          "chapter_id": "leveling-in-the-future-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "leveling-in-the-future-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "leveling-in-the-future-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 90
+        },
+        {
+          "chapter_id": "leveling-in-the-future-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 50
+        },
+        {
+          "chapter_id": "leveling-in-the-future-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 61
+        },
+        {
+          "chapter_id": "leveling-in-the-future-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 60
+        }
+      ]
+    },
+    {
+      "manga_id": "leveling-with-god",
+      "slug": "leveling-with-god",
+      "id": "leveling-with-god",
+      "title": "Leveling With God",
+      "folder": "Leveling With God",
+      "cover": "api/komik/Leveling With God/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.5",
+      "description": "> [!warning] > **<Despair that reach the skies>** > **<Gloom trapped in a swamp>** > **<One Who Couldnt be Born>** > **<Foolish Calamity>** Hanya dengan menatap mereka saja manusia biasa bisa kehilangan nyawa mereka Mereka membuat dunia jatuh dalam kegelapan. setelah puluhan tahun bertarung survivor terakhir mendapatkan kesimpulan > \"Inner takkan bisa mengalahkan Outer\" Pada Saat itu `Chronos` yang bisa memanipulasi waktu mengorbankan dirinya untuk memutarbalikkan waktu > Jika Begini kita takkan bisa menang. Kembali ke time line dunia lama! Manusia yang dipilih oleh semua `Inner Gods` untuk kembali ke masa lalu, manusia terakhir yang bisa mendaki Tower dan manusia yang juga dapat bertarung dengan dewa hinggal akhir, dialah > Kim Yuwon",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "leveling-with-god-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "leveling-with-god-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 28
+        },
+        {
+          "chapter_id": "leveling-with-god-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 37
+        },
+        {
+          "chapter_id": "leveling-with-god-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 41
+        },
+        {
+          "chapter_id": "leveling-with-god-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 34
+        },
+        {
+          "chapter_id": "leveling-with-god-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 36
+        },
+        {
+          "chapter_id": "leveling-with-god-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 37
+        },
+        {
+          "chapter_id": "leveling-with-god-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 43
+        },
+        {
+          "chapter_id": "leveling-with-god-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 41
+        },
+        {
+          "chapter_id": "leveling-with-god-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 41
+        }
+      ]
+    },
+    {
+      "manga_id": "lookism",
+      "slug": "lookism",
+      "id": "lookism",
+      "title": "Lookism",
+      "folder": "Lookism",
+      "cover": "api/komik/Lookism/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "7",
+      "description": "Park Hyungsuk orang yang gendut dan jelek dirundung oleh orangorang di lingkungan sekolahnya setiap hari Namun sebuah keajaiban akan segera terjadi",
+      "total_chapters": 12,
+      "chapters": [
+        {
+          "chapter_id": "lookism-cp337",
+          "chapter_number": 337,
+          "label": "Chapter 337",
+          "folder": "cp337",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "lookism-cp338",
+          "chapter_number": 338,
+          "label": "Chapter 338",
+          "folder": "cp338",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "lookism-cp339",
+          "chapter_number": 339,
+          "label": "Chapter 339",
+          "folder": "cp339",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "lookism-cp340",
+          "chapter_number": 340,
+          "label": "Chapter 340",
+          "folder": "cp340",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "lookism-cp425",
+          "chapter_number": 425,
+          "label": "Chapter 425",
+          "folder": "cp425",
+          "label_image": "",
+          "total_pages": 36
+        },
+        {
+          "chapter_id": "lookism-cp426",
+          "chapter_number": 426,
+          "label": "Chapter 426",
+          "folder": "cp426",
+          "label_image": "",
+          "total_pages": 45
+        },
+        {
+          "chapter_id": "lookism-cp427",
+          "chapter_number": 427,
+          "label": "Chapter 427",
+          "folder": "cp427",
+          "label_image": "",
+          "total_pages": 43
+        },
+        {
+          "chapter_id": "lookism-cp428",
+          "chapter_number": 428,
+          "label": "Chapter 428",
+          "folder": "cp428",
+          "label_image": "",
+          "total_pages": 46
+        },
+        {
+          "chapter_id": "lookism-cp429",
+          "chapter_number": 429,
+          "label": "Chapter 429",
+          "folder": "cp429",
+          "label_image": "",
+          "total_pages": 37
+        },
+        {
+          "chapter_id": "lookism-cp430",
+          "chapter_number": 430,
+          "label": "Chapter 430",
+          "folder": "cp430",
+          "label_image": "",
+          "total_pages": 44
+        },
+        {
+          "chapter_id": "lookism-cp431",
+          "chapter_number": 431,
+          "label": "Chapter 431",
+          "folder": "cp431",
+          "label_image": "",
+          "total_pages": 40
+        },
+        {
+          "chapter_id": "lookism-cp432",
+          "chapter_number": 432,
+          "label": "Chapter 432",
+          "folder": "cp432",
+          "label_image": "",
+          "total_pages": 54
+        }
+      ]
+    },
+    {
+      "manga_id": "magic-academy-s-genius-blinker",
+      "slug": "magic-academy-s-genius-blinker",
+      "id": "magic-academy-s-genius-blinker",
+      "title": "Magic Academy’s Genius Blinker",
+      "folder": "Magic Academy’s Genius Blinker",
+      "cover": "api/komik/Magic Academy’s Genius Blinker/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.7",
+      "description": "Oleh Studio yang membawakan Murim Login Karakter dengan tingkat kesulitan tertinggi dan performa terburuk Baek Yuseol dianggap sebagai karakter ingame sampah karena dia tidak bisa menggunakan sihir dalam latar fantasi di mana orang lain bisa menggunakannya Akan tetapi Dikarenakan ending yang salah didapatkan 90 dari Aether World telah dihancurkan Tolong raih True Ending Mendadak perkataan itu menggema dalam benakku sebelum aku transmigrasi ke dalam Aether World Anda bisa menggunakan skill Blink Kenapa aku memasuki karakter ini Blink adalah satusatunya sihir yang kupunya Bertahan hidup di antara para mage jenius di Akademi Stella aku menjadi Blink Mage yang terkenal",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "magic-academy-s-genius-blinker-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 17
+        }
+      ]
+    },
+    {
+      "manga_id": "martial-emperor-beyond-transcendence",
+      "slug": "martial-emperor-beyond-transcendence",
+      "id": "martial-emperor-beyond-transcendence",
+      "title": "Martial Emperor Beyond Transcendence",
+      "folder": "Martial Emperor Beyond Transcendence",
+      "cover": "api/komik/Martial Emperor Beyond Transcendence/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.5",
+      "description": "Dunia seni bela diri tempat peperangan telah sirna. Namun, kedamaian pun menuntut tumbalnya sendiri. Di era di mana nasib suatu perguruan bergantung pada hasil sebuah duel, klan-klan bergengsi diam-diam memperdagangkan \"alat latihan hidup\" manusia yang dipaksa menguasai ilmu bela diri milik lawan mereka.&#x20; Dibesarkan semata-mata demi meraih kemenangan, mereka akan dibuang tanpa jejak begitu kegunaannya berakhir. Kini, pembalasan dendam dari mereka yang telah dibuang pun dimulai.",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 39
+        },
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 31
+        },
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 38
+        },
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 28
+        },
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 33
+        },
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "martial-emperor-beyond-transcendence-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 29
+        }
+      ]
+    },
+    {
+      "manga_id": "mercenary-enrollment",
+      "slug": "mercenary-enrollment",
+      "id": "mercenary-enrollment",
+      "title": "Mercenary Enrollment",
+      "folder": "Mercenary Enrollment",
+      "cover": "api/komik/Mercenary Enrollment/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.8",
+      "description": "Yu Ijin adalah satusatunya yang selamat dari kecelakaan pesawat saat dia masih kecil Setelah menjadi tentara bayaran untuk bertahan hidup selama 10 tahun ia kembali ke keluarganya di kampung halamannya.",
+      "total_chapters": 1,
+      "chapters": [
+        {
+          "chapter_id": "mercenary-enrollment-cp0",
+          "chapter_number": 0,
+          "label": "Chapter 0",
+          "folder": "cp0",
+          "label_image": "",
+          "total_pages": 62
+        }
+      ]
+    },
+    {
+      "manga_id": "murim-login",
+      "slug": "murim-login",
+      "id": "murim-login",
+      "title": "Murim Login",
+      "folder": "Murim Login",
+      "cover": "api/komik/Murim Login/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.8",
+      "description": "Sebuah era di mana para hunter hidup dengan berburu monster yang berasal dari Dungeon Jin TaeKyung adalah hunter tingkat rendah yang mengambil mesin VR dan secara tidak sengaja masuk ke dalam game yang diatur dalam dunia Seni Bela Diri Setelah berkalikali jatuh bangun TaeKyung mampu melarikan diri dari dunia ini Kekuatan dan keterampilan yang ia terima di Murim dapat dibawa kembali ke dunia nyata Ini memungkinkannya untuk terus mencari nafkah sebagai hunter tetapi dia memutuskan untuk kembali ke dunia Murim karena tidak merawat temanteman NPCnya",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "murim-login-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 34
+        },
+        {
+          "chapter_id": "murim-login-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 35
+        },
+        {
+          "chapter_id": "murim-login-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 31
+        },
+        {
+          "chapter_id": "murim-login-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "murim-login-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 34
+        },
+        {
+          "chapter_id": "murim-login-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 29
+        },
+        {
+          "chapter_id": "murim-login-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "murim-login-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "murim-login-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "murim-login-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 14
+        }
+      ]
+    },
+    {
+      "manga_id": "my-disciples-are-all-big-villains",
+      "slug": "my-disciples-are-all-big-villains",
+      "id": "my-disciples-are-all-big-villains",
+      "title": "My Disciples Are All Big Villains",
+      "folder": "My Disciples Are All Big Villains",
+      "cover": "api/komik/My Disciples Are All Big Villains/Label/cover.jpg",
+      "country_id": "CN",
+      "rating": "8.8",
+      "description": "Lu Zhou bangun untuk menjadi Patriark jahat paling kuat dan tertua di dunia dan menemukan bahwa dia memiliki sembilan murid terkenal yang penuh dengan kejahatan Murid tertuanya adalah pemimpin Sekte Nether dengan ribuan antekantek dan murid keduanyaPedang Iblisselalu membantai orang lain dengan perselisihan sekecil apa pun Tanpa basis kultivasinya bagaimana dia akan menangani muridmurid jahat ini Murid tertuanya Yu Zhenghai berkata Saya tidak pernah memiliki saingan dalam hidup saya dan tidak seorang pun kecuali Guru yang dapat membuat saya menundukkan kepala Murid ketujuhnya Si Wuya berkata Kita tidak bisa makan atau tidur dengan tenang selama Guru belum mati Murid kesembilannya Yuaner berkata Saya akan mengingat apa yang Guru katakan dan menjadi orang baik",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 30
+        },
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 33
+        },
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 33
+        },
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 36
+        },
+        {
+          "chapter_id": "my-disciples-are-all-big-villains-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 34
+        }
+      ]
+    },
+    {
+      "manga_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss",
+      "slug": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss",
+      "id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss",
+      "title": "My Healing Skill Can Copy Anything, so I Conquered the Abyss",
+      "folder": "My Healing Skill Can Copy Anything, so I Conquered the Abyss",
+      "cover": "api/komik/My Healing Skill Can Copy Anything, so I Conquered the Abyss/Label/cover.jpg",
+      "country_id": "CN",
+      "rating": "7",
+      "description": "Di dunia tempat orang-orang membangkitkan kelas profesional demi melawan invasi monster dan menjelajahi The Abyss yang berbahaya, Lin Ye diberi kesempatan kedua setelah kehidupan sebelumnya yang dipenuhi penyesalan. Bertekad untuk tidak mengulangi kesalahan masa lalu, dia berakhir mengambil peran sebagai seorang healer—hanya untuk menyadari bahwa bakat uniknya mengubah kelas yang seharusnya menjadi pendukung ini menjadi sesuatu yang jauh lebih dahsyat. Dengan memulihkan orang lain, dia dapat menyalin kemampuan, atribut, hingga bakat mereka, memungkinkannya tumbuh menjadi lebih kuat melalui cara-cara yang tak terduga seraya ia menantang kedalaman The Abyss.",
+      "total_chapters": 11,
+      "chapters": [
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 31
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 9
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "my-healing-skill-can-copy-anything-so-i-conquered-the-abyss-cp11",
+          "chapter_number": 11,
+          "label": "Chapter 11",
+          "folder": "cp11",
+          "label_image": "",
+          "total_pages": 5
+        }
+      ]
+    },
+    {
+      "manga_id": "nano-machine",
+      "slug": "nano-machine",
+      "id": "nano-machine",
+      "title": "Nano Machine",
+      "folder": "Nano Machine",
+      "cover": "api/komik/Nano Machine/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.4",
+      "description": "Setelah direndahkan dan menghabiskan hidupnya dalam bahaya seorang yatim piatu dari pemuja iblis YeoWoon mendapatkan kunjungan tak terduga dari keturunannya dari masa depan yang memasukkan sebuah mesin nano ke dalam tubuh CheonWoon yang mengubah hidup Cheon Yeo Woon setelah aktivasi Ikuti Cerita tentang perjalanan Cheon YeoWoon di reaperscansid melewati pemujaan setan dan naik menjadi yang ahli beladiri terbaik baru saja dimulai",
+      "total_chapters": 0,
+      "chapters": []
+    },
+    {
+      "manga_id": "omniscient-reader-s-viewpoint",
+      "slug": "omniscient-reader-s-viewpoint",
+      "id": "omniscient-reader-s-viewpoint",
+      "title": "Omniscient Reader’s Viewpoint",
+      "folder": "Omniscient Reader’s Viewpoint",
+      "cover": "api/komik/Omniscient Reader’s Viewpoint/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.4",
+      "description": "Kim Dokja adalah pekerja kantoran biasa yang minat satusatunya adalah membaca novel web favoritnya Tiga Cara untuk Bertahan dari Kiamat Tetapi ketika novel itu tibatiba menjadi kenyataan dia adalah satusatunya orang yang tahu bagaimana dunia akan berakhir Berbekal hal tersebut Dokja menggunakan pemahamannya untuk mengubah jalannya cerita dan dunia seperti yang dia tahu",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 45
+        },
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 46
+        },
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "omniscient-reader-s-viewpoint-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 11
+        }
+      ]
+    },
+    {
+      "manga_id": "only-i-have-an-ex-grade-summon",
+      "slug": "only-i-have-an-ex-grade-summon",
+      "id": "only-i-have-an-ex-grade-summon",
+      "title": "Only I Have An EX-Grade Summon",
+      "folder": "Only I Have An EX-Grade Summon",
+      "cover": "api/komik/Only I Have An EX-Grade Summon/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.5",
+      "description": "Makhluk yang dipanggil memiliki peringkat, dari rank F terendah hingga peringkat S tertinggi... tetapi ada yang aneh. “Mengapa makhluk panggilanku EX-Rank?”",
+      "total_chapters": 12,
+      "chapters": [
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp11",
+          "chapter_number": 11,
+          "label": "Chapter 11",
+          "folder": "cp11",
+          "label_image": "",
+          "total_pages": 2
+        },
+        {
+          "chapter_id": "only-i-have-an-ex-grade-summon-cp12",
+          "chapter_number": 12,
+          "label": "Chapter 12",
+          "folder": "cp12",
+          "label_image": "",
+          "total_pages": 21
+        }
+      ]
+    },
+    {
+      "manga_id": "overgeared",
+      "slug": "overgeared",
+      "id": "overgeared",
+      "title": "Overgeared",
+      "folder": "Overgeared",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "8.8",
+      "description": "Shin Youngwoo punya kehidupan yang bernasib sial Ia terpaksa bekerja kasar di sebuah tempat kontruksi untuk membayar biaya sekolah dan uang game yang ia gunakan Bahkan ia juga kerja kasar di VR Game yang bernama Satisfy Namun hidupnya mulai berubah ketika karakternya sebagai Grid di game menemukan Pagmas Rare Book hingga menjadi legendary class player",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "overgeared-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 6
+        },
+        {
+          "chapter_id": "overgeared-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "overgeared-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 5
+        },
+        {
+          "chapter_id": "overgeared-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 7
+        },
+        {
+          "chapter_id": "overgeared-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 5
+        },
+        {
+          "chapter_id": "overgeared-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 5
+        },
+        {
+          "chapter_id": "overgeared-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 5
+        },
+        {
+          "chapter_id": "overgeared-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 5
+        },
+        {
+          "chapter_id": "overgeared-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 5
+        },
+        {
+          "chapter_id": "overgeared-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 14
+        }
+      ]
+    },
+    {
+      "manga_id": "pick-me-up",
+      "slug": "pick-me-up",
+      "id": "pick-me-up",
+      "title": "Pick Me Up",
+      "folder": "Pick Me Up",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "9.2",
+      "description": "Dalam game gacha yang terkenal dengan kesulitannya yang mengerikan Master peringkat ke5 di dunia Loki kehilangan kesadaran saat menyerbu Dungeon Apa Aku karakter game sekarang Setelah bangun Loki menyadari bahwa dia telah berubah menjadi Pahlawan Level 1 Bintang 1Han Yslat Untuk kembali ke Bumi dia harus memimpin para master dan hero pemula dan membersihkan lantai 100 Dungeon Kau macammacam dengan orang yang salah Ini adalah kisah perjuangan keras Master Loki yang belum pernah mengalami satu kekalahan pun",
+      "total_chapters": 131,
+      "chapters": [
+        {
+          "chapter_id": "pick-me-up-cp101",
+          "chapter_number": 101,
+          "label": "Chapter 101",
+          "folder": "cp101",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "pick-me-up-cp102",
+          "chapter_number": 102,
+          "label": "Chapter 102",
+          "folder": "cp102",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp103",
+          "chapter_number": 103,
+          "label": "Chapter 103",
+          "folder": "cp103",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp104",
+          "chapter_number": 104,
+          "label": "Chapter 104",
+          "folder": "cp104",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp105",
+          "chapter_number": 105,
+          "label": "Chapter 105",
+          "folder": "cp105",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp106",
+          "chapter_number": 106,
+          "label": "Chapter 106",
+          "folder": "cp106",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp107",
+          "chapter_number": 107,
+          "label": "Chapter 107",
+          "folder": "cp107",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp108",
+          "chapter_number": 108,
+          "label": "Chapter 108",
+          "folder": "cp108",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp109",
+          "chapter_number": 109,
+          "label": "Chapter 109",
+          "folder": "cp109",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "pick-me-up-cp110",
+          "chapter_number": 110,
+          "label": "Chapter 110",
+          "folder": "cp110",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "pick-me-up-cp111",
+          "chapter_number": 111,
+          "label": "Chapter 111",
+          "folder": "cp111",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "pick-me-up-cp112",
+          "chapter_number": 112,
+          "label": "Chapter 112",
+          "folder": "cp112",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp113",
+          "chapter_number": 113,
+          "label": "Chapter 113",
+          "folder": "cp113",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp114",
+          "chapter_number": 114,
+          "label": "Chapter 114",
+          "folder": "cp114",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp115",
+          "chapter_number": 115,
+          "label": "Chapter 115",
+          "folder": "cp115",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp116",
+          "chapter_number": 116,
+          "label": "Chapter 116",
+          "folder": "cp116",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp117",
+          "chapter_number": 117,
+          "label": "Chapter 117",
+          "folder": "cp117",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp118",
+          "chapter_number": 118,
+          "label": "Chapter 118",
+          "folder": "cp118",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp119",
+          "chapter_number": 119,
+          "label": "Chapter 119",
+          "folder": "cp119",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp120",
+          "chapter_number": 120,
+          "label": "Chapter 120",
+          "folder": "cp120",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp121",
+          "chapter_number": 121,
+          "label": "Chapter 121",
+          "folder": "cp121",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp122",
+          "chapter_number": 122,
+          "label": "Chapter 122",
+          "folder": "cp122",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "pick-me-up-cp123",
+          "chapter_number": 123,
+          "label": "Chapter 123",
+          "folder": "cp123",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp124",
+          "chapter_number": 124,
+          "label": "Chapter 124",
+          "folder": "cp124",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp125",
+          "chapter_number": 125,
+          "label": "Chapter 125",
+          "folder": "cp125",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "pick-me-up-cp126",
+          "chapter_number": 126,
+          "label": "Chapter 126",
+          "folder": "cp126",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp127",
+          "chapter_number": 127,
+          "label": "Chapter 127",
+          "folder": "cp127",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp128",
+          "chapter_number": 128,
+          "label": "Chapter 128",
+          "folder": "cp128",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp129",
+          "chapter_number": 129,
+          "label": "Chapter 129",
+          "folder": "cp129",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp130",
+          "chapter_number": 130,
+          "label": "Chapter 130",
+          "folder": "cp130",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp131",
+          "chapter_number": 131,
+          "label": "Chapter 131",
+          "folder": "cp131",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp132",
+          "chapter_number": 132,
+          "label": "Chapter 132",
+          "folder": "cp132",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp133",
+          "chapter_number": 133,
+          "label": "Chapter 133",
+          "folder": "cp133",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp134",
+          "chapter_number": 134,
+          "label": "Chapter 134",
+          "folder": "cp134",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp135",
+          "chapter_number": 135,
+          "label": "Chapter 135",
+          "folder": "cp135",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp136",
+          "chapter_number": 136,
+          "label": "Chapter 136",
+          "folder": "cp136",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "pick-me-up-cp137",
+          "chapter_number": 137,
+          "label": "Chapter 137",
+          "folder": "cp137",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp138",
+          "chapter_number": 138,
+          "label": "Chapter 138",
+          "folder": "cp138",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp139",
+          "chapter_number": 139,
+          "label": "Chapter 139",
+          "folder": "cp139",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp140",
+          "chapter_number": 140,
+          "label": "Chapter 140",
+          "folder": "cp140",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp141",
+          "chapter_number": 141,
+          "label": "Chapter 141",
+          "folder": "cp141",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "pick-me-up-cp142",
+          "chapter_number": 142,
+          "label": "Chapter 142",
+          "folder": "cp142",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp143",
+          "chapter_number": 143,
+          "label": "Chapter 143",
+          "folder": "cp143",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "pick-me-up-cp144",
+          "chapter_number": 144,
+          "label": "Chapter 144",
+          "folder": "cp144",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp145",
+          "chapter_number": 145,
+          "label": "Chapter 145",
+          "folder": "cp145",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp146",
+          "chapter_number": 146,
+          "label": "Chapter 146",
+          "folder": "cp146",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "pick-me-up-cp147",
+          "chapter_number": 147,
+          "label": "Chapter 147",
+          "folder": "cp147",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "pick-me-up-cp148",
+          "chapter_number": 148,
+          "label": "Chapter 148",
+          "folder": "cp148",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp149",
+          "chapter_number": 149,
+          "label": "Chapter 149",
+          "folder": "cp149",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp150",
+          "chapter_number": 150,
+          "label": "Chapter 150",
+          "folder": "cp150",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp151",
+          "chapter_number": 151,
+          "label": "Chapter 151",
+          "folder": "cp151",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp152",
+          "chapter_number": 152,
+          "label": "Chapter 152",
+          "folder": "cp152",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp153",
+          "chapter_number": 153,
+          "label": "Chapter 153",
+          "folder": "cp153",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp154",
+          "chapter_number": 154,
+          "label": "Chapter 154",
+          "folder": "cp154",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp155",
+          "chapter_number": 155,
+          "label": "Chapter 155",
+          "folder": "cp155",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp156",
+          "chapter_number": 156,
+          "label": "Chapter 156",
+          "folder": "cp156",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp157",
+          "chapter_number": 157,
+          "label": "Chapter 157",
+          "folder": "cp157",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp158",
+          "chapter_number": 158,
+          "label": "Chapter 158",
+          "folder": "cp158",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp159",
+          "chapter_number": 159,
+          "label": "Chapter 159",
+          "folder": "cp159",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp160",
+          "chapter_number": 160,
+          "label": "Chapter 160",
+          "folder": "cp160",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp161",
+          "chapter_number": 161,
+          "label": "Chapter 161",
+          "folder": "cp161",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "pick-me-up-cp162",
+          "chapter_number": 162,
+          "label": "Chapter 162",
+          "folder": "cp162",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp163",
+          "chapter_number": 163,
+          "label": "Chapter 163",
+          "folder": "cp163",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp164",
+          "chapter_number": 164,
+          "label": "Chapter 164",
+          "folder": "cp164",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp165",
+          "chapter_number": 165,
+          "label": "Chapter 165",
+          "folder": "cp165",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp166",
+          "chapter_number": 166,
+          "label": "Chapter 166",
+          "folder": "cp166",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp167",
+          "chapter_number": 167,
+          "label": "Chapter 167",
+          "folder": "cp167",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp168",
+          "chapter_number": 168,
+          "label": "Chapter 168",
+          "folder": "cp168",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp169",
+          "chapter_number": 169,
+          "label": "Chapter 169",
+          "folder": "cp169",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp170",
+          "chapter_number": 170,
+          "label": "Chapter 170",
+          "folder": "cp170",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp171",
+          "chapter_number": 171,
+          "label": "Chapter 171",
+          "folder": "cp171",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp172",
+          "chapter_number": 172,
+          "label": "Chapter 172",
+          "folder": "cp172",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp173",
+          "chapter_number": 173,
+          "label": "Chapter 173",
+          "folder": "cp173",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp174",
+          "chapter_number": 174,
+          "label": "Chapter 174",
+          "folder": "cp174",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp175",
+          "chapter_number": 175,
+          "label": "Chapter 175",
+          "folder": "cp175",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp176",
+          "chapter_number": 176,
+          "label": "Chapter 176",
+          "folder": "cp176",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp177",
+          "chapter_number": 177,
+          "label": "Chapter 177",
+          "folder": "cp177",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp178",
+          "chapter_number": 178,
+          "label": "Chapter 178",
+          "folder": "cp178",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp179",
+          "chapter_number": 179,
+          "label": "Chapter 179",
+          "folder": "cp179",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp180",
+          "chapter_number": 180,
+          "label": "Chapter 180",
+          "folder": "cp180",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp181",
+          "chapter_number": 181,
+          "label": "Chapter 181",
+          "folder": "cp181",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp182",
+          "chapter_number": 182,
+          "label": "Chapter 182",
+          "folder": "cp182",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp183",
+          "chapter_number": 183,
+          "label": "Chapter 183",
+          "folder": "cp183",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp184",
+          "chapter_number": 184,
+          "label": "Chapter 184",
+          "folder": "cp184",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp185",
+          "chapter_number": 185,
+          "label": "Chapter 185",
+          "folder": "cp185",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp186",
+          "chapter_number": 186,
+          "label": "Chapter 186",
+          "folder": "cp186",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp187",
+          "chapter_number": 187,
+          "label": "Chapter 187",
+          "folder": "cp187",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp188",
+          "chapter_number": 188,
+          "label": "Chapter 188",
+          "folder": "cp188",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp189",
+          "chapter_number": 189,
+          "label": "Chapter 189",
+          "folder": "cp189",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "pick-me-up-cp190",
+          "chapter_number": 190,
+          "label": "Chapter 190",
+          "folder": "cp190",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp191",
+          "chapter_number": 191,
+          "label": "Chapter 191",
+          "folder": "cp191",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp192",
+          "chapter_number": 192,
+          "label": "Chapter 192",
+          "folder": "cp192",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp193",
+          "chapter_number": 193,
+          "label": "Chapter 193",
+          "folder": "cp193",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp194",
+          "chapter_number": 194,
+          "label": "Chapter 194",
+          "folder": "cp194",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp195",
+          "chapter_number": 195,
+          "label": "Chapter 195",
+          "folder": "cp195",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp196",
+          "chapter_number": 196,
+          "label": "Chapter 196",
+          "folder": "cp196",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp197",
+          "chapter_number": 197,
+          "label": "Chapter 197",
+          "folder": "cp197",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp198",
+          "chapter_number": 198,
+          "label": "Chapter 198",
+          "folder": "cp198",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp199",
+          "chapter_number": 199,
+          "label": "Chapter 199",
+          "folder": "cp199",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp200",
+          "chapter_number": 200,
+          "label": "Chapter 200",
+          "folder": "cp200",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp201",
+          "chapter_number": 201,
+          "label": "Chapter 201",
+          "folder": "cp201",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp202",
+          "chapter_number": 202,
+          "label": "Chapter 202",
+          "folder": "cp202",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp203",
+          "chapter_number": 203,
+          "label": "Chapter 203",
+          "folder": "cp203",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp204",
+          "chapter_number": 204,
+          "label": "Chapter 204",
+          "folder": "cp204",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp205",
+          "chapter_number": 205,
+          "label": "Chapter 205",
+          "folder": "cp205",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp206",
+          "chapter_number": 206,
+          "label": "Chapter 206",
+          "folder": "cp206",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "pick-me-up-cp207",
+          "chapter_number": 207,
+          "label": "Chapter 207",
+          "folder": "cp207",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp208",
+          "chapter_number": 208,
+          "label": "Chapter 208",
+          "folder": "cp208",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp209",
+          "chapter_number": 209,
+          "label": "Chapter 209",
+          "folder": "cp209",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp210",
+          "chapter_number": 210,
+          "label": "Chapter 210",
+          "folder": "cp210",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp211",
+          "chapter_number": 211,
+          "label": "Chapter 211",
+          "folder": "cp211",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp212",
+          "chapter_number": 212,
+          "label": "Chapter 212",
+          "folder": "cp212",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "pick-me-up-cp213",
+          "chapter_number": 213,
+          "label": "Chapter 213",
+          "folder": "cp213",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp214",
+          "chapter_number": 214,
+          "label": "Chapter 214",
+          "folder": "cp214",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp215",
+          "chapter_number": 215,
+          "label": "Chapter 215",
+          "folder": "cp215",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "pick-me-up-cp216",
+          "chapter_number": 216,
+          "label": "Chapter 216",
+          "folder": "cp216",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp217",
+          "chapter_number": 217,
+          "label": "Chapter 217",
+          "folder": "cp217",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp218",
+          "chapter_number": 218,
+          "label": "Chapter 218",
+          "folder": "cp218",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "pick-me-up-cp219",
+          "chapter_number": 219,
+          "label": "Chapter 219",
+          "folder": "cp219",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "pick-me-up-cp220",
+          "chapter_number": 220,
+          "label": "Chapter 220",
+          "folder": "cp220",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp221",
+          "chapter_number": 221,
+          "label": "Chapter 221",
+          "folder": "cp221",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp222",
+          "chapter_number": 222,
+          "label": "Chapter 222",
+          "folder": "cp222",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "pick-me-up-cp223",
+          "chapter_number": 223,
+          "label": "Chapter 223",
+          "folder": "cp223",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "pick-me-up-cp224",
+          "chapter_number": 224,
+          "label": "Chapter 224",
+          "folder": "cp224",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp225",
+          "chapter_number": 225,
+          "label": "Chapter 225",
+          "folder": "cp225",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp226",
+          "chapter_number": 226,
+          "label": "Chapter 226",
+          "folder": "cp226",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp227",
+          "chapter_number": 227,
+          "label": "Chapter 227",
+          "folder": "cp227",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "pick-me-up-cp228",
+          "chapter_number": 228,
+          "label": "Chapter 228",
+          "folder": "cp228",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "pick-me-up-cp229",
+          "chapter_number": 229,
+          "label": "Chapter 229",
+          "folder": "cp229",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "pick-me-up-cp230",
+          "chapter_number": 230,
+          "label": "Chapter 230",
+          "folder": "cp230",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "pick-me-up-cp231",
+          "chapter_number": 231,
+          "label": "Chapter 231",
+          "folder": "cp231",
+          "label_image": "",
+          "total_pages": 14
+        }
+      ]
+    },
+    {
+      "manga_id": "player-who-returned-10-000-years-later",
+      "slug": "player-who-returned-10-000-years-later",
+      "id": "player-who-returned-10-000-years-later",
+      "title": "Player Who Returned 10,000 Years Later",
+      "folder": "Player Who Returned 10,000 Years Later",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "8.8",
+      "description": "Dari Studio yang sama Dengan Damn Reincarnation Suatu Hari Ia Mendapati Dirinya Terjebak di dalam Neraka Namun Dia memiliki Tekad yang kuat Dan Kekuatan yang Kuat pula Setelah 9999 tahun Berlalu Ia telah Menyerap Jutaan Demon Dalam Dirinya dan Menjadi Penguasa neraka Mengalahkan Para Monarch yang ada Di nereka Kenapa Anda ingin Kembali Yang mulia bukankah anda sudah punya Segalanya di sini Ucap Salah satu Monarch Apa yang aku punya di sini Tidak ada yang bisa dimakan tidak ada yang bisa dinikmati Sudah Kuputuskan Aku akan Kembali Ke bumi",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 9
+        },
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "player-who-returned-10-000-years-later-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 9
+        }
+      ]
+    },
+    {
+      "manga_id": "ranker-s-return-remake",
+      "slug": "ranker-s-return-remake",
+      "id": "ranker-s-return-remake",
+      "title": "Ranker's Return (Remake)",
+      "folder": "Ranker's Return (Remake)",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "8.7",
+      "description": "Pada Beta testing game VR Arena MeleeGod adalah pemain dengan peringkat terkuat. Dia menghapus karakternya dan tibatiba pergi Untuk memulihkan keluarganya yang bangkrut dia kembali ke Arena.",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "ranker-s-return-remake-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 44
+        },
+        {
+          "chapter_id": "ranker-s-return-remake-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 38
+        },
+        {
+          "chapter_id": "ranker-s-return-remake-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 38
+        },
+        {
+          "chapter_id": "ranker-s-return-remake-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 38
+        },
+        {
+          "chapter_id": "ranker-s-return-remake-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 37
+        },
+        {
+          "chapter_id": "ranker-s-return-remake-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 34
+        },
+        {
+          "chapter_id": "ranker-s-return-remake-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 64
+        },
+        {
+          "chapter_id": "ranker-s-return-remake-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 64
+        },
+        {
+          "chapter_id": "ranker-s-return-remake-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 71
+        },
+        {
+          "chapter_id": "ranker-s-return-remake-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 45
+        }
+      ]
+    },
+    {
+      "manga_id": "reality-quest",
+      "slug": "reality-quest",
+      "id": "reality-quest",
+      "title": "Reality Quest",
+      "folder": "Reality Quest",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "8.7",
+      "description": "Baca Reality Quest bahasa Indonesia terbaru di FAHMZY.",
+      "total_chapters": 4,
+      "chapters": [
+        {
+          "chapter_id": "reality-quest-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 51
+        },
+        {
+          "chapter_id": "reality-quest-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 46
+        },
+        {
+          "chapter_id": "reality-quest-cp1_1",
+          "chapter_number": 11,
+          "label": "Chapter 11",
+          "folder": "cp1_1",
+          "label_image": "",
+          "total_pages": 49
+        },
+        {
+          "chapter_id": "reality-quest-cp1_2",
+          "chapter_number": 12,
+          "label": "Chapter 12",
+          "folder": "cp1_2",
+          "label_image": "",
+          "total_pages": 58
+        }
+      ]
+    },
+    {
+      "manga_id": "reaper-of-the-drifting-moon",
+      "slug": "reaper-of-the-drifting-moon",
+      "id": "reaper-of-the-drifting-moon",
+      "title": "Reaper Of The Drifting Moon",
+      "folder": "Reaper Of The Drifting Moon",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "9.5",
+      "description": "Dia Terjebak di Sisi Gelap Dunia Murim nan kelam dan kejam Sebagai Seorang Assassin Bukalah Matamu yang lebar dan Teruslah Waspada Jika kau tak ingin Diseret Kedalam Kegelapan Abadi",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 10
+        },
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "reaper-of-the-drifting-moon-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 16
+        }
+      ]
+    },
+    {
+      "manga_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan",
+      "slug": "regressing-as-the-reincarnated-bastard-of-the-sword-clan",
+      "id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan",
+      "title": "Regressing As The Reincarnated Bastard Of The Sword Clan",
+      "folder": "Regressing As The Reincarnated Bastard Of The Sword Clan",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "9.4",
+      "description": "The Great Northern Wall The Dragon Knights The Lords of the Winter Mountains The Descendants of the Primordial Dragon Itu adalah berbagai julukan yang dimiliki oleh Grand Ducal Clan Ragnar yang membanggakan sejarah ribuan tahun Theo Ragnar meneguhkan tekadnya untuk mengincar tahta klan itu Rantai terkutuk ini tidak bisa lepas begitu saja Rantai ini harus dihancurkan dengan kekuatanku sendiri",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 31
+        },
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 28
+        },
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 29
+        },
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 27
+        },
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "regressing-as-the-reincarnated-bastard-of-the-sword-clan-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 18
+        }
+      ]
+    },
+    {
+      "manga_id": "regressor-of-the-fallen-family",
+      "slug": "regressor-of-the-fallen-family",
+      "id": "regressor-of-the-fallen-family",
+      "title": "Regressor Of The Fallen Family",
+      "folder": "Regressor Of The Fallen Family",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "8.4",
+      "description": "Hidup yang penuh penyesalan Setelah dia menyadari kesalahannya dan memutuskan untuk menjalani hidup yang baru semuanya sudah terlambat Keluarga dia sudah tiada Dia menjalani setiap hari murni dengan amarah Akhirnya pada akhir kesengsaraannya harapan dia meraih langitharapan yang tak dapat diampuni Dia menentang takdirnya untuk mengangkat pedangnya",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 37
+        },
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 29
+        },
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 26
+        },
+        {
+          "chapter_id": "regressor-of-the-fallen-family-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 22
+        }
+      ]
+    },
+    {
+      "manga_id": "reincarnation-of-suicidal-battle-god",
+      "slug": "reincarnation-of-suicidal-battle-god",
+      "id": "reincarnation-of-suicidal-battle-god",
+      "title": "Reincarnation Of Suicidal Battle God",
+      "folder": "Reincarnation Of Suicidal Battle God",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "9.5",
+      "description": "Perjalanan waktu action fantasy dari manusia terkuat bahkan jika ini pemberian dari dewa menjijikan kesempatan tetap lah kesempatan Karena ingin sekali mau menemui kematian akan kubunuh mereka Survivor umat manusia terkuat zephyr pertarungan melawan iblis berakhir dalam kekalahan dan para dewa memberinya kesempatan untuk kembali ke 10 tahun yang lalu Iblis yang meregut segalanya dari manusia dan dewa yang memperlakukan manusia selayaknya tontonan Kali ini akan kubantai mereka semua",
+      "total_chapters": 0,
+      "chapters": []
+    },
+    {
+      "manga_id": "return-of-frozen-player",
+      "slug": "return-of-frozen-player",
+      "id": "return-of-frozen-player",
+      "title": "Return Of Frozen Player",
+      "folder": "Return Of Frozen Player",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "8",
+      "description": "Pemain Beku",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "return-of-frozen-player-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "return-of-frozen-player-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 14
+        },
+        {
+          "chapter_id": "return-of-frozen-player-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 8
+        },
+        {
+          "chapter_id": "return-of-frozen-player-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "return-of-frozen-player-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 12
+        },
+        {
+          "chapter_id": "return-of-frozen-player-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 11
+        },
+        {
+          "chapter_id": "return-of-frozen-player-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 13
+        },
+        {
+          "chapter_id": "return-of-frozen-player-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "return-of-frozen-player-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 16
+        },
+        {
+          "chapter_id": "return-of-frozen-player-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 14
+        }
+      ]
+    },
+    {
+      "manga_id": "return-of-the-apocalypse-class-death-knight",
+      "slug": "return-of-the-apocalypse-class-death-knight",
+      "id": "return-of-the-apocalypse-class-death-knight",
+      "title": "Return Of The Apocalypse-Class Death Knight",
+      "folder": "Return Of The Apocalypse-Class Death Knight",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "8.5",
+      "description": "Dari studio yang mengerjakan Solo Leveling, Martial God Who Regressed To Level 2!! Damian Haxen adalah seorang pria yang lahir dengan bakat yang ditakdirkan untuk tercatat dalam sejarah. Namun, ia diubah menjadi Death Knight oleh seorang penyihir hitam, Archlich Dorgo, dan dipaksa hidup seperti budak. Atas perintah sang archlich, ia membantai keluarganya sendiri dengan tangannya dan membawa kehancuran ke setiap kerajaan. Tepat ketika seluruh dunia hampir jatuh ke dalam kendali sang archlich, Damian mendapatkan kembali kesadarannya... Namun semua sudah terlambat. Saat ia sudah siap untuk menyerah dan kehilangan segalanya, keajaiban pun terjadi. Regresi. Kini kembali ke masa sebelum semuanya dimulai, tujuannya sudah jelas. \" Kali ini, aku akan hidup hanya demi kebahagiaan dan masa depan keluargaku. Tentu saja... \" Ia akan melenyapkan semua jejak penyihir hitam itu dan membuatnya merasakan neraka terlebih dahulu!",
+      "total_chapters": 10,
+      "chapters": [
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp1",
+          "chapter_number": 1,
+          "label": "Chapter 1",
+          "folder": "cp1",
+          "label_image": "",
+          "total_pages": 39
+        },
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp2",
+          "chapter_number": 2,
+          "label": "Chapter 2",
+          "folder": "cp2",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp3",
+          "chapter_number": 3,
+          "label": "Chapter 3",
+          "folder": "cp3",
+          "label_image": "",
+          "total_pages": 17
+        },
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp4",
+          "chapter_number": 4,
+          "label": "Chapter 4",
+          "folder": "cp4",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp5",
+          "chapter_number": 5,
+          "label": "Chapter 5",
+          "folder": "cp5",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp6",
+          "chapter_number": 6,
+          "label": "Chapter 6",
+          "folder": "cp6",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp7",
+          "chapter_number": 7,
+          "label": "Chapter 7",
+          "folder": "cp7",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp8",
+          "chapter_number": 8,
+          "label": "Chapter 8",
+          "folder": "cp8",
+          "label_image": "",
+          "total_pages": 15
+        },
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp9",
+          "chapter_number": 9,
+          "label": "Chapter 9",
+          "folder": "cp9",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "return-of-the-apocalypse-class-death-knight-cp10",
+          "chapter_number": 10,
+          "label": "Chapter 10",
+          "folder": "cp10",
+          "label_image": "",
+          "total_pages": 23
+        }
+      ]
+    },
+    {
+      "manga_id": "return-of-the-mount-hua-sect",
+      "slug": "return-of-the-mount-hua-sect",
+      "id": "return-of-the-mount-hua-sect",
+      "title": "Return Of The Mount Hua Sect",
+      "folder": "Return Of The Mount Hua Sect",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "9.8",
+      "description": "Chung Myung Murid ke- 13 dari Mount hua sect salah satu dari 3 swordsman terkuat Plum Blossom Sword Saint Mengalahkan Cheonn Ma yang membawa kehancuran pada dunia ini. Setelah pertarungan tersebut ia menghembuskan nafas terakhirnya di atas gunung tempat mount hua sect berada. dia terlahir kembali 100 tahun kemudian di dalam tubuh seorang anak kecil > Apa?, Sekte Mount Hua telah hancur? > Omong kosong macam apa itu > \\[!caution] > Badass MC",
+      "total_chapters": 0,
+      "chapters": []
+    },
+    {
+      "manga_id": "revenge-of-the-iron-blooded-sword-hound",
+      "slug": "revenge-of-the-iron-blooded-sword-hound",
+      "id": "revenge-of-the-iron-blooded-sword-hound",
+      "title": "Revenge Of The Iron-Blooded Sword Hound",
+      "folder": "Revenge Of The Iron-Blooded Sword Hound",
+      "cover": "",
+      "country_id": "KR",
+      "rating": "9.7",
+      "description": "Anjing pemburu dari keluarga Baskerville Dia dicap sebagai seorang pengkhianat dan dieksekusi lau dia ditinggalkan di saat terakhirnya Sekarang dia sudah kembali ke 40 tahun yang lalu Sekarang mereka akan menjadi mangsaku dan aku akan menggigit mereka semua sampai mati",
+      "total_chapters": 57,
+      "chapters": [
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp134",
+          "chapter_number": 134,
+          "label": "Chapter 134",
+          "folder": "cp134",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp135",
+          "chapter_number": 135,
+          "label": "Chapter 135",
+          "folder": "cp135",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp136",
+          "chapter_number": 136,
+          "label": "Chapter 136",
+          "folder": "cp136",
+          "label_image": "",
+          "total_pages": 25
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp137",
+          "chapter_number": 137,
+          "label": "Chapter 137",
+          "folder": "cp137",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp138",
+          "chapter_number": 138,
+          "label": "Chapter 138",
+          "folder": "cp138",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp139",
+          "chapter_number": 139,
+          "label": "Chapter 139",
+          "folder": "cp139",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp140",
+          "chapter_number": 140,
+          "label": "Chapter 140",
+          "folder": "cp140",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp141",
+          "chapter_number": 141,
+          "label": "Chapter 141",
+          "folder": "cp141",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp142",
+          "chapter_number": 142,
+          "label": "Chapter 142",
+          "folder": "cp142",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp143",
+          "chapter_number": 143,
+          "label": "Chapter 143",
+          "folder": "cp143",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp144",
+          "chapter_number": 144,
+          "label": "Chapter 144",
+          "folder": "cp144",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp145",
+          "chapter_number": 145,
+          "label": "Chapter 145",
+          "folder": "cp145",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp146",
+          "chapter_number": 146,
+          "label": "Chapter 146",
+          "folder": "cp146",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp147",
+          "chapter_number": 147,
+          "label": "Chapter 147",
+          "folder": "cp147",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp148",
+          "chapter_number": 148,
+          "label": "Chapter 148",
+          "folder": "cp148",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp149",
+          "chapter_number": 149,
+          "label": "Chapter 149",
+          "folder": "cp149",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp150",
+          "chapter_number": 150,
+          "label": "Chapter 150",
+          "folder": "cp150",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp151",
+          "chapter_number": 151,
+          "label": "Chapter 151",
+          "folder": "cp151",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp152",
+          "chapter_number": 152,
+          "label": "Chapter 152",
+          "folder": "cp152",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp153",
+          "chapter_number": 153,
+          "label": "Chapter 153",
+          "folder": "cp153",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp154",
+          "chapter_number": 154,
+          "label": "Chapter 154",
+          "folder": "cp154",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp155",
+          "chapter_number": 155,
+          "label": "Chapter 155",
+          "folder": "cp155",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp156",
+          "chapter_number": 156,
+          "label": "Chapter 156",
+          "folder": "cp156",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp157",
+          "chapter_number": 157,
+          "label": "Chapter 157",
+          "folder": "cp157",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp158",
+          "chapter_number": 158,
+          "label": "Chapter 158",
+          "folder": "cp158",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp159",
+          "chapter_number": 159,
+          "label": "Chapter 159",
+          "folder": "cp159",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp160",
+          "chapter_number": 160,
+          "label": "Chapter 160",
+          "folder": "cp160",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp161",
+          "chapter_number": 161,
+          "label": "Chapter 161",
+          "folder": "cp161",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp162",
+          "chapter_number": 162,
+          "label": "Chapter 162",
+          "folder": "cp162",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp163",
+          "chapter_number": 163,
+          "label": "Chapter 163",
+          "folder": "cp163",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp164",
+          "chapter_number": 164,
+          "label": "Chapter 164",
+          "folder": "cp164",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp165",
+          "chapter_number": 165,
+          "label": "Chapter 165",
+          "folder": "cp165",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp166",
+          "chapter_number": 166,
+          "label": "Chapter 166",
+          "folder": "cp166",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp167",
+          "chapter_number": 167,
+          "label": "Chapter 167",
+          "folder": "cp167",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp168",
+          "chapter_number": 168,
+          "label": "Chapter 168",
+          "folder": "cp168",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp169",
+          "chapter_number": 169,
+          "label": "Chapter 169",
+          "folder": "cp169",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp170",
+          "chapter_number": 170,
+          "label": "Chapter 170",
+          "folder": "cp170",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp171",
+          "chapter_number": 171,
+          "label": "Chapter 171",
+          "folder": "cp171",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp172",
+          "chapter_number": 172,
+          "label": "Chapter 172",
+          "folder": "cp172",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp173",
+          "chapter_number": 173,
+          "label": "Chapter 173",
+          "folder": "cp173",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp174",
+          "chapter_number": 174,
+          "label": "Chapter 174",
+          "folder": "cp174",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp175",
+          "chapter_number": 175,
+          "label": "Chapter 175",
+          "folder": "cp175",
+          "label_image": "",
+          "total_pages": 24
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp176",
+          "chapter_number": 176,
+          "label": "Chapter 176",
+          "folder": "cp176",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp177",
+          "chapter_number": 177,
+          "label": "Chapter 177",
+          "folder": "cp177",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp178",
+          "chapter_number": 178,
+          "label": "Chapter 178",
+          "folder": "cp178",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp179",
+          "chapter_number": 179,
+          "label": "Chapter 179",
+          "folder": "cp179",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp180",
+          "chapter_number": 180,
+          "label": "Chapter 180",
+          "folder": "cp180",
+          "label_image": "",
+          "total_pages": 18
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp181",
+          "chapter_number": 181,
+          "label": "Chapter 181",
+          "folder": "cp181",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp182",
+          "chapter_number": 182,
+          "label": "Chapter 182",
+          "folder": "cp182",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp183",
+          "chapter_number": 183,
+          "label": "Chapter 183",
+          "folder": "cp183",
+          "label_image": "",
+          "total_pages": 20
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp184",
+          "chapter_number": 184,
+          "label": "Chapter 184",
+          "folder": "cp184",
+          "label_image": "",
+          "total_pages": 22
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp185",
+          "chapter_number": 185,
+          "label": "Chapter 185",
+          "folder": "cp185",
+          "label_image": "",
+          "total_pages": 21
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp186",
+          "chapter_number": 186,
+          "label": "Chapter 186",
+          "folder": "cp186",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp187",
+          "chapter_number": 187,
+          "label": "Chapter 187",
+          "folder": "cp187",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp188",
+          "chapter_number": 188,
+          "label": "Chapter 188",
+          "folder": "cp188",
+          "label_image": "",
+          "total_pages": 23
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp189",
+          "chapter_number": 189,
+          "label": "Chapter 189",
+          "folder": "cp189",
+          "label_image": "",
+          "total_pages": 19
+        },
+        {
+          "chapter_id": "revenge-of-the-iron-blooded-sword-hound-cp190",
+          "chapter_number": 190,
+          "label": "Chapter 190",
+          "folder": "cp190",
+          "label_image": "",
+          "total_pages": 21
+        }
+      ]
+    }
+  ]
+}

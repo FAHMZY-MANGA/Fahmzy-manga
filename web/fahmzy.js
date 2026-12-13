@@ -1,4 +1,34 @@
 
+window.__FAHMZY_COV_CACHE__ = window.__FAHMZY_COV_CACHE__ || {};
+window.__FAHMZY_FIX_COVER__ = function (imgEl, mid) {
+  if (!imgEl || !mid) return;
+  var apiBase = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname) ? '/shngm-api' : 'https://api.shngm.io/v1';
+  if (window.__FAHMZY_COV_CACHE__[mid]) {
+    if (window.__FAHMZY_COV_CACHE__[mid] !== 'ERR') {
+      imgEl.style.display = '';
+      imgEl.src = window.__FAHMZY_COV_CACHE__[mid];
+    }
+    return;
+  }
+  if (imgEl.dataset.covFetching) return;
+  imgEl.dataset.covFetching = '1';
+  fetch(apiBase + '/manga/detail/' + encodeURIComponent(mid))
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      var d = (res && res.data) ? res.data : (res || {});
+      var cov = d.cover_image_url || d.cover_portrait_url || '';
+      if (cov) {
+        window.__FAHMZY_COV_CACHE__[mid] = cov;
+        imgEl.style.display = '';
+        imgEl.src = cov;
+      } else {
+        window.__FAHMZY_COV_CACHE__[mid] = 'ERR';
+      }
+    })
+    .catch(function () {});
+};
+
+
 window.__FAHMZY_CLEAN_PAGES__ = window.__FAHMZY_CLEAN_PAGES__ || function (list) {
   if (!Array.isArray(list)) return [];
   var junkRe = /(?:page-\d+-999-|page-0001-000-|(?:^|[/_-])(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|credit(?:s)?|donate|donasi|telegram|discord|whatsapp|wa)(?:[._-]|$))/i;
@@ -6,7 +36,7 @@ window.__FAHMZY_CLEAN_PAGES__ = window.__FAHMZY_CLEAN_PAGES__ || function (list)
   var out = [];
   for (var i = 0; i < list.length; i++) {
     var u = typeof list[i] === "string" ? list[i].trim() : String((list[i] && (list[i].url || list[i].src || list[i].image)) || "").trim();
-    if (!u || seen[u] || junkRe.test(u)) continue;
+    if (!u || seen[u] || junkRe.test(u) || /\.gif(?:\?|$)|adeb47|bonus|deposit|gacor|judol|slot/i.test(u)) continue;
     seen[u] = true;
     out.push(u);
   }
@@ -16,9 +46,25 @@ window.__FAHMZY_IMG_LOAD__ = window.__FAHMZY_IMG_LOAD__ || function () {};
 
 
 window.__FAHMZY_IMG_ERR__ = function (img) {
-  if (!img || img.dataset.fhErr) return;
-  img.dataset.fhErr = "1";
-  img.style.display = "none";
+  if (!img) return;
+  var src = decodeURIComponent(img.getAttribute('src') || '');
+  var m = src.match(/komik\/([^\/]+)\/Label\//i);
+  if (m && typeof S !== 'undefined' && Array.isArray(S.series)) {
+    var fld = m[1].toLowerCase();
+    var found = S.series.find(function (x) {
+      return String(x.folder || x.title || '').toLowerCase() === fld && (x.manga_id || x.id);
+    });
+    if (found) {
+      var mid = found.manga_id || found.id;
+      if (/^[0-9a-f-]{16,}$/i.test(String(mid))) {
+        window.__FAHMZY_FIX_COVER__(img, String(mid));
+        return;
+      }
+    }
+  }
+  if (img.dataset.fhErr) return;
+  img.dataset.fhErr = '1';
+  img.style.display = 'none';
 };
 
 
@@ -145,13 +191,12 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
     }
 
     function isHomeFullyRendered() {
-      if (activeFetches > 0) return false;
       var app = document.getElementById("app") || document.body;
-      var cards = app.querySelectorAll(".card, .hero, [data-series-open], a[href^='/series/']");
-      if (cards.length < 3) return false;
+      if (!app) return true;
+      if (activeFetches > 0 && (app.querySelectorAll("img").length < 2)) return false;
       var imgs = Array.prototype.slice.call(app.querySelectorAll("img"));
-      if (imgs.length < 3) return false;
-      var checkImgs = imgs.slice(0, 10);
+      if (imgs.length === 0) return true;
+      var checkImgs = imgs.slice(0, 6);
       for (var i = 0; i < checkImgs.length; i++) {
         var im = checkImgs[i];
         if (!im.getAttribute("src")) continue;
@@ -304,62 +349,62 @@ function fzRenderFrameOverlay(container, frameObj) {
 
   var FRAMES = [
   { id: 'fr-none', name: 'Tanpa bingkai', tier: 'free', thumb: '', image: '', locked: false },
-  { id: 'fz-angry', name: 'Angry', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/angry_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/angry_static.png', locked: false },
-  { id: 'fz-cat-ears', name: 'Cat Ears', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cat-ears_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cat-ears_static.png', locked: false },
-  { id: 'fz-death-s-edge', name: 'Death\'s Edge', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/death-s-edge_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/death-s-edge_static.png', locked: false },
-  { id: 'fz-fox-hat', name: 'Fox Hat', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/fox-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/fox-hat_static.png', locked: false },
-  { id: 'fz-frog-hat', name: 'Frog Hat', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/frog-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/frog-hat_static.png', locked: false },
-  { id: 'fz-i-m-a-clown', name: 'I\'m a Clown', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/i-m-a-clown_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/i-m-a-clown_static.png', locked: false },
-  { id: 'fz-in-love', name: 'In Love', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/in-love_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/in-love_static.png', locked: false },
-  { id: 'fz-soul-leaving-body', name: 'Soul Leaving Body', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/soul-leaving-body_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/soul-leaving-body_static.png', locked: false },
-  { id: 'fz-starry-eyed', name: 'Starry Eyed', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/starry-eyed_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/starry-eyed_static.png', locked: false },
-  { id: 'fz-sweat-drops', name: 'Sweat Drops', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/sweat-drops_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/sweat-drops_static.png', locked: false },
-  { id: 'fz-astronaut-helmet', name: 'Astronaut Helmet', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/astronaut-helmet_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/astronaut-helmet_anim.png', locked: false },
-  { id: 'fz-bunny-zzzs', name: 'Bunny Zzzs', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/bunny-zzzs_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/bunny-zzzs_anim.png', locked: false },
-  { id: 'fz-cat-ear-headset', name: 'Cat Ear Headset', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cat-ear-headset_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cat-ear-headset_anim.png', locked: false },
-  { id: 'fz-cybernetic', name: 'Cybernetic', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cybernetic_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/cybernetic_anim.png', locked: false },
-  { id: 'fz-dog', name: 'Dog', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/dog_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/dog_anim.png', locked: false },
-  { id: 'fz-eldritch-ring', name: 'Eldritch Ring', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/eldritch-ring_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/eldritch-ring_anim.png', locked: false },
-  { id: 'fz-flaming-sword', name: 'Flaming Sword', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/flaming-sword_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/flaming-sword_anim.png', locked: false },
-  { id: 'fz-ghosts', name: 'Ghosts', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ghosts_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ghosts_anim.png', locked: false },
-  { id: 'fz-hood-dark', name: 'Hood Dark', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/hood-dark_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/hood-dark_anim.png', locked: false },
-  { id: 'fz-magic-portal-blue', name: 'Magic Portal Blue', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/magic-portal-blue_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/magic-portal-blue_anim.png', locked: false },
-  { id: 'fz-phoenix', name: 'Phoenix', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/phoenix_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/phoenix_anim.png', locked: false },
-  { id: 'fz-pipedream', name: 'Pipedream', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/pipedream_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/pipedream_anim.png', locked: false },
-  { id: 'fz-rift-butterfly', name: 'Rift Butterfly', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/rift-butterfly_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/rift-butterfly_anim.png', locked: false },
-  { id: 'fz-sakura-ink', name: 'Sakura Ink', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/sakura-ink_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/sakura-ink_anim.png', locked: false },
-  { id: 'fz-slither-n-snack', name: 'Slither \'n\' Snack', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/slither-n-snack_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/slither-n-snack_anim.png', locked: false },
-  { id: 'fz-snowfall', name: 'Snowfall', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/snowfall_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/snowfall_anim.png', locked: false },
-  { id: 'fz-straw-hat', name: 'Straw Hat', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/straw-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/straw-hat_anim.png', locked: false },
-  { id: 'fz-torgal-puppy', name: 'Torgal Puppy', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/torgal-puppy_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/torgal-puppy_anim.png', locked: false },
-  { id: 'fz-akuma', name: 'Akuma', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/akuma_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/akuma_anim.png', locked: false },
-  { id: 'fz-arcane-sigil', name: 'Arcane Sigil', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/arcane-sigil_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/arcane-sigil_anim.png', locked: false },
-  { id: 'fz-chun-li', name: 'Chun-Li', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/chun-li_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/chun-li_anim.png', locked: false },
-  { id: 'fz-clyde-invaders', name: 'Clyde Invaders', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/clyde-invaders_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/clyde-invaders_anim.png', locked: false },
-  { id: 'fz-feelin-awe', name: 'Feelin\' Awe', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-awe_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-awe_anim.png', locked: false },
-  { id: 'fz-feelin-nervous', name: 'Feelin\' Nervous', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-nervous_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-nervous_anim.png', locked: false },
-  { id: 'fz-feelin-panic', name: 'Feelin\' Panic', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-panic_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-panic_anim.png', locked: false },
-  { id: 'fz-feelin-scrumptious', name: 'Feelin\' Scrumptious', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-scrumptious_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/feelin-scrumptious_anim.png', locked: false },
-  { id: 'fz-fishbones', name: 'Fishbones', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/fishbones_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/fishbones_anim.png', locked: false },
-  { id: 'fz-implant', name: 'Implant', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/implant_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/implant_anim.png', locked: false },
-  { id: 'fz-joystick', name: 'Joystick', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/joystick_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/joystick_anim.png', locked: false },
-  { id: 'fz-ken', name: 'Ken', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ken_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ken_anim.png', locked: false },
-  { id: 'fz-lamball', name: 'Lamball', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/lamball_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/lamball_anim.png', locked: false },
-  { id: 'fz-m-bison', name: 'M. Bison', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/m-bison_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/m-bison_anim.png', locked: false },
-  { id: 'fz-mallow-jump', name: 'Mallow Jump', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/mallow-jump_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/mallow-jump_anim.png', locked: false },
-  { id: 'fz-mech-flora', name: 'Mech Flora', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/mech-flora_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/mech-flora_anim.png', locked: false },
-  { id: 'fz-omen-s-cowl', name: 'Omen\'s Cowl', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/omen-s-cowl_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/omen-s-cowl_anim.png', locked: false },
-  { id: 'fz-powered-by-shimmer', name: 'Powered By Shimmer', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/powered-by-shimmer_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/powered-by-shimmer_anim.png', locked: false },
-  { id: 'fz-rainy-mood', name: 'Rainy Mood', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/rainy-mood_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/rainy-mood_anim.png', locked: false },
-  { id: 'fz-ryu', name: 'Ryu', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ryu_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/ryu_anim.png', locked: false },
-  { id: 'fz-tga-controller', name: 'TGA Controller', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/tga-controller_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/tga-controller_anim.png', locked: false },
-  { id: 'fz-the-anomaly', name: 'The Anomaly', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-anomaly_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-anomaly_anim.png', locked: false },
-  { id: 'fz-the-atlas-gauntlets', name: 'The Atlas Gauntlets', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-atlas-gauntlets_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-atlas-gauntlets_anim.png', locked: false },
-  { id: 'fz-the-hexcore', name: 'The Hexcore', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-hexcore_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/the-hexcore_anim.png', locked: false },
-  { id: 'fz-timekeeper-s-clock', name: 'Timekeeper\'s Clock', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/timekeeper-s-clock_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/timekeeper-s-clock_anim.png', locked: false },
-  { id: 'fz-valorant-champions-2024', name: 'Valorant Champions 2024', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/valorant-champions-2024_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/valorant-champions-2024_anim.png', locked: false },
-  { id: 'fz-wingman-s-got-it', name: 'Wingman\'s Got It', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/wingman-s-got-it_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/wingman-s-got-it_anim.png', locked: false },
-  { id: 'fz-yoru-dimensional-drift', name: 'Yoru Dimensional Drift', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/yoru-dimensional-drift_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/yoru-dimensional-drift_anim.png', locked: false }
+  { id: 'fz-angry', name: 'Angry', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/angry_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/angry_static.png', locked: false },
+  { id: 'fz-cat-ears', name: 'Cat Ears', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cat-ears_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cat-ears_static.png', locked: false },
+  { id: 'fz-death-s-edge', name: 'Death\'s Edge', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/death-s-edge_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/death-s-edge_static.png', locked: false },
+  { id: 'fz-fox-hat', name: 'Fox Hat', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/fox-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/fox-hat_static.png', locked: false },
+  { id: 'fz-frog-hat', name: 'Frog Hat', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/frog-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/frog-hat_static.png', locked: false },
+  { id: 'fz-i-m-a-clown', name: 'I\'m a Clown', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/i-m-a-clown_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/i-m-a-clown_static.png', locked: false },
+  { id: 'fz-in-love', name: 'In Love', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/in-love_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/in-love_static.png', locked: false },
+  { id: 'fz-soul-leaving-body', name: 'Soul Leaving Body', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/soul-leaving-body_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/soul-leaving-body_static.png', locked: false },
+  { id: 'fz-starry-eyed', name: 'Starry Eyed', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/starry-eyed_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/starry-eyed_static.png', locked: false },
+  { id: 'fz-sweat-drops', name: 'Sweat Drops', tier: 'plus', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/sweat-drops_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/sweat-drops_static.png', locked: false },
+  { id: 'fz-astronaut-helmet', name: 'Astronaut Helmet', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/astronaut-helmet_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/astronaut-helmet_anim.png', locked: false },
+  { id: 'fz-bunny-zzzs', name: 'Bunny Zzzs', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/bunny-zzzs_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/bunny-zzzs_anim.png', locked: false },
+  { id: 'fz-cat-ear-headset', name: 'Cat Ear Headset', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cat-ear-headset_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cat-ear-headset_anim.png', locked: false },
+  { id: 'fz-cybernetic', name: 'Cybernetic', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cybernetic_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/cybernetic_anim.png', locked: false },
+  { id: 'fz-dog', name: 'Dog', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/dog_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/dog_anim.png', locked: false },
+  { id: 'fz-eldritch-ring', name: 'Eldritch Ring', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/eldritch-ring_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/eldritch-ring_anim.png', locked: false },
+  { id: 'fz-flaming-sword', name: 'Flaming Sword', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/flaming-sword_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/flaming-sword_anim.png', locked: false },
+  { id: 'fz-ghosts', name: 'Ghosts', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ghosts_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ghosts_anim.png', locked: false },
+  { id: 'fz-hood-dark', name: 'Hood Dark', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/hood-dark_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/hood-dark_anim.png', locked: false },
+  { id: 'fz-magic-portal-blue', name: 'Magic Portal Blue', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/magic-portal-blue_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/magic-portal-blue_anim.png', locked: false },
+  { id: 'fz-phoenix', name: 'Phoenix', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/phoenix_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/phoenix_anim.png', locked: false },
+  { id: 'fz-pipedream', name: 'Pipedream', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/pipedream_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/pipedream_anim.png', locked: false },
+  { id: 'fz-rift-butterfly', name: 'Rift Butterfly', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/rift-butterfly_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/rift-butterfly_anim.png', locked: false },
+  { id: 'fz-sakura-ink', name: 'Sakura Ink', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/sakura-ink_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/sakura-ink_anim.png', locked: false },
+  { id: 'fz-slither-n-snack', name: 'Slither \'n\' Snack', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/slither-n-snack_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/slither-n-snack_anim.png', locked: false },
+  { id: 'fz-snowfall', name: 'Snowfall', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/snowfall_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/snowfall_anim.png', locked: false },
+  { id: 'fz-straw-hat', name: 'Straw Hat', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/straw-hat_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/straw-hat_anim.png', locked: false },
+  { id: 'fz-torgal-puppy', name: 'Torgal Puppy', tier: 'pro', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/torgal-puppy_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/torgal-puppy_anim.png', locked: false },
+  { id: 'fz-akuma', name: 'Akuma', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/akuma_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/akuma_anim.png', locked: false },
+  { id: 'fz-arcane-sigil', name: 'Arcane Sigil', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/arcane-sigil_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/arcane-sigil_anim.png', locked: false },
+  { id: 'fz-chun-li', name: 'Chun-Li', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/chun-li_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/chun-li_anim.png', locked: false },
+  { id: 'fz-clyde-invaders', name: 'Clyde Invaders', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/clyde-invaders_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/clyde-invaders_anim.png', locked: false },
+  { id: 'fz-feelin-awe', name: 'Feelin\' Awe', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-awe_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-awe_anim.png', locked: false },
+  { id: 'fz-feelin-nervous', name: 'Feelin\' Nervous', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-nervous_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-nervous_anim.png', locked: false },
+  { id: 'fz-feelin-panic', name: 'Feelin\' Panic', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-panic_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-panic_anim.png', locked: false },
+  { id: 'fz-feelin-scrumptious', name: 'Feelin\' Scrumptious', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-scrumptious_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/feelin-scrumptious_anim.png', locked: false },
+  { id: 'fz-fishbones', name: 'Fishbones', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/fishbones_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/fishbones_anim.png', locked: false },
+  { id: 'fz-implant', name: 'Implant', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/implant_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/implant_anim.png', locked: false },
+  { id: 'fz-joystick', name: 'Joystick', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/joystick_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/joystick_anim.png', locked: false },
+  { id: 'fz-ken', name: 'Ken', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ken_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ken_anim.png', locked: false },
+  { id: 'fz-lamball', name: 'Lamball', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/lamball_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/lamball_anim.png', locked: false },
+  { id: 'fz-m-bison', name: 'M. Bison', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/m-bison_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/m-bison_anim.png', locked: false },
+  { id: 'fz-mallow-jump', name: 'Mallow Jump', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/mallow-jump_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/mallow-jump_anim.png', locked: false },
+  { id: 'fz-mech-flora', name: 'Mech Flora', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/mech-flora_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/mech-flora_anim.png', locked: false },
+  { id: 'fz-omen-s-cowl', name: 'Omen\'s Cowl', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/omen-s-cowl_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/omen-s-cowl_anim.png', locked: false },
+  { id: 'fz-powered-by-shimmer', name: 'Powered By Shimmer', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/powered-by-shimmer_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/powered-by-shimmer_anim.png', locked: false },
+  { id: 'fz-rainy-mood', name: 'Rainy Mood', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/rainy-mood_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/rainy-mood_anim.png', locked: false },
+  { id: 'fz-ryu', name: 'Ryu', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ryu_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/ryu_anim.png', locked: false },
+  { id: 'fz-tga-controller', name: 'TGA Controller', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/tga-controller_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/tga-controller_anim.png', locked: false },
+  { id: 'fz-the-anomaly', name: 'The Anomaly', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-anomaly_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-anomaly_anim.png', locked: false },
+  { id: 'fz-the-atlas-gauntlets', name: 'The Atlas Gauntlets', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-atlas-gauntlets_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-atlas-gauntlets_anim.png', locked: false },
+  { id: 'fz-the-hexcore', name: 'The Hexcore', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-hexcore_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/the-hexcore_anim.png', locked: false },
+  { id: 'fz-timekeeper-s-clock', name: 'Timekeeper\'s Clock', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/timekeeper-s-clock_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/timekeeper-s-clock_anim.png', locked: false },
+  { id: 'fz-valorant-champions-2024', name: 'Valorant Champions 2024', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/valorant-champions-2024_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/valorant-champions-2024_anim.png', locked: false },
+  { id: 'fz-wingman-s-got-it', name: 'Wingman\'s Got It', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/wingman-s-got-it_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/wingman-s-got-it_anim.png', locked: false },
+  { id: 'fz-yoru-dimensional-drift', name: 'Yoru Dimensional Drift', tier: 'max', thumb: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/yoru-dimensional-drift_static.png', image: 'https://raw.githubusercontent.com/storefahmzy7-os/Fahmzy-manga/main/api/border/yoru-dimensional-drift_anim.png', locked: false }
 ];
 
   var PRESET_AVAS = [
@@ -521,27 +566,24 @@ function fzRenderFrameOverlay(container, frameObj) {
   function fj(path) { return fetch('/repo-api/' + path, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
 
   function img(u, sCtx, cCtx) {
-    if (!u) return '';
-    var s = String(u).trim();
-    if (!s) return '';
-    if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0) return s;
-    var isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0;
-    if (!isGh && s.indexOf('/repo-api/') === 0) return s;
-    var rel = s.replace(/^\/repo-api\//, '').replace(/^\/?api\//, '').replace(/^\.\//, '');
-    if (sCtx && rel.indexOf('komik/') !== 0 && rel.indexOf('img/') !== 0) {
-      var fld = sCtx.folder || sCtx.title || '';
-      var cp = (cCtx && (cCtx.folder || cCtx.id)) ? (cCtx.folder || cCtx.id) : '';
-      if (rel.indexOf('Chapter/') === 0 || rel.indexOf('Label/') === 0) rel = 'komik/' + fld + '/' + rel;
-      else if (cp && rel.indexOf(cp + '/') === 0) rel = 'komik/' + fld + '/Chapter/' + rel;
-      else if (cp) rel = 'komik/' + fld + '/Chapter/' + cp + '/' + rel;
-      else rel = 'komik/' + fld + '/' + rel;
+  if (!u) return '';
+  var s = String(u).trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0) return s;
+  var clean = s.replace(/^\/+/, '');
+  if (cCtx) {
+    var base = String(cCtx.base_url || 'https://delivery.shngm.id').replace(/\/+$/, '');
+    var cpath = String(cCtx.path || cCtx.cdn_path || '').replace(/^\/+|\/+$/g, '');
+    if (cpath) {
+      return base + '/' + cpath + '/' + encodeURIComponent(clean);
     }
-    var encPath = rel.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    if (isGh) {
-      return 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/' + encPath;
-    }
-    return '/repo-api/' + encPath;
   }
+  if (s.indexOf('/repo-api/') === 0) {
+    return 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/' + s.slice('/repo-api/'.length);
+  }
+  var rel = s.replace(/^\/?api\//, '').replace(/^\.\//, '');
+  return 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/' + rel;
+}
 
   function normCh(c, i) {
     if (typeof c !== 'object' || !c) c = { title: String(c) };
@@ -598,10 +640,26 @@ function fzRenderFrameOverlay(container, frameObj) {
         if (!s.folder) return false;
         if (!s || !s.id || !s.title || !s.folder) return false;
         var cov = String(s.cover || '');
-        if (cov && /^https?:\/\//i.test(cov) && cov.indexOf('storefahmzy7-os/fahmzy-manga-api') === -1 && cov.indexOf('storage.shngm.id') === -1 && cov.indexOf('shngm.') === -1) return false;
+        if (/^ranking$/i.test(String(s.folder || s.title).trim())) return false;
         return true;
       });
-      markNewReleases(S.series);
+      var seenMap = {};
+    var deduped = [];
+    S.series.forEach(function (it) {
+      var k = String(it.manga_id || it.title || '').toLowerCase().trim();
+      if (!k) return;
+      if (!seenMap[k]) {
+        seenMap[k] = it;
+        deduped.push(it);
+      } else if (Number(it.total_chapters || 0) >= Number(seenMap[k].total_chapters || 0)) {
+        if (!it.cover && seenMap[k].cover) it.cover = seenMap[k].cover;
+        var idxOld = deduped.indexOf(seenMap[k]);
+        if (idxOld !== -1) deduped[idxOld] = it;
+        seenMap[k] = it;
+      }
+    });
+    S.series = deduped;
+    markNewReleases(S.series);
       S.loaded = true;
       /* strict github api/komik only */
     });
@@ -669,14 +727,40 @@ function fzRenderFrameOverlay(container, frameObj) {
     return a;
   }
   function pagesOf(s, c) {
-    if (c.pages && c.pages.length) return Promise.resolve(window.__FAHMZY_CLEAN_PAGES__(c.pages));
-    var fld = encodeURIComponent(s.folder || s.title);
-    var cpFile = c.folder || (/^cp\d+$/i.test(String(c.id)) ? c.id : ('cp' + (c.no || 1)));
-    return fj('komik/' + fld + '/kode/' + encodeURIComponent(cpFile) + '.json').then(function (d) {
-      if (d && Array.isArray(d.pages) && d.pages.length) { c.pages = window.__FAHMZY_CLEAN_PAGES__(d.pages); return d.pages; }
-      return [];
-    });
+  var raw = (c && Array.isArray(c.pages) && c.pages.length) ? c.pages : ((c && Array.isArray(c.images)) ? c.images : []);
+  var cpath = String((c && (c.path || c.cdn_path)) || '').replace(/^\/+|\/+$/g, '');
+  if (raw.length && (cpath || /^https?:\/\//i.test(String(raw[0] || '')))) {
+    var resolved = raw.map(function (p) {
+      var v = (p && typeof p === 'object') ? (p.url || p.image || p.src || p.file || p.filename || p.id) : p;
+      return img(v, s, c);
+    }).filter(Boolean);
+    c.pages = resolved;
+    return Promise.resolve(resolved);
   }
+  var cid = c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''));
+  if (!cid) return Promise.resolve([]);
+  var apiBase = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname) ? '/shngm-api' : 'https://api.shngm.io/v1';
+  return fetch(apiBase + '/chapter/detail/' + encodeURIComponent(String(cid)))
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      var d = (res && res.data) ? res.data : (res || {});
+      var ch = (d && d.chapter && typeof d.chapter === 'object') ? d.chapter : d;
+      var base = String(d.base_url || ch.base_url || 'https://delivery.shngm.id').replace(/\/+$/, '');
+      var pth = String(ch.path || '').replace(/^\/+|\/+$/g, '');
+      var list = (ch.data && ch.data.length) ? ch.data : raw;
+      c.base_url = base;
+      c.path = pth;
+      var out = (list || []).map(function (fn) {
+        var fstr = String(fn || '').trim();
+        if (!fstr) return '';
+        if (/^https?:\/\//i.test(fstr)) return fstr;
+        return pth ? (base + '/' + pth + '/' + encodeURIComponent(fstr.replace(/^\/+/, ''))) : '';
+      }).filter(Boolean);
+      c.pages = out;
+      return out;
+    })
+    .catch(function () { return []; });
+}
 
   function userAura() { return S.user ? Number(S.user.aura || 120) : 0; }
   function addAura(pts) { if (!S.user) return; S.user.aura = Number(S.user.aura || 120) + pts; store.set('fm_user', S.user); }
@@ -713,14 +797,14 @@ function fzRenderFrameOverlay(container, frameObj) {
       var rawUrl = fObj ? (useThumb ? (fObj.thumb || fObj.image || '') : (fObj.image || fObj.thumb || '')) : '';
       if (rawUrl) {
         overlayHtml = '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="ava-border-img" src="' + esc(rawUrl) + '" ' +
-          'style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:118%;height:118%;max-width:none;max-height:none;border:0;background:transparent;box-shadow:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:5" ' +
+      'style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:124%;height:124%;aspect-ratio:1/1;z-index:5" ' +
           'alt="" onerror="this.style.display=\'none\';">';
       } else if (CUTE_SVGS[frameCls]) {
         overlayHtml = '<span class="ava-border-img" style="position:absolute;inset:0;pointer-events:none;z-index:5">' + CUTE_SVGS[frameCls] + '</span>';
       }
     }
-    return '<span class="ava-stage" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;border:0;outline:none;background:transparent;box-shadow:none;overflow:visible;flex-shrink:0">' +
-      '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="ava-photo" src="' + esc(url) + '" style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;border:0;object-fit:cover;display:block;position:relative;z-index:1" alt="" onerror="this.style.visibility=\'hidden\'">' +
+    return '<span class="ava-stage" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:' + sz + 'px;height:' + sz + 'px;min-width:' + sz + 'px;max-width:' + sz + 'px;aspect-ratio:1/1;border-radius:50%;border:0;outline:none;background:transparent;box-shadow:none;filter:none;overflow:visible;flex-shrink:0">' +
+      '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="ava-photo" src="' + esc(url) + '" style="width:calc(' + sz + 'px * 1.12);height:calc(' + sz + 'px * 1.12);border-radius:50%;border:0;object-fit:cover;display:block;position:relative;z-index:1" alt="" onerror="this.style.visibility=\'hidden\'">' +
       overlayHtml + '</span>';
   }
 
@@ -3658,19 +3742,34 @@ function pageAuraBadge() {
 
   function fetchCatalogList() {
     if (typeof S !== 'undefined' && S && Array.isArray(S.series) && S.series.length) {
+      window.ALL_SERIES = S.series;
       return Promise.resolve(S.series);
     }
     if (Array.isArray(window.ALL_SERIES) && window.ALL_SERIES.length) {
       return Promise.resolve(window.ALL_SERIES);
     }
-    return fetch('/repo-api/index.json')
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        var arr = (typeof S !== 'undefined' && S && Array.isArray(S.series) && S.series.length) ? S.series : (((d && (d.komik || d.series || d.data)) || (Array.isArray(d) ? d : [])));
-        window.ALL_SERIES = arr;
-        return arr;
-      })
-      .catch(function () { return []; });
+    var localCandidates = [
+      '/repo-api/index.json',
+      'fahmzy_local_catalog.json',
+      '/fahmzy_local_catalog.json',
+      'web/fahmzy_local_catalog.json',
+      'public/fahmzy_local_catalog.json'
+    ];
+    function tryNext(idx) {
+      if (idx >= localCandidates.length) return Promise.resolve([]);
+      return fetch(localCandidates[idx], { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var arr = d ? ((d.items || d.komik || d.series || d.data) || (Array.isArray(d) ? d : [])) : [];
+          if (Array.isArray(arr) && arr.length) {
+            window.ALL_SERIES = arr;
+            return arr;
+          }
+          return tryNext(idx + 1);
+        })
+        .catch(function () { return tryNext(idx + 1); });
+    }
+    return tryNext(0);
   }
 
   // Deteksi ketat apakah user benar-benar sedang di tab HOME (bukan tab Komik / Pustaka / Komunitas / Profil)
@@ -3729,6 +3828,7 @@ function pageAuraBadge() {
   }
 
   function renderFullHomeExtras(container, list) {
+    if (!Array.isArray(list) || !list.length) { var _fb = (window.__FAHMZY_CATALOG_ITEMS || window.FAHMZY_CATALOG_ITEMS || window.comicsData || window.COMICS || []); if (Array.isArray(_fb) && _fb.length) list = _fb; }
     var all = Array.isArray(list) ? list : [];
     var types = [
       { id: 'semua', label: 'Semua', color: '#64d8cb' },
@@ -4062,6 +4162,7 @@ function pageAuraBadge() {
   }
 
   function renderFullHomeExtras(container, list) {
+    if (!Array.isArray(list) || !list.length) { var _fb = (window.__FAHMZY_CATALOG_ITEMS || window.FAHMZY_CATALOG_ITEMS || window.comicsData || window.COMICS || []); if (Array.isArray(_fb) && _fb.length) list = _fb; }
     var types = [
       { id: 'semua', label: 'Semua', color: '#64d8cb' },
       { id: 'project', label: 'Project', color: '#eab308' },
@@ -4396,6 +4497,15 @@ function pageAuraBadge() {
       var txt = (el.textContent || '') + ' ' + (el.getAttribute('alt') || '') + ' ' + (el.getAttribute('src') || '') + ' ' + (el.getAttribute('href') || '');
       if (txt.length < 220 && AD_WORDS.test(txt)) {
         el.remove();
+        return;
+      }
+      if (el.tagName === 'IMG') {
+        var nw = el.naturalWidth || Number(el.getAttribute('width')) || 0;
+        var nh = el.naturalHeight || Number(el.getAttribute('height')) || 0;
+        var srcv = (el.getAttribute('src') || '');
+        if ((nw === 800 && nh === 600) || /\.gif(?:\?|$)|adeb47/i.test(srcv)) {
+          el.remove();
+        }
       }
     });
   }
@@ -4407,6 +4517,7 @@ function pageAuraBadge() {
 
 (function () {
   function purgeOldBorders() {
+    if (document.body && (document.body.dataset.curNav === 'profil' || document.body.dataset.curNav === 'leaderboard')) return;
     document.querySelectorAll("svg").forEach(function (el) {
       var r = el.getBoundingClientRect ? el.getBoundingClientRect() : { width: 0, height: 0 };
       if ((r.width >= 28 && r.height >= 28) || el.closest("[class*='frame'], [class*='border'], [class*='ava']")) {
@@ -4830,7 +4941,7 @@ function pageAuraBadge() {
         if (matched) {
           a.insertAdjacentHTML("beforeend", READ_SVG);
         }
-      });
+      }).join("");
     } catch (e) {}
   }
 
@@ -4918,3 +5029,101 @@ function pageAuraBadge() {
   }
 })();
 /* FAHMZY_FORCE_97_OVERRIDE_END */
+
+// === FAHMZY_SAFE_TAIL ===
+(function () {
+  if (window.__FAHMZY_SAFE_TAIL_DONE__) return;
+  window.__FAHMZY_SAFE_TAIL_DONE__ = true;
+
+  if (!document.getElementById("fzUpdCompactCss")) {
+    var st = document.createElement("style");
+    st.id = "fzUpdCompactCss";
+    st.textContent =
+      ".fz-upd-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;scroll-snap-type:x proximity!important;gap:10px!important;padding-bottom:6px!important;scrollbar-width:none!important}" +
+      ".fz-upd-grid::-webkit-scrollbar{display:none!important}" +
+      ".fz-upd-grid > *{flex:0 0 132px!important;min-width:132px!important;max-width:148px!important;scroll-snap-align:start!important}" +
+      ".fz-upd-grid img{width:100%!important;aspect-ratio:3/4!important;object-fit:cover!important;border-radius:8px!important;display:block!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest("[data-utype], #fzUpdToggleMore") : null;
+    if (!target) return;
+    var y = window.scrollY;
+    requestAnimationFrame(function () {
+      window.scrollTo({ top: y, left: 0, behavior: "instant" });
+      setTimeout(function () { window.scrollTo({ top: y, left: 0, behavior: "instant" }); }, 30);
+    });
+  }, true);
+
+  function extractItems(d) {
+    if (!d) return [];
+    if (Array.isArray(d)) return d;
+    for (var i = 0; i < 4; i++) {
+      var k = ["items", "komik", "series", "data"][i];
+      if (Array.isArray(d[k]) && d[k].length) return d[k];
+    }
+    return [];
+  }
+
+  function refreshUpdateCounters(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    var total = items.length;
+    document.querySelectorAll("span, small, div, p, button, a").forEach(function (el) {
+      if (el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (/^\d+\s*komik$/i.test(t)) {
+        el.textContent = total + " komik";
+      } else if (/^Lihat semua\s*\(\d+\s*komik\)$/i.test(t)) {
+        el.textContent = "Lihat semua (" + total + " komik)";
+      }
+    });
+  }
+
+  function applyCatalogItems(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    window.__FAHMZY_CATALOG_ITEMS = items;
+    window.ALL_SERIES = items;
+    if (!Array.isArray(window.comicsData) || items.length > window.comicsData.length) {
+      window.comicsData = items;
+    }
+    refreshUpdateCounters(items);
+  }
+
+  var catalogUrls = [
+    "/repo-api/index.json",
+    "/api/komik",
+    "fahmzy_local_catalog.json",
+    "/fahmzy_local_catalog.json"
+  ];
+
+  function loadCatalogOnce() {
+    var best = [];
+    var idx = 0;
+    function step() {
+      if (idx >= catalogUrls.length) {
+        if (best.length) applyCatalogItems(best);
+        return;
+      }
+      var u = catalogUrls[idx++];
+      fetch(u, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var arr = extractItems(d);
+          if (arr.length > best.length) {
+            best = arr;
+            applyCatalogItems(best);
+          }
+          step();
+        })
+        .catch(function () { step(); });
+    }
+    step();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadCatalogOnce, { once: true });
+  } else {
+    loadCatalogOnce();
+  }
+})();

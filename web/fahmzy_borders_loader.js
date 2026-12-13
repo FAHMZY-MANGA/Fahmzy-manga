@@ -471,3 +471,101 @@
     if (document.body) mo.observe(document.body, { childList: true, subtree: true });
   });
 })();
+
+// === FAHMZY_SAFE_TAIL ===
+(function () {
+  if (window.__FAHMZY_SAFE_TAIL_DONE__) return;
+  window.__FAHMZY_SAFE_TAIL_DONE__ = true;
+
+  if (!document.getElementById("fzUpdCompactCss")) {
+    var st = document.createElement("style");
+    st.id = "fzUpdCompactCss";
+    st.textContent =
+      ".fz-upd-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;scroll-snap-type:x proximity!important;gap:10px!important;padding-bottom:6px!important;scrollbar-width:none!important}" +
+      ".fz-upd-grid::-webkit-scrollbar{display:none!important}" +
+      ".fz-upd-grid > *{flex:0 0 132px!important;min-width:132px!important;max-width:148px!important;scroll-snap-align:start!important}" +
+      ".fz-upd-grid img{width:100%!important;aspect-ratio:3/4!important;object-fit:cover!important;border-radius:8px!important;display:block!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest("[data-utype], #fzUpdToggleMore") : null;
+    if (!target) return;
+    var y = window.scrollY;
+    requestAnimationFrame(function () {
+      window.scrollTo({ top: y, left: 0, behavior: "instant" });
+      setTimeout(function () { window.scrollTo({ top: y, left: 0, behavior: "instant" }); }, 30);
+    });
+  }, true);
+
+  function extractItems(d) {
+    if (!d) return [];
+    if (Array.isArray(d)) return d;
+    for (var i = 0; i < 4; i++) {
+      var k = ["items", "komik", "series", "data"][i];
+      if (Array.isArray(d[k]) && d[k].length) return d[k];
+    }
+    return [];
+  }
+
+  function refreshUpdateCounters(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    var total = items.length;
+    document.querySelectorAll("span, small, div, p, button, a").forEach(function (el) {
+      if (el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (/^\d+\s*komik$/i.test(t)) {
+        el.textContent = total + " komik";
+      } else if (/^Lihat semua\s*\(\d+\s*komik\)$/i.test(t)) {
+        el.textContent = "Lihat semua (" + total + " komik)";
+      }
+    });
+  }
+
+  function applyCatalogItems(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    window.__FAHMZY_CATALOG_ITEMS = items;
+    window.ALL_SERIES = items;
+    if (!Array.isArray(window.comicsData) || items.length > window.comicsData.length) {
+      window.comicsData = items;
+    }
+    refreshUpdateCounters(items);
+  }
+
+  var catalogUrls = [
+    "/repo-api/index.json",
+    "/api/komik",
+    "fahmzy_local_catalog.json",
+    "/fahmzy_local_catalog.json"
+  ];
+
+  function loadCatalogOnce() {
+    var best = [];
+    var idx = 0;
+    function step() {
+      if (idx >= catalogUrls.length) {
+        if (best.length) applyCatalogItems(best);
+        return;
+      }
+      var u = catalogUrls[idx++];
+      fetch(u, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var arr = extractItems(d);
+          if (arr.length > best.length) {
+            best = arr;
+            applyCatalogItems(best);
+          }
+          step();
+        })
+        .catch(function () { step(); });
+    }
+    step();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadCatalogOnce, { once: true });
+  } else {
+    loadCatalogOnce();
+  }
+})();

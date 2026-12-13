@@ -8,6 +8,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/Fahmzy-manga/fahmzy.css?v=gh86">
+<script>
+(function(){
+  function showErr(msg){
+    var b = document.body || document.documentElement;
+    var d = document.getElementById('__fh_err');
+    if(!d){
+      d = document.createElement('pre');
+      d.id = '__fh_err';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#1c0b0b;color:#ff8080;border:1px solid #f44;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:11px;max-height:45vh;overflow:auto';
+      b.appendChild(d);
+    }
+    d.textContent += msg + '\n';
+  }
+  window.addEventListener('error', function(e){ showErr('ERR: ' + (e.message||e) + ' @ ' + (e.filename||'') + ':' + (e.lineno||'')); });
+  window.addEventListener('unhandledrejection', function(e){ showErr('PROMISE: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+})();
+</script>
 </head>
 <body>
   <div id="app"></div>
@@ -16,5 +33,7 @@
   <script src="/Fahmzy-manga/fahmzy_ghpages_bridge.js?v=gh86"></script>
   <script src="/Fahmzy-manga/fahmzy.js?v=gh86"></script>
   <script src="/Fahmzy-manga/fahmzy_borders_loader.js?v=gh86" defer></script>
+<style>
+
 </body>
 </html>
