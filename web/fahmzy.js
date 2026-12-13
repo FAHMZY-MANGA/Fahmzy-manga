@@ -18,7 +18,7 @@ window.__FAHMZY_IMG_LOAD__ = window.__FAHMZY_IMG_LOAD__ || function () {};
 window.__FAHMZY_IMG_ERR__ = function (img) {
   if (!img || img.dataset.fhErr) return;
   img.dataset.fhErr = "1";
-  img.style.visibility = "hidden";
+  img.style.display = "none";
 };
 
 

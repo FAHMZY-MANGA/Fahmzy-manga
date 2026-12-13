@@ -153,132 +153,83 @@
     });
   }
 
-  function buildChapterUrlsFromCount(fld, cpFolder, count) {
-    var out = [];
-    var n = Math.max(0, Number(count || 0));
-    var fldEnc = encodeRelPath(String(fld || ""));
-    var cpEnc = encodeURIComponent(String(cpFolder || "cp1"));
-    for (var i = 1; i <= n; i++) {
-      var pad = String(i).padStart(3, "0");
-      out.push(RAW_API + "/komik/" + fldEnc + "/Chapter/" + cpEnc + "/" + pad + ".jpg");
+  function resolveInfoPageUrl(item, fld, cpFolder) {
+    var s = String(item == null ? "" : (typeof item === "object" ? (item.url || item.image || item.src || item.page_url || item.file || item.filename || item.page_id || item.id) : item)).trim();
+    if (!s) return "";
+    if (/^(https?:)?\/\//i.test(s) || s.indexOf("data:") === 0) return s;
+    if (s.indexOf("/repo-api/") === 0 || s.indexOf("/Fahmzy-manga/repo-api/") === 0) {
+      return RAW_API + s.replace(/^(\/Fahmzy-manga)?\/repo-api/, "");
     }
-    return out;
+    var rel = s.replace(/^\/?api\//, "").replace(/^\.\//, "");
+    if (rel.indexOf("komik/") === 0) return RAW_API + "/" + encodeRelPath(rel);
+    if (rel.indexOf("Chapter/") === 0 || rel.indexOf("chapter/") === 0) {
+      return RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(rel);
+    }
+    if (cpFolder) {
+      return RAW_API + "/komik/" + encodeRelPath(fld) + "/Chapter/" + encodeURIComponent(String(cpFolder)) + "/" + encodeURIComponent(rel);
+    }
+    return RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(rel);
   }
 
-  function hydrateSeriesFromInfo(fld, files, infoData) {
-    var cov = files.find(function (f) { return /^label\/cover\./i.test(f); }) ||
-              files.find(function (f) { return /^label\/.+\.(jpg|jpeg|png|gif|webp)$/i.test(f); }) ||
-              files.find(function (f) { return /\.(jpg|jpeg|png|gif|webp)$/i.test(f) && f.indexOf("/") === -1; }) ||
-              String((infoData && infoData.cover) || "").replace(/^\/?api\/komik\/[^/]+\//i, "");
-
-    function resolveChapterPages(rawPages, cpFolder, fallbackList, totalCount) {
-      var fallback = Array.isArray(fallbackList) ? fallbackList.slice() : [];
-      if (fallback.length) return fallback;
-      var list = Array.isArray(rawPages) ? rawPages.slice().filter(Boolean) : [];
-      var cpEnc = encodeURIComponent(String(cpFolder || "cp1"));
-      var mapped = list.map(function (p) {
-        var s = String(p == null ? "" : p).trim();
-        if (!s) return "";
-        if (/^(https?:)?\/\//i.test(s) || s.indexOf("data:") === 0) return s;
-        if (s.indexOf("/repo-api/") === 0 || s.indexOf("/Fahmzy-manga/repo-api/") === 0) {
-          return RAW_API + s.replace(/^(\/Fahmzy-manga)?\/repo-api/, "");
-        }
-        var rel = s.replace(/^\/?api\//, "").replace(/^\.\//, "");
-        if (rel.indexOf("komik/") === 0) return RAW_API + "/" + encodeRelPath(rel);
-        if (rel.indexOf("Chapter/") === 0 || rel.indexOf("chapter/") === 0) {
-          return RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(rel);
-        }
-        return RAW_API + "/komik/" + encodeRelPath(fld) + "/Chapter/" + cpEnc + "/" + encodeURIComponent(rel);
-      }).filter(Boolean);
-      if (mapped.length) return mapped;
-      if (Number(totalCount || 0) > 0) {
-        return buildChapterUrlsFromCount(fld, cpFolder, totalCount);
+  function hydrateSeriesFromInfo(fld, infoData) {
+    var data = (infoData && typeof infoData === "object") ? infoData : {};
+    var realFolder = String(data.folder || fld).trim();
+    var slug = realFolder.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    var rawCov = String(data.cover || "").trim();
+    var coverUrl = "";
+    if (rawCov) {
+      if (/^https?:\/\//i.test(rawCov)) coverUrl = rawCov;
+      else {
+        var covRel = rawCov.replace(/^\/?api\//, "").replace(/^\.\//, "");
+        if (covRel.indexOf("komik/") === 0) coverUrl = RAW_API + "/" + encodeRelPath(covRel);
+        else coverUrl = RAW_API + "/komik/" + encodeRelPath(realFolder) + "/" + encodeRelPath(covRel);
       }
-      return [];
-    }
-
-    var chapFilesMap = {};
-    files.forEach(function (f) {
-      var m = f.match(/^(?:Chapter|chapter)\/(cp[0-9]+(?:\.[0-9]+)?)\/(.+\.(?:jpg|jpeg|png|gif|webp))$/i);
-      if (m) {
-        var cpKey = m[1].toLowerCase();
-        if (!chapFilesMap[cpKey]) chapFilesMap[cpKey] = [];
-        chapFilesMap[cpKey].push(RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(f));
-      }
-    });
-    Object.keys(chapFilesMap).forEach(function (k) {
-      chapFilesMap[k].sort(function (a, b) {
-        return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
-      });
-    });
-
-    var chapters = [];
-    if (infoData && Array.isArray(infoData.chapters) && infoData.chapters.length > 0) {
-      chapters = infoData.chapters.map(function (c, idx) {
-        var num = c.chapter_number != null ? c.chapter_number : (idx + 1);
-        var cpFolder = String(c.folder || ("cp" + num)).trim();
-        var cpKey = cpFolder.toLowerCase();
-        var rawPageList = Array.isArray(c.pages) && c.pages.length ? c.pages : (Array.isArray(c.images) && c.images.length ? c.images : null);
-        var expectedCount = c.total_pages || (rawPageList ? rawPageList.length : 0);
-        var imgs = resolveChapterPages(rawPageList, cpFolder, chapFilesMap[cpKey] || [], expectedCount);
-        return Object.assign({}, c, {
-          id: cpKey,
-          chapter_id: c.chapter_id || cpKey,
-          chapter_number: num,
-          ch: num,
-          num: num,
-          number: num,
-          label: c.label || ("Chapter " + num),
-          title: c.label || ("Chapter " + num),
-          folder: cpFolder,
-          total_pages: imgs.length || expectedCount || 0,
-          pages: imgs,
-          images: imgs
-        });
-      });
     } else {
-      chapters = Object.keys(chapFilesMap)
-        .sort(function (a, b) {
-          return parseFloat(a.replace(/[^0-9.]/g, "")) - parseFloat(b.replace(/[^0-9.]/g, ""));
-        })
-        .map(function (cpKey) {
-          var num = parseFloat(cpKey.replace(/[^0-9.]/g, "")) || 1;
-          var imgs = chapFilesMap[cpKey];
-          return {
-            id: cpKey,
-            chapter_id: cpKey,
-            chapter_number: num,
-            ch: num,
-            num: num,
-            number: num,
-            label: "Chapter " + num,
-            title: "Chapter " + num,
-            folder: cpKey,
-            total_pages: imgs.length,
-            pages: imgs,
-            images: imgs
-          };
-        });
+      coverUrl = RAW_API + "/komik/" + encodeRelPath(realFolder) + "/Label/cover.jpg";
     }
 
-    var title = String((infoData && (infoData.title || infoData.judul)) || fld.replace(/[-_]+/g, " ")).trim();
-    var slug = fld.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    var coverUrl = cov ? (RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(cov)) : "";
-    return Object.assign({}, infoData || {}, {
-      id: slug,
-      manga_id: slug,
-      uuid: slug,
+    var chapters = (Array.isArray(data.chapters) ? data.chapters : []).map(function (c, idx) {
+      var num = c.chapter_number != null ? c.chapter_number : (idx + 1);
+      var cpFolder = c.folder ? String(c.folder).trim() : "";
+      var cid = String(c.chapter_id || cpFolder || ("cp" + num)).trim();
+      var rawPages = Array.isArray(c.pages) ? c.pages : (Array.isArray(c.images) ? c.images : []);
+      var pages = rawPages.map(function (p) {
+        return resolveInfoPageUrl(p, realFolder, cpFolder || ("cp" + num));
+      }).filter(Boolean);
+
+      return Object.assign({}, c, {
+        id: cid,
+        chapter_id: cid,
+        chapter_number: num,
+        ch: num,
+        num: num,
+        number: num,
+        label: c.label || ("Chapter " + num),
+        title: c.label || ("Chapter " + num),
+        folder: cpFolder,
+        total_pages: pages.length || Number(c.total_pages || 0),
+        pages: pages,
+        images: pages
+      });
+    });
+
+    var title = String(data.title || data.judul || realFolder.replace(/[-_]+/g, " ")).trim();
+    var seriesId = String(data.manga_id || slug).trim();
+    return Object.assign({}, data, {
+      id: seriesId,
+      manga_id: seriesId,
+      uuid: seriesId,
       slug: slug,
       title: title,
-      folder: fld,
-      country_id: (infoData && infoData.country_id) || "KR",
-      kind: (infoData && infoData.kind) || ((infoData && infoData.country_id === "CN") ? "Manhua" : ((infoData && infoData.country_id === "JP") ? "Manga" : "Manhwa")),
-      status: (infoData && infoData.status) || "Ongoing",
-      rating: String((infoData && infoData.rating) || "8.7"),
-      synopsis: (infoData && (infoData.description || infoData.synopsis)) || "",
-      description: (infoData && (infoData.description || infoData.synopsis)) || "",
+      folder: realFolder,
+      country_id: data.country_id || "KR",
+      kind: data.kind || (data.country_id === "CN" ? "Manhua" : (data.country_id === "JP" ? "Manga" : "Manhwa")),
+      status: data.status || "Ongoing",
+      rating: String(data.rating || "8.7"),
+      synopsis: data.description || data.synopsis || "",
+      description: data.description || data.synopsis || "",
       cover: coverUrl,
-      total_chapters: (infoData && infoData.total_chapters) || chapters.length,
+      total_chapters: Number(data.total_chapters || chapters.length),
       chapters: chapters
     });
   }
@@ -286,61 +237,51 @@
   function buildIndexFromGitHub() {
     if (cachedIndexPromise) return cachedIndexPromise;
     cachedIndexPromise = (async function () {
-      var byFolder = {};
-      var treeOk = false;
+      var folderSet = {};
       try {
         var rTree = await origFetch(TREE_API, { cache: "no-store" });
         if (rTree.ok) {
           var treeData = await rTree.json();
           var tree = (treeData && treeData.tree) || [];
-          if (tree.length > 0) {
-            treeOk = true;
-            for (var i = 0; i < tree.length; i++) {
-              var item = tree[i];
-              if (item.type !== "blob" || !item.path || item.path.indexOf("api/komik/") !== 0) continue;
-              var rest = item.path.slice("api/komik/".length);
-              var slash = rest.indexOf("/");
-              if (slash === -1) continue;
-              var fld = rest.slice(0, slash);
-              var rel = rest.slice(slash + 1);
-              if (!byFolder[fld]) byFolder[fld] = [];
-              byFolder[fld].push(rel);
-            }
+          for (var i = 0; i < tree.length; i++) {
+            var p = tree[i] && tree[i].path;
+            if (!p || p.indexOf("api/komik/") !== 0) continue;
+            var rest = p.slice("api/komik/".length);
+            var slash = rest.indexOf("/");
+            var fld = slash === -1 ? rest : rest.slice(0, slash);
+            if (fld && !/^ranking$/i.test(fld)) folderSet[fld] = true;
           }
         }
       } catch (e) {}
 
-      // Fallback anti-rate-limit: ambil daftar folder dari fahmzy_local_catalog.json lalu baca langsung kode/info.json lewat raw.githubusercontent.com
-      if (!treeOk || Object.keys(byFolder).length === 0) {
+      if (Object.keys(folderSet).length === 0) {
         try {
-          var rLoc = await origFetch(BASE + "/fahmzy_local_catalog.json?v=gh84", { cache: "no-store" });
+          var rLoc = await origFetch(BASE + "/fahmzy_local_catalog.json?v=gh85", { cache: "no-store" });
           if (rLoc.ok) {
             var locJson = await rLoc.json();
             var locArr = Array.isArray(locJson) ? locJson : (Array.isArray(locJson && locJson.items) ? locJson.items : []);
             locArr.forEach(function (it) {
               var f = String((it && (it.folder || it.title)) || "").trim();
-              if (f && !byFolder[f]) byFolder[f] = ["kode/info.json"];
+              if (f && !/^ranking$/i.test(f)) folderSet[f] = true;
             });
           }
         } catch (e) {}
       }
 
-      var folders = Object.keys(byFolder).sort();
+      var folders = Object.keys(folderSet).sort();
       var items = await Promise.all(folders.map(async function (fld) {
-        var files = byFolder[fld];
-        var infoFile = files.find(function (f) { return /^kode\/info\.json$/i.test(f); }) || "kode/info.json";
-        var infoData = {};
         try {
-          var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(infoFile), { cache: "no-store" });
-          if (ir.ok) infoData = await ir.json();
+          var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(fld) + "/kode/info.json", { cache: "no-store" });
+          if (ir.ok) {
+            var infoData = await ir.json();
+            return hydrateSeriesFromInfo(fld, infoData);
+          }
         } catch (e) {}
-        return hydrateSeriesFromInfo(fld, files, infoData);
+        return null;
       }));
 
       var validItems = items.filter(function (it) {
-        if (!it || !it.title) return false;
-        if (/ranking/i.test(it.folder || it.title) && (!it.chapters || it.chapters.length === 0)) return false;
-        return Boolean(it.cover) || (it.chapters && it.chapters.length > 0);
+        return it && it.title && !/^ranking$/i.test(it.folder || it.title);
       });
       return { ok: true, items: cleanCatalogItems(validItems) };
     })();
@@ -429,26 +370,13 @@
     var mInfo = pathOnly.match(/^\/repo-api\/komik\/([^/]+)\/kode\/info\.json$/i);
     if (mInfo) {
       var rawFld = decodeURIComponent(mInfo[1]);
-      var targetFld = rawFld.toLowerCase();
-      return buildIndexFromGitHub().then(async function (idxData) {
-        var found = (idxData.items || []).find(function (it) {
-          return String(it.folder || "").toLowerCase() === targetFld ||
-                 String(it.id || "").toLowerCase() === targetFld ||
-                 String(it.slug || "").toLowerCase() === targetFld;
-        });
-        if (found && Array.isArray(found.chapters) && found.chapters.some(function (c) { return c.pages && c.pages.length > 0; })) {
-          return jsonResponse(found);
-        }
-        try {
-          var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(rawFld) + "/kode/info.json", { cache: "no-store" });
-          if (ir.ok) {
-            var infoJson = await ir.json();
-            return jsonResponse(hydrateSeriesFromInfo(rawFld, ["kode/info.json"], infoJson));
-          }
-        } catch (e) {}
-        if (found) return jsonResponse(found);
-        return jsonResponse({}, 404);
-      });
+      return origFetch(RAW_API + "/komik/" + encodeRelPath(rawFld) + "/kode/info.json", { cache: "no-store" })
+        .then(async function (ir) {
+          if (!ir.ok) return jsonResponse({}, 404);
+          var infoJson = await ir.json();
+          return jsonResponse(hydrateSeriesFromInfo(rawFld, infoJson));
+        })
+        .catch(function () { return jsonResponse({}, 404); });
     }
 
     if (/^https?:\/\//i.test(rawUrl) &&
