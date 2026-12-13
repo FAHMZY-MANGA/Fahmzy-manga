@@ -2581,7 +2581,16 @@ function pageAuraBadge() {
     if (!s) return Promise.resolve('<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>');
     return detail(s).then(function () {
       var list = ordered(s), idx = -1;
-      var decCid = decodeURIComponent(String(cid || '')).toLowerCase(); list.forEach(function (c, i) { if (String(c.id || '').toLowerCase() === decCid || String(c.chapter_id || '').toLowerCase() === decCid || String(c.folder || '').toLowerCase() === decCid) idx = i; });
+      var decCid = decodeURIComponent(String(cid || '')).trim().toLowerCase();
+      list.forEach(function (c, i) {
+        var cands = [
+          c.id, c.chapter_id, c.folder,
+          c.no != null ? ('cp' + c.no) : '',
+          c.chapter_number != null ? ('cp' + c.chapter_number) : '',
+          String(c.no || ''), String(c.chapter_number || '')
+        ].map(function (v) { return String(v || '').trim().toLowerCase(); }).filter(Boolean);
+        if (cands.indexOf(decCid) !== -1) idx = i;
+      });
       var c = list[idx] || normCh({ id: cid }, 0);
       return pagesOf(s, c).then(function (pg) {
         var hist = store.get('fm_hist', []).filter(function (x) { return !(x.s === s.id); });
@@ -2593,7 +2602,7 @@ function pageAuraBadge() {
         window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer) };
         var isNarrow = S.narrow || S.prefs.pageWidth === 'fit';
         return '<div class="rbar"><button class="ib" data-act="back-series" data-v="' + esc(s.id) + '" aria-label="Kembali">' + ic('back') + '</button><div class="tl"><b>' + esc(s.title) + '</b><span>' + esc(c.title) + '</span></div></div>' +
-          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="lazy" alt="">'; }); })(pg).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
+          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" alt="">'; }); })(pg).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
           '<div class="tbar"><button data-act="rprev"' + (older ? '' : ' disabled') + '>' + ic('prev') + '<span>Lalu</span></button><button data-act="rlist">' + ic('list') + '<span>Chapter</span></button>' +
           '<button data-act="rauto" class="' + (auto ? 'on' : '') + '" id="autob">' + ic(auto ? 'pause' : 'play') + '<span>Auto</span></button><button data-act="rmode" class="' + (isNarrow ? 'on' : '') + '">' + ic('sliders') + '<span>Mode</span></button>' +
           '<button data-act="rnext"' + (newer ? '' : ' disabled') + '>' + ic('next') + '<span>Lanjut</span></button></div>';
