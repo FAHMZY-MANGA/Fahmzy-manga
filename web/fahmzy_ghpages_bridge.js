@@ -1,7 +1,7 @@
 /* === FAHMZY GITHUB PAGES FULL RUNTIME BRIDGE === */
 (function () {
   try {
-    var LOCAL_CAT_URL = "./fahmzy_local_catalog.json?v=gh67";
+    var LOCAL_CAT_URL = "./fahmzy_local_catalog.json?v=gh68";
     var origFetch = window.fetch;
     if (typeof origFetch === "function") {
       window.fetch = function (input, init) {
@@ -10,7 +10,8 @@
           return origFetch(LOCAL_CAT_URL, init).then(function (res) {
             return res.clone().json().then(function (data) {
               var arr = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
-              return new Response(JSON.stringify(arr), {
+              var payload = { ok: true, total: arr.length, items: arr };
+              return new Response(JSON.stringify(payload), {
                 status: 200,
                 headers: { "Content-Type": "application/json" }
               });
