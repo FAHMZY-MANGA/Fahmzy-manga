@@ -8,7 +8,7 @@ window.__FAHMZY_IMG_ERR__ = function (img) {
 
 window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   try {
-    var r = await fetch("./fahmzy_local_catalog.json?v=gh72", { cache: "no-store" });
+    var r = await fetch("./fahmzy_local_catalog.json?v=gh74", { cache: "no-store" });
     if (!r.ok) return [];
     var d = await r.json();
     return Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : []);
@@ -3623,7 +3623,7 @@ function pageAuraBadge() {
     return fetch('/repo-api/index.json')
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        var arr = (d && (d.komik || d.series || d.data)) || (Array.isArray(d) ? d : []);
+        var arr = (typeof S !== 'undefined' && S && Array.isArray(S.series) && S.series.length) ? S.series : (((d && (d.komik || d.series || d.data)) || (Array.isArray(d) ? d : [])));
         window.ALL_SERIES = arr;
         return arr;
       })
@@ -3932,7 +3932,7 @@ function pageAuraBadge() {
     return fetch('/repo-api/index.json')
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        var arr = (d && (d.komik || d.series || d.data)) || (Array.isArray(d) ? d : []);
+        var arr = (typeof S !== 'undefined' && S && Array.isArray(S.series) && S.series.length) ? S.series : (((d && (d.komik || d.series || d.data)) || (Array.isArray(d) ? d : [])));
         window.ALL_SERIES = arr;
         return arr;
       })
@@ -4828,18 +4828,18 @@ function pageAuraBadge() {
 (function () {
   async function syncCatalog97() {
     try {
-      var res = await fetch("./fahmzy_local_catalog.json?v=gh73", { cache: "no-store" });
+      var res = await fetch("./fahmzy_local_catalog.json?v=gh74", { cache: "no-store" });
       if (!res.ok) return;
       var payload = await res.json();
       var items = Array.isArray(payload) ? payload : (Array.isArray(payload && payload.items) ? payload.items : []);
       if (!items.length) return;
 
       if (typeof S === "object" && S) {
-        if (typeof norm === "function") {
-          S.series = items.map(norm).filter(function (x) { return x && x.title; });
-        } else {
-          S.series = items;
-        }
+        var normList = (typeof norm === "function")
+          ? items.map(norm).filter(function (x) { return x && x.title; })
+          : items;
+        S.series = normList;
+        window.ALL_SERIES = normList;
         if (typeof render === "function") {
           render();
         }
