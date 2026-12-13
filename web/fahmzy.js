@@ -598,7 +598,7 @@ function fzRenderFrameOverlay(container, frameObj) {
         if (!s.folder) return false;
         if (!s || !s.id || !s.title || !s.folder) return false;
         var cov = String(s.cover || '');
-        if (cov && /^https?:\/\//i.test(cov) && cov.indexOf('storefahmzy7-os/fahmzy-manga-api') === -1) return false;
+        if (cov && /^https?:\/\//i.test(cov) && cov.indexOf('storefahmzy7-os/fahmzy-manga-api') === -1 && cov.indexOf('storage.shngm.id') === -1 && cov.indexOf('shngm.') === -1) return false;
         return true;
       });
       markNewReleases(S.series);

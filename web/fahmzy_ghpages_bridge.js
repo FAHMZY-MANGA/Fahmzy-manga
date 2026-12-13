@@ -105,7 +105,7 @@
       var t = String(it.folder || "").trim();
       if (!t || /^ranking$/i.test(t)) return false;
       var cov = String(it.cover || "");
-      if (cov && cov.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1) return false;
+      if (cov && cov.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1 && cov.indexOf("storage.shngm.id") === -1 && cov.indexOf("shngm.") === -1) return false;
       return Boolean(cov) || (it.chapters && it.chapters.length > 0);
     });
   }
@@ -153,48 +153,44 @@
     });
   }
 
-  function resolveInfoPageUrl(item, fld, cpFolder) {
+  var CDN_BASE = "https://storage.shngm.id";
+
+  function resolveCoverFromIdOrField(data) {
+    var rawCov = String((data && (data.cover_url || data.thumbnail || data.cover)) || "").trim();
+    if (/^https?:\/\//i.test(rawCov)) return rawCov;
+    var mid = String((data && (data.manga_id || data.id || data.uuid)) || "").trim();
+    if (mid && /^[0-9a-f-]{16,}$/i.test(mid)) {
+      var extMatch = rawCov.match(/\.(jpe?g|png|webp|gif)$/i);
+      var ext = extMatch ? extMatch[1].toLowerCase() : "jpg";
+      return CDN_BASE + "/thumbnail/cover/" + encodeURIComponent(mid) + "." + ext;
+    }
+    return "";
+  }
+
+  function resolveInfoPageUrl(item, chapterId) {
     var s = String(item == null ? "" : (typeof item === "object" ? (item.url || item.image || item.src || item.page_url || item.file || item.filename || item.page_id || item.id) : item)).trim();
     if (!s) return "";
     if (/^(https?:)?\/\//i.test(s) || s.indexOf("data:") === 0) return s;
-    if (s.indexOf("/repo-api/") === 0 || s.indexOf("/Fahmzy-manga/repo-api/") === 0) {
-      return RAW_API + s.replace(/^(\/Fahmzy-manga)?\/repo-api/, "");
+    var cleanFile = s.replace(/^\/+/, "");
+    var cid = String(chapterId || "").trim();
+    if (cid && /^[0-9a-f-]{16,}$/i.test(cid)) {
+      return CDN_BASE + "/chapter/manga/" + encodeURIComponent(cid) + "/" + encodeURIComponent(cleanFile);
     }
-    var rel = s.replace(/^\/?api\//, "").replace(/^\.\//, "");
-    if (rel.indexOf("komik/") === 0) return RAW_API + "/" + encodeRelPath(rel);
-    if (rel.indexOf("Chapter/") === 0 || rel.indexOf("chapter/") === 0) {
-      return RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(rel);
-    }
-    if (cpFolder) {
-      return RAW_API + "/komik/" + encodeRelPath(fld) + "/Chapter/" + encodeURIComponent(String(cpFolder)) + "/" + encodeURIComponent(rel);
-    }
-    return RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(rel);
+    return cleanFile;
   }
 
   function hydrateSeriesFromInfo(fld, infoData) {
     var data = (infoData && typeof infoData === "object") ? infoData : {};
     var realFolder = String(data.folder || fld).trim();
     var slug = realFolder.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    var rawCov = String(data.cover || "").trim();
-    var coverUrl = "";
-    if (rawCov) {
-      if (/^https?:\/\//i.test(rawCov)) coverUrl = rawCov;
-      else {
-        var covRel = rawCov.replace(/^\/?api\//, "").replace(/^\.\//, "");
-        if (covRel.indexOf("komik/") === 0) coverUrl = RAW_API + "/" + encodeRelPath(covRel);
-        else coverUrl = RAW_API + "/komik/" + encodeRelPath(realFolder) + "/" + encodeRelPath(covRel);
-      }
-    } else {
-      coverUrl = RAW_API + "/komik/" + encodeRelPath(realFolder) + "/Label/cover.jpg";
-    }
+    var coverUrl = resolveCoverFromIdOrField(data);
 
     var chapters = (Array.isArray(data.chapters) ? data.chapters : []).map(function (c, idx) {
       var num = c.chapter_number != null ? c.chapter_number : (idx + 1);
-      var cpFolder = c.folder ? String(c.folder).trim() : "";
-      var cid = String(c.chapter_id || cpFolder || ("cp" + num)).trim();
+      var cid = String(c.chapter_id || c.id || ("cp" + num)).trim();
       var rawPages = Array.isArray(c.pages) ? c.pages : (Array.isArray(c.images) ? c.images : []);
       var pages = rawPages.map(function (p) {
-        return resolveInfoPageUrl(p, realFolder, cpFolder || ("cp" + num));
+        return resolveInfoPageUrl(p, cid);
       }).filter(Boolean);
 
       return Object.assign({}, c, {
@@ -206,7 +202,7 @@
         number: num,
         label: c.label || ("Chapter " + num),
         title: c.label || ("Chapter " + num),
-        folder: cpFolder,
+        folder: c.folder || "",
         total_pages: pages.length || Number(c.total_pages || 0),
         pages: pages,
         images: pages
@@ -245,18 +241,18 @@
           var tree = (treeData && treeData.tree) || [];
           for (var i = 0; i < tree.length; i++) {
             var p = tree[i] && tree[i].path;
-            if (!p || p.indexOf("api/komik/") !== 0) continue;
-            var rest = p.slice("api/komik/".length);
-            var slash = rest.indexOf("/");
-            var fld = slash === -1 ? rest : rest.slice(0, slash);
-            if (fld && !/^ranking$/i.test(fld)) folderSet[fld] = true;
+            if (!p) continue;
+            var m = p.match(/^api\/komik\/([^/]+)\/kode\/info\.json$/i);
+            if (m && m[1] && !/^ranking$/i.test(m[1])) {
+              folderSet[m[1]] = true;
+            }
           }
         }
       } catch (e) {}
 
       if (Object.keys(folderSet).length === 0) {
         try {
-          var rLoc = await origFetch(BASE + "/fahmzy_local_catalog.json?v=gh85", { cache: "no-store" });
+          var rLoc = await origFetch(BASE + "/fahmzy_local_catalog.json?v=gh86", { cache: "no-store" });
           if (rLoc.ok) {
             var locJson = await rLoc.json();
             var locArr = Array.isArray(locJson) ? locJson : (Array.isArray(locJson && locJson.items) ? locJson.items : []);
