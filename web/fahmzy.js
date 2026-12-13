@@ -8,7 +8,7 @@ window.__FAHMZY_IMG_ERR__ = function (img) {
 
 window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   try {
-    var r = await fetch("./fahmzy_local_catalog.json?v=gh75", { cache: "no-store" });
+    var r = await fetch("./fahmzy_local_catalog.json?v=gh76", { cache: "no-store" });
     if (!r.ok) return [];
     var d = await r.json();
     return Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : []);
@@ -4833,7 +4833,7 @@ function pageAuraBadge() {
   async function loadLocal97() {
     if (Array.isArray(CACHED_97) && CACHED_97.length) return CACHED_97;
     try {
-      var res = await fetch("./fahmzy_local_catalog.json?v=gh75", { cache: "no-store" });
+      var res = await fetch("./fahmzy_local_catalog.json?v=gh76", { cache: "no-store" });
       if (!res.ok) return [];
       var payload = await res.json();
       var raw = Array.isArray(payload) ? payload : (Array.isArray(payload && payload.items) ? payload.items : []);
