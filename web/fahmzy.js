@@ -1,8 +1,7 @@
 
 window.__FAHMZY_CLEAN_PAGES__ = window.__FAHMZY_CLEAN_PAGES__ || function (list) {
   if (!Array.isArray(list)) return [];
-  var junkRe = /(?:page-\d+-999-|page-0001-000-|\.gif(?:\?|$)|(?:^|[/_-])(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|credit(?:s)?|donate|donasi|telegram|discord|whatsapp|wa)(?:[._-]|$))/i;
-  var edgeRe = /(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|credit(?:s)?|end|next|join)/i;
+  var junkRe = /(?:page-\d+-999-|page-0001-000-|(?:^|[/_-])(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|credit(?:s)?|donate|donasi|telegram|discord|whatsapp|wa)(?:[._-]|$))/i;
   var seen = {};
   var out = [];
   for (var i = 0; i < list.length; i++) {
@@ -11,18 +10,9 @@ window.__FAHMZY_CLEAN_PAGES__ = window.__FAHMZY_CLEAN_PAGES__ || function (list)
     seen[u] = true;
     out.push(u);
   }
-  if (out.length > 2) {
-    if (edgeRe.test(out[0])) out.shift();
-    if (out.length > 1 && edgeRe.test(out[out.length - 1])) out.pop();
-  }
   return out;
 };
-window.__FAHMZY_IMG_LOAD__ = window.__FAHMZY_IMG_LOAD__ || function (img, isEdge) {
-  if (!img) return;
-  if (isEdge && img.naturalWidth > 0 && img.naturalHeight > 0 && img.naturalWidth >= img.naturalHeight) {
-    img.remove();
-  }
-};
+window.__FAHMZY_IMG_LOAD__ = window.__FAHMZY_IMG_LOAD__ || function () {};
 
 
 window.__FAHMZY_IMG_ERR__ = function (img) {
@@ -4880,11 +4870,11 @@ function pageAuraBadge() {
   }
 
   async function enforce97() {
+    if (typeof S === "object" && S && Array.isArray(S.series) && S.series.length > 0) return;
     var list97 = await loadLocal97();
     if (!list97.length) return;
     if (typeof S === "object" && S) {
-      // Hanya timpa jika jumlah series bukan 97 atau kosong
-      if (!Array.isArray(S.series) || S.series.length !== list97.length) {
+      if (!Array.isArray(S.series) || !S.series.length) {
         S.series = list97.slice();
         window.ALL_SERIES = list97.slice();
         if (typeof render === "function") {

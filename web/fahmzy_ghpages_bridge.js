@@ -179,39 +179,66 @@
       var items = await Promise.all(folders.map(async function (fld) {
         var files = byFolder[fld];
         var cov = files.find(function (f) { return /^label\/cover\./i.test(f); }) ||
-                  files.find(function (f) { return /^label\/.+\.(jpg|jpeg|png|webp)$/i.test(f); }) ||
-                  files.find(function (f) { return /\.(jpg|jpeg|png|webp)$/i.test(f) && f.indexOf("/") === -1; }) || "";
+                  files.find(function (f) { return /^label\/.+\.(jpg|jpeg|png|gif|webp)$/i.test(f); }) ||
+                  files.find(function (f) { return /\.(jpg|jpeg|png|gif|webp)$/i.test(f) && f.indexOf("/") === -1; }) || "";
         var infoFile = files.find(function (f) { return /^kode\/info\.json$/i.test(f); });
         var infoData = {};
         if (infoFile) {
           try {
-            var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(infoFile));
+            var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(infoFile), { cache: "no-store" });
             if (ir.ok) infoData = await ir.json();
           } catch (e) {}
         }
 
+        function resolveChapterPages(rawPages, cpFolder, fallbackList) {
+          var list = Array.isArray(rawPages) ? rawPages.slice().filter(Boolean) : [];
+          var cpEnc = encodeURIComponent(String(cpFolder || "cp1"));
+          var mapped = list.map(function (p) {
+            var s = String(p == null ? "" : p).trim();
+            if (!s) return "";
+            if (/^(https?:)?\/\//i.test(s) || s.indexOf("data:") === 0) return s;
+            if (s.indexOf("/repo-api/") === 0 || s.indexOf("/Fahmzy-manga/repo-api/") === 0) {
+              return RAW_API + s.replace(/^(\/Fahmzy-manga)?\/repo-api/, "");
+            }
+            var rel = s.replace(/^\/?api\//, "").replace(/^\.\//, "");
+            if (rel.indexOf("komik/") === 0) {
+              return RAW_API + "/" + encodeRelPath(rel);
+            }
+            if (rel.indexOf("Chapter/") === 0 || rel.indexOf("chapter/") === 0) {
+              return RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(rel);
+            }
+            return RAW_API + "/komik/" + encodeRelPath(fld) + "/Chapter/" + cpEnc + "/" + encodeURIComponent(rel);
+          }).filter(Boolean);
+          if (mapped.length) return mapped;
+          return Array.isArray(fallbackList) ? fallbackList.slice() : [];
+        }
+
         var chapFilesMap = {};
         files.forEach(function (f) {
-          var m = f.match(/^chapter\/(cp[0-9]+(?:\.[0-9]+)?)\/(.+\.(?:jpg|jpeg|png|webp))$/i);
+          var m = f.match(/^(?:Chapter|chapter)\/(cp[0-9]+(?:\.[0-9]+)?)\/(.+\.(?:jpg|jpeg|png|gif|webp))$/i);
           if (m) {
             var cpKey = m[1].toLowerCase();
             if (!chapFilesMap[cpKey]) chapFilesMap[cpKey] = [];
             chapFilesMap[cpKey].push(RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(f));
           }
         });
-        Object.keys(chapFilesMap).forEach(function (k) { chapFilesMap[k].sort(); });
+        Object.keys(chapFilesMap).forEach(function (k) {
+          chapFilesMap[k].sort(function (a, b) {
+            return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+          });
+        });
 
         var chapters = [];
         if (Array.isArray(infoData.chapters) && infoData.chapters.length > 0) {
           chapters = infoData.chapters.map(function (c, idx) {
-            var cpFolder = String(c.folder || ("cp" + (c.chapter_number || (idx + 1)))).trim();
+            var num = c.chapter_number != null ? c.chapter_number : (idx + 1);
+            var cpFolder = String(c.folder || ("cp" + num)).trim();
             var cpKey = cpFolder.toLowerCase();
             var rawPageList = Array.isArray(c.pages) && c.pages.length ? c.pages : (Array.isArray(c.images) && c.images.length ? c.images : null);
-            var imgs = normalizeChapterPages(rawPageList, fld, cpFolder, chapFilesMap[cpKey] || []);
-            var num = c.chapter_number != null ? c.chapter_number : (idx + 1);
+            var imgs = resolveChapterPages(rawPageList, cpFolder, chapFilesMap[cpKey] || []);
             return Object.assign({}, c, {
-              id: slug + "-" + cpKey,
-              chapter_id: slug + "-" + cpKey,
+              id: cpKey,
+              chapter_id: c.chapter_id || cpKey,
               chapter_number: num,
               ch: num,
               num: num,
