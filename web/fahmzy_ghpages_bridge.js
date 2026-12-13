@@ -137,6 +137,22 @@
     return trimEdgePages(fallbackList || []);
   }
 
+  function fetchJsonSafe(url) {
+    return fetch(url, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  function loadMangaInfoJson(folderName, titleFallback) {
+    var fld = String(folderName || titleFallback || "").trim();
+    if (!fld) return Promise.resolve(null);
+    var url = RAW_API + "/komik/" + encodeRelPath(fld) + "/kode/info.json";
+    return fetchJsonSafe(url).then(function (data) {
+      if (!data || typeof data !== "object") return null;
+      return data;
+    });
+  }
+
   function buildIndexFromGitHub() {
     if (cachedIndexPromise) return cachedIndexPromise;
     cachedIndexPromise = (async function () {
