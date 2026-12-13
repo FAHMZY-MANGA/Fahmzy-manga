@@ -7,3 +7,9 @@ server.log
 __pycache__/
 *.pyc
 .DS_Store
+api/border/
+*.bak
+*.bak_*
+nohup.out
+_arsip_proyek/
+_backup_sebelum_rapi/
