@@ -553,6 +553,8 @@ function fzRenderFrameOverlay(container, frameObj) {
       if (Array.isArray(d)) list = d;
       else if (d) { list = d.series || d.komik || d.items || d.data || []; if (d.profile_image) S.profile = img(d.profile_image); }
       S.series = list.map(norm).filter(function (s) {
+        if (!s || !s.title || /shinigami\s*rank/i.test(s.title)) return false;
+        if (!s.folder) return false;
         if (!s || !s.id || !s.title || !s.folder) return false;
         var cov = String(s.cover || '');
         if (cov && /^https?:\/\//i.test(cov) && cov.indexOf('storefahmzy7-os/fahmzy-manga-api') === -1) return false;

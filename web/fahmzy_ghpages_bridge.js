@@ -1,5 +1,11 @@
 /* === FAHMZY GITHUB PAGES FULL RUNTIME BRIDGE === */
 (function () {
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (/catalog|series|manga_cache|shngm/i.test(k)) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+
   if (window.__fzGhBridgeActive) return;
   window.__fzGhBridgeActive = true;
 
