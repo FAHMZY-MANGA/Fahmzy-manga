@@ -232,7 +232,8 @@
         username: body.username || prev.username || "FahmzyReader",
         email: body.email || prev.email || "reader@fahmzy.store",
         role: "Member",
-        border: prev.border || ""
+        avatar: body.avatar || prev.avatar || "",
+        border: body.border || prev.border || ""
       }, prev, body);
       localStorage.setItem(userKey, JSON.stringify(usr));
       return jsonResponse({ ok: true, user: usr });

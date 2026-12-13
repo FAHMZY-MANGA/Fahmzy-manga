@@ -629,7 +629,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (!S.user) return '';
     return '<span class="u-badges"><span class="mbadge leg">' + cic('crown') + '</span><span class="mbadge rare">' + cic('star') + '</span></span>';
   }
-  function curAvatarUrl() { return (S.user && S.user.avatar) ? S.user.avatar : (S.profile || '/repo-api/img/fahmzy_profile.png'); }
+  function curAvatarUrl() { return (S.user && S.user.avatar) ? S.user.avatar : (S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg=='); }
   function curFrameCls() { return (S.user && S.user.frame) ? S.user.frame : 'fr-none'; }
   function renderNameFrameChip(frameCls) {
     if (!frameCls || frameCls === 'fr-none') return '';
@@ -686,7 +686,7 @@ function fzRenderFrameOverlay(container, frameObj) {
 
   function footerBlock() {
     return '<div class="prof-footer">' +
-      '<div class="pf-brand"><img src="' + esc(S.profile || '/repo-api/img/fahmzy_profile.png') + '" alt="" onerror="this.style.display=\'none\'">' +
+      '<div class="pf-brand"><img src="' + esc(S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==') + '" alt="" onerror="this.style.display=\'none\'">' +
       '<div><b>FAHMZY MANGA</b>' + WAVE + '</div></div>' +
       '<p class="pf-desc">Baca manga, manhwa, dan manhua terbaru. Simpan bacaan di Pustaka dan ngobrol bareng di Komunitas.</p>' +
       '<div class="pf-cols">' +
@@ -1000,7 +1000,7 @@ function card(s, i) {
 
   function openBannerModal() {
     if (!S.user) return;
-    var bn = S.draftBanner || S.user.banner || S.profile || '/repo-api/img/fahmzy_profile.png';
+    var bn = S.draftBanner || S.user.banner || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
     var h = '<div class="box"><div class="sec"><span class="pill">Atur banner profil</span><button class="pf-link" style="width:auto" data-act="close-sheet">Tutup</button></div>' +
       '<p class="mute" style="margin-top:0">Pakai slider buat zoom dan atur posisi vertikal banner profil kamu.</p>' +
       '<div class="crop-box"><img id="bnImg" src="' + esc(bn) + '" style="transform:scale(' + S.bannerZoom + ');object-position:50% ' + S.bannerY + '%" alt=""></div>' +
@@ -1169,7 +1169,7 @@ function card(s, i) {
   function pageLeaderboard() {
     if (!S.lbLoaded && !S.lbLoading) loadLeaderboardData();
     var rawList = Array.isArray(S.lbUsers) ? S.lbUsers.slice() : [];
-    var defAva = S.profile || '/repo-api/img/fahmzy_profile.png';
+    var defAva = S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
 
     if (S.user) {
       var foundMe = false;
@@ -1292,7 +1292,7 @@ function card(s, i) {
   }
 
   function renderOnboarding() {
-    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || '/repo-api/img/fahmzy_profile.png';
+    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
     var h = '<div class="wrap page-anim"><div class="ob-top"><b>FAHMZY ID</b><span>Langkah ' + step + ' dari 4</span></div>' +
       '<div class="ob-bars">' + [1, 2, 3, 4].map(function (i) { return '<div class="ob-bar ' + (i <= step ? 'on' : '') + '"></div>'; }).join('') + '</div>';
     if (step === 1) {
@@ -1431,7 +1431,7 @@ function pageAuraBadge() {
   function pageLeaderboard() {
     if (!S.lbLoaded && !S.lbLoading) loadLeaderboardData();
     var rawList = Array.isArray(S.lbUsers) ? S.lbUsers.slice() : [];
-    var defAva = S.profile || '/repo-api/img/fahmzy_profile.png';
+    var defAva = S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
 
     if (S.user) {
       var foundMe = false;
@@ -1554,7 +1554,7 @@ function pageAuraBadge() {
   }
 
   function renderOnboarding() {
-    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || '/repo-api/img/fahmzy_profile.png';
+    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
     var h = '<div class="wrap page-anim"><div class="ob-top"><b>FAHMZY ID</b><span>Langkah ' + step + ' dari 4</span></div>' +
       '<div class="ob-bars">' + [1, 2, 3, 4].map(function (i) { return '<div class="ob-bar ' + (i <= step ? 'on' : '') + '"></div>'; }).join('') + '</div>';
     if (step === 1) {
@@ -1693,7 +1693,7 @@ function pageAuraBadge() {
   function pageLeaderboard() {
     if (!S.lbLoaded && !S.lbLoading) loadLeaderboardData();
     var rawList = Array.isArray(S.lbUsers) ? S.lbUsers.slice() : [];
-    var defAva = S.profile || '/repo-api/img/fahmzy_profile.png';
+    var defAva = S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
 
     if (S.user) {
       var foundMe = false;
@@ -1816,7 +1816,7 @@ function pageAuraBadge() {
   }
 
   function renderOnboarding() {
-    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || '/repo-api/img/fahmzy_profile.png';
+    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
     var h = '<div class="wrap page-anim"><div class="ob-top"><b>FAHMZY ID</b><span>Langkah ' + step + ' dari 4</span></div>' +
       '<div class="ob-bars">' + [1, 2, 3, 4].map(function (i) { return '<div class="ob-bar ' + (i <= step ? 'on' : '') + '"></div>'; }).join('') + '</div>';
     if (step === 1) {
@@ -1955,7 +1955,7 @@ function pageAuraBadge() {
   function pageLeaderboard() {
     if (!S.lbLoaded && !S.lbLoading) loadLeaderboardData();
     var rawList = Array.isArray(S.lbUsers) ? S.lbUsers.slice() : [];
-    var defAva = S.profile || '/repo-api/img/fahmzy_profile.png';
+    var defAva = S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
 
     if (S.user) {
       var foundMe = false;
@@ -2078,7 +2078,7 @@ function pageAuraBadge() {
   }
 
   function renderOnboarding() {
-    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || '/repo-api/img/fahmzy_profile.png';
+    var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
     var h = '<div class="wrap page-anim"><div class="ob-top"><b>FAHMZY ID</b><span>Langkah ' + step + ' dari 4</span></div>' +
       '<div class="ob-bars">' + [1, 2, 3, 4].map(function (i) { return '<div class="ob-bar ' + (i <= step ? 'on' : '') + '"></div>'; }).join('') + '</div>';
     if (step === 1) {
@@ -2767,7 +2767,7 @@ function pageAuraBadge() {
       sheet.hidden = true; return render();
     }
     if (act === 'open-bnm') {
-      S.draftBanner = (S.user && S.user.banner) || S.profile || '/repo-api/img/fahmzy_profile.png';
+      S.draftBanner = (S.user && S.user.banner) || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
       S.bannerZoom = (S.user && S.user.bannerZoom) || 1;
       S.bannerY = (S.user && S.user.bannerY != null) ? S.user.bannerY : 50;
       return openBannerModal();

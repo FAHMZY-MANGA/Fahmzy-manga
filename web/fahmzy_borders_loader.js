@@ -39,7 +39,11 @@
   function toLocalBorder(u) {
     if (!u) return "";
     const fname = u.split("/").pop().split("?")[0];
-    return fname ? "/api/border/" + fname : u;
+    if (!fname) return u;
+    const isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0;
+    return isGh
+      ? "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/" + fname
+      : "/api/border/" + fname;
   }
 
   async function fetchCatalog() {
@@ -394,8 +398,6 @@
   }
 
   async function mountSafe() {
-      document.querySelectorAll('.fz-av-overlay').forEach(function (el) { el.remove(); });
-      return;
     await fetchCatalog();
     const count = Math.max(0, catalog.length - 1);
     if (count > 0) {
@@ -429,7 +431,12 @@
     syncAvatars(selected);
   }
 
-  function scheduleSync() {}
+  function scheduleSync() {
+    clearTimeout(obsTimer);
+    obsTimer = setTimeout(() => {
+      syncAvatars(selected);
+    }, 80);
+  }
 
   document.addEventListener(
     "click",
@@ -456,6 +463,11 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     injectCss();
-    document.querySelectorAll(".fz-av-overlay").forEach((el) => el.remove());
+    selected = loadSaved();
+    syncAvatars(selected);
+    setTimeout(() => syncAvatars(selected), 250);
+    setTimeout(() => syncAvatars(selected), 800);
+    const mo = new MutationObserver(() => scheduleSync());
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
   });
 })();
