@@ -97,12 +97,18 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
       } else if (url.indexOf("/Fahmzy-manga/repo-api/") === 0) {
         url = rawApiBase + url.slice("/Fahmzy-manga/repo-api".length);
         input = url;
+      } else if (/^\/?(Fahmzy-manga\/)?api\/(komik|catalog|list|home|index)/i.test(url)) {
+        input = "./fahmzy_local_catalog.json";
       }
-      return origFetch(input, init);
+      return origFetch(input, init).then(function (resp) {
+        if (!resp.ok && /fahmzy_local_catalog\.json/.test(String(input))) {
+          return origFetch(rawApiBase + "/index.json", init);
+        }
+        return resp;
+      });
     };
   }
 })();
-
 
 /* === FAHMZY BK3D LOADING CONTROLLER === */
 (function () {
@@ -5125,5 +5131,131 @@ function pageAuraBadge() {
     document.addEventListener("DOMContentLoaded", loadCatalogOnce, { once: true });
   } else {
     loadCatalogOnce();
+  }
+})();
+
+
+/* === FAHMZY CLIENT CHAPTER FALLBACK (REPO RAW -> SHINIGAMI API) === */
+(function () {
+  if (window.__fzChapterFallbackBound) return;
+  window.__fzChapterFallbackBound = true;
+  var RAW_BASE = "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/komik";
+  var SHINI_API = "https://api.shinigami.io/v1";
+
+  function extractPanelsFromDetail(jsonObj) {
+    var d = (jsonObj && (jsonObj.data || jsonObj)) || {};
+    var ch = (d && (d.chapter || d)) || {};
+    var baseUrl = String(d.base_url || ch.base_url || d.cdn_url || "https://delivery.shinigami.asia").replace(/\/+$/, "");
+    var prefix = String(ch.path || d.path || "").replace(/^\/+|\/+$/g, "");
+    var rawList = ch.data || ch.images || ch.pages || d.images || [];
+    if (!Array.isArray(rawList)) return [];
+    return rawList.map(function (it) {
+      var u = typeof it === "string" ? it : (it && (it.url || it.image || it.src) || "");
+      u = String(u || "").trim();
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) {
+        u = (prefix && u.indexOf(prefix) !== 0)
+          ? (baseUrl + "/" + prefix + "/" + u.replace(/^\/+/, ""))
+          : (baseUrl + "/" + u.replace(/^\/+/, ""));
+      }
+      if (/page-\d+-999-|page-0001-000-|\.gif(\?|$)/i.test(u)) return "";
+      return u;
+    }).filter(Boolean);
+  }
+
+  async function resolveChapterPages() {
+    var pagesBox = document.getElementById("pages");
+    if (!pagesBox) return;
+    var emptyEl = pagesBox.querySelector(".empty");
+    if (!emptyEl) return;
+
+    var curS = (typeof S !== "undefined" && (S.curSeries || S.series || S.activeSeries)) || {};
+    var curC = (typeof S !== "undefined" && (S.curChapter || S.chapter || S.activeChapter)) || {};
+    var pathMatch = location.pathname.match(/\/chapter\/([^/?#]+)(?:\/([^/?#]+))?/i);
+    var seg1 = pathMatch && pathMatch[1] ? decodeURIComponent(pathMatch[1]) : "";
+    var seg2 = pathMatch && pathMatch[2] ? decodeURIComponent(pathMatch[2]) : "";
+    var mangaId = curS.manga_id || curS.mangaId || curC.manga_id || (seg2 ? seg1 : "");
+    var chapterId = curC.chapter_id || curC.id || (seg2 || seg1) || "";
+    var routeId = seg2 || seg1 || "";
+    var folderTitle = curS.folder || curS.title || "";
+    var chNum = curC.chapter_number || curC.number || "";
+
+    emptyEl.textContent = "Memuat halaman chapter...";
+
+    // 1. Coba ambil dari repo fahmzy-manga-api jika folder & nomor chapter diketahui
+    if (folderTitle && chNum !== "") {
+      var chSlug = "cp" + String(chNum).replace(/\./g, "_");
+      var rawJsonUrl = RAW_BASE + "/" + encodeURIComponent(folderTitle) + "/kode/" + encodeURIComponent(chSlug) + ".json";
+      try {
+        var r1 = await fetch(rawJsonUrl);
+        if (r1.ok) {
+          var j1 = await r1.json();
+          var repoPages = Array.isArray(j1.pages) ? j1.pages.map(function (p) {
+            return /^https?:\/\//i.test(p) ? p : ("https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/" + String(p).replace(/^\/+/, ""));
+          }) : [];
+          if (repoPages.length) {
+            renderFallbackPages(pagesBox, repoPages);
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 2. Fallback ke Shinigami API berdasarkan chapter_id atau daftar chapter manga_id
+    try {
+      var targetCid = chapterId;
+      if (!targetCid && mangaId) {
+        var listResp = await fetch(SHINI_API + "/chapter/" + encodeURIComponent(mangaId) + "/list?limit=100&sort_by=chapter_number&sort_order=asc");
+        if (listResp.ok) {
+          var listJson = await listResp.json();
+          var arr = listJson.data || [];
+          if (arr.length) {
+            var picked = arr.find(function (x) {
+              return String(x.chapter_id || x.id) === String(routeId) ||
+                (chNum !== "" && Number(x.chapter_number) === Number(chNum));
+            }) || arr[0];
+            targetCid = picked && (picked.chapter_id || picked.id);
+          }
+        }
+      }
+      if (targetCid) {
+        var detResp = await fetch(SHINI_API + "/chapter/detail/" + encodeURIComponent(targetCid));
+        if (detResp.ok) {
+          var detJson = await detResp.json();
+          var panels = extractPanelsFromDetail(detJson);
+          if (panels.length) {
+            renderFallbackPages(pagesBox, panels);
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
+      document.getElementById("pages").querySelector(".empty").textContent = "Halaman chapter ini belum ada.";
+    }
+  }
+
+  function renderFallbackPages(pagesBox, arr) {
+    var clean = (typeof window.__FAHMZY_CLEAN_PAGES__ === "function") ? window.__FAHMZY_CLEAN_PAGES__(arr) : arr;
+    if (!clean || !clean.length) return;
+    pagesBox.innerHTML = clean.map(function (u, idx) {
+      var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0;
+      return '<img onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" ' +
+        'onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" ' +
+        'src="' + String(u).replace(/"/g, "&quot;") + '" ' +
+        'loading="' + (idx < 6 ? "eager" : "lazy") + '" alt="">';
+    }).join("");
+  }
+
+  var obs = new MutationObserver(function () {
+    var pBox = document.getElementById("pages");
+    if (pBox && pBox.querySelector(".empty") && !pBox.dataset.fzFallbackTried) {
+      pBox.dataset.fzFallbackTried = "1";
+      resolveChapterPages();
+    }
+  });
+  if (document.documentElement) {
+    obs.observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
