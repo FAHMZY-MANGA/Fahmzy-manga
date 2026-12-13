@@ -1,3 +1,27 @@
+/* === FAHMZY GITHUB PAGES STATIC API SHIM === */
+(function () {
+  if (window.__fzGhPagesShim) return;
+  window.__fzGhPagesShim = true;
+  var isGhPages = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0;
+  if (!isGhPages) return;
+  window.__FZ_BASE_PATH = "/Fahmzy-manga";
+  var rawApiBase = "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api";
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  if (origFetch) {
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+      if (url.indexOf("/repo-api/") === 0) {
+        url = rawApiBase + url.slice("/repo-api".length);
+        input = url;
+      } else if (url.indexOf("/Fahmzy-manga/repo-api/") === 0) {
+        url = rawApiBase + url.slice("/Fahmzy-manga/repo-api".length);
+        input = url;
+      }
+      return origFetch(input, init);
+    };
+  }
+})();
+
 
 /* === FAHMZY BK3D LOADING CONTROLLER === */
 (function () {
