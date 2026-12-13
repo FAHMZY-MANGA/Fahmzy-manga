@@ -8,7 +8,7 @@ window.__FAHMZY_IMG_ERR__ = function (img) {
 
 window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   try {
-    var r = await fetch("./fahmzy_local_catalog.json?v=gh74", { cache: "no-store" });
+    var r = await fetch("./fahmzy_local_catalog.json?v=gh75", { cache: "no-store" });
     if (!r.ok) return [];
     var d = await r.json();
     return Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : []);
@@ -4824,36 +4824,53 @@ function pageAuraBadge() {
 })();
 
 
+
+
 /* FAHMZY_FORCE_97_OVERRIDE_START */
 (function () {
-  async function syncCatalog97() {
-    try {
-      var res = await fetch("./fahmzy_local_catalog.json?v=gh74", { cache: "no-store" });
-      if (!res.ok) return;
-      var payload = await res.json();
-      var items = Array.isArray(payload) ? payload : (Array.isArray(payload && payload.items) ? payload.items : []);
-      if (!items.length) return;
+  var CACHED_97 = null;
 
-      if (typeof S === "object" && S) {
-        var normList = (typeof norm === "function")
-          ? items.map(norm).filter(function (x) { return x && x.title; })
-          : items;
-        S.series = normList;
-        window.ALL_SERIES = normList;
+  async function loadLocal97() {
+    if (Array.isArray(CACHED_97) && CACHED_97.length) return CACHED_97;
+    try {
+      var res = await fetch("./fahmzy_local_catalog.json?v=gh75", { cache: "no-store" });
+      if (!res.ok) return [];
+      var payload = await res.json();
+      var raw = Array.isArray(payload) ? payload : (Array.isArray(payload && payload.items) ? payload.items : []);
+      var mapped = (typeof norm === "function")
+        ? raw.map(norm).filter(function (x) { return x && x.title; })
+        : raw;
+      if (mapped.length) CACHED_97 = mapped;
+      return mapped;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function enforce97() {
+    var list97 = await loadLocal97();
+    if (!list97.length) return;
+    if (typeof S === "object" && S) {
+      // Hanya timpa jika jumlah series bukan 97 atau kosong
+      if (!Array.isArray(S.series) || S.series.length !== list97.length) {
+        S.series = list97.slice();
+        window.ALL_SERIES = list97.slice();
         if (typeof render === "function") {
           render();
         }
       }
-    } catch (err) {}
+    }
   }
 
   if (document.readyState === "complete" || document.readyState === "interactive") {
-    setTimeout(syncCatalog97, 250);
-    setTimeout(syncCatalog97, 1200);
+    enforce97();
+    setTimeout(enforce97, 400);
+    setTimeout(enforce97, 1500);
   } else {
     window.addEventListener("DOMContentLoaded", function () {
-      setTimeout(syncCatalog97, 250);
-      setTimeout(syncCatalog97, 1200);
+      enforce97();
+      setTimeout(enforce97, 400);
+      setTimeout(enforce97, 1500);
     });
   }
 })();
