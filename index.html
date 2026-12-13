@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>FAHMZY MANGA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./web/fahmzy.css?v=gh87">
+  <style>html,body{background:#0d0e11;color:#f2efe8;margin:0}</style>
+  <script>
+  (function(){
+    function showErr(msg){
+      var b = document.body || document.documentElement;
+      var d = document.getElementById('__fh_err');
+      if(!d){
+        d = document.createElement('pre');
+        d.id = '__fh_err';
+        d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#1c0b0b;color:#ff8080;border:1px solid #f44;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:11px;max-height:45vh;overflow:auto';
+        b.appendChild(d);
+      }
+      d.textContent += msg + '\n';
+    }
+    window.addEventListener('error', function(e){ showErr('ERR: ' + (e.message||e) + ' @ ' + (e.filename||'') + ':' + (e.lineno||'')); });
+    window.addEventListener('unhandledrejection', function(e){ showErr('PROMISE: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+  })();
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div class="sheet" id="sheet" hidden></div>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="./web/fahmzy_ghpages_bridge.js?v=gh87"></script>
+  <script src="./web/fahmzy.js?v=gh87"></script>
+  <script src="./web/fahmzy_borders_loader.js?v=gh87" defer></script>
+</body>
+</html>
