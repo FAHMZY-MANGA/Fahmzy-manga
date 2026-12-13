@@ -1,4 +1,30 @@
 
+window.__FAHMZY_CLEAN_PAGES__ = window.__FAHMZY_CLEAN_PAGES__ || function (list) {
+  if (!Array.isArray(list)) return [];
+  var junkRe = /(?:page-\d+-999-|page-0001-000-|\.gif(?:\?|$)|(?:^|[/_-])(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|credit(?:s)?|donate|donasi|telegram|discord|whatsapp|wa)(?:[._-]|$))/i;
+  var edgeRe = /(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|credit(?:s)?|end|next|join)/i;
+  var seen = {};
+  var out = [];
+  for (var i = 0; i < list.length; i++) {
+    var u = typeof list[i] === "string" ? list[i].trim() : String((list[i] && (list[i].url || list[i].src || list[i].image)) || "").trim();
+    if (!u || seen[u] || junkRe.test(u)) continue;
+    seen[u] = true;
+    out.push(u);
+  }
+  if (out.length > 2) {
+    if (edgeRe.test(out[0])) out.shift();
+    if (out.length > 1 && edgeRe.test(out[out.length - 1])) out.pop();
+  }
+  return out;
+};
+window.__FAHMZY_IMG_LOAD__ = window.__FAHMZY_IMG_LOAD__ || function (img, isEdge) {
+  if (!img) return;
+  if (isEdge && img.naturalWidth > 0 && img.naturalHeight > 0 && img.naturalWidth >= img.naturalHeight) {
+    img.remove();
+  }
+};
+
+
 window.__FAHMZY_IMG_ERR__ = function (img) {
   if (!img || img.dataset.fhErr) return;
   img.dataset.fhErr = "1";
@@ -635,11 +661,11 @@ function fzRenderFrameOverlay(container, frameObj) {
     return a;
   }
   function pagesOf(s, c) {
-    if (c.pages && c.pages.length) return Promise.resolve(c.pages);
+    if (c.pages && c.pages.length) return Promise.resolve(window.__FAHMZY_CLEAN_PAGES__(c.pages));
     var fld = encodeURIComponent(s.folder || s.title);
     var cpFile = c.folder || (/^cp\d+$/i.test(String(c.id)) ? c.id : ('cp' + (c.no || 1)));
     return fj('komik/' + fld + '/kode/' + encodeURIComponent(cpFile) + '.json').then(function (d) {
-      if (d && Array.isArray(d.pages) && d.pages.length) { c.pages = d.pages; return d.pages; }
+      if (d && Array.isArray(d.pages) && d.pages.length) { c.pages = window.__FAHMZY_CLEAN_PAGES__(d.pages); return d.pages; }
       return [];
     });
   }
@@ -2559,7 +2585,7 @@ function pageAuraBadge() {
         window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer) };
         var isNarrow = S.narrow || S.prefs.pageWidth === 'fit';
         return '<div class="rbar"><button class="ib" data-act="back-series" data-v="' + esc(s.id) + '" aria-label="Kembali">' + ic('back') + '</button><div class="tl"><b>' + esc(s.title) + '</b><span>' + esc(c.title) + '</span></div></div>' +
-          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? pg.map(function (u) { return '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="lazy" alt="">'; }).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
+          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="lazy" alt="">'; }); })(pg).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
           '<div class="tbar"><button data-act="rprev"' + (older ? '' : ' disabled') + '>' + ic('prev') + '<span>Lalu</span></button><button data-act="rlist">' + ic('list') + '<span>Chapter</span></button>' +
           '<button data-act="rauto" class="' + (auto ? 'on' : '') + '" id="autob">' + ic(auto ? 'pause' : 'play') + '<span>Auto</span></button><button data-act="rmode" class="' + (isNarrow ? 'on' : '') + '">' + ic('sliders') + '<span>Mode</span></button>' +
           '<button data-act="rnext"' + (newer ? '' : ' disabled') + '>' + ic('next') + '<span>Lanjut</span></button></div>';
