@@ -1,24 +1,16 @@
 /* === FAHMZY GITHUB PAGES FULL RUNTIME BRIDGE === */
 (function () {
   try {
-    var LOCAL_CAT_URL = "./fahmzy_local_catalog.json?v=gh68";
     var origFetch = window.fetch;
     if (typeof origFetch === "function") {
       window.fetch = function (input, init) {
         var u = typeof input === "string" ? input : (input && input.url) || "";
-        if (/(?:api\/index\.json|api\/komik\/index\.json|catalog\.json)/i.test(u)) {
-          return origFetch(LOCAL_CAT_URL, init).then(function (res) {
-            return res.clone().json().then(function (data) {
-              var arr = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
-              var payload = { ok: true, total: arr.length, items: arr };
-              return new Response(JSON.stringify(payload), {
-                status: 200,
-                headers: { "Content-Type": "application/json" }
-              });
-            });
-          }).catch(function () {
-            return origFetch(input, init);
-          });
+        if (/api\/index\.json/i.test(u)) {
+          var target = "./fahmzy_local_catalog.json?v=gh69";
+          if (typeof input === "string") {
+            return origFetch(target, init);
+          }
+          return origFetch(new Request(target, input), init);
         }
         return origFetch(input, init);
       };
