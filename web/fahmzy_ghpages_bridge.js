@@ -1,23 +1,6 @@
 /* === FAHMZY GITHUB PAGES FULL RUNTIME BRIDGE === */
 (function () {
   try {
-    var origFetch = window.fetch;
-    if (typeof origFetch === "function") {
-      window.fetch = function (input, init) {
-        var u = typeof input === "string" ? input : (input && input.url) || "";
-        if (/api\/index\.json/i.test(u)) {
-          var target = "./fahmzy_local_catalog.json?v=gh69";
-          if (typeof input === "string") {
-            return origFetch(target, init);
-          }
-          return origFetch(new Request(target, input), init);
-        }
-        return origFetch(input, init);
-      };
-    }
-  } catch (e) {}
-
-  try {
     Object.keys(localStorage).forEach(function (k) {
       if (/catalog|series|manga_cache|shngm/i.test(k)) localStorage.removeItem(k);
     });

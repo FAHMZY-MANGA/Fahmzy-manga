@@ -1,3 +1,15 @@
+
+window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
+  try {
+    var r = await fetch("./fahmzy_local_catalog.json?v=gh70", { cache: "no-store" });
+    if (!r.ok) return [];
+    var d = await r.json();
+    return Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : []);
+  } catch (e) {
+    return [];
+  }
+};
+
 /* === FAHMZY GITHUB PAGES STATIC API SHIM === */
 (function () {
   if (window.__fzGhPagesShim) return;
