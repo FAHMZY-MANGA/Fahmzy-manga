@@ -552,10 +552,15 @@ function fzRenderFrameOverlay(container, frameObj) {
       var list = [];
       if (Array.isArray(d)) list = d;
       else if (d) { list = d.series || d.komik || d.items || d.data || []; if (d.profile_image) S.profile = img(d.profile_image); }
-      S.series = list.map(norm).filter(function (s) { return s.id && s.title; });
+      S.series = list.map(norm).filter(function (s) {
+        if (!s || !s.id || !s.title || !s.folder) return false;
+        var cov = String(s.cover || '');
+        if (cov && /^https?:\/\//i.test(cov) && cov.indexOf('storefahmzy7-os/fahmzy-manga-api') === -1) return false;
+        return true;
+      });
       markNewReleases(S.series);
       S.loaded = true;
-      setTimeout(hydrateMissingSeries, 50);
+      /* strict github api/komik only */
     });
   }
   function detail(s) {
@@ -711,7 +716,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (r.indexOf('china') >= 0 || r === 'cn' || r === 'zh' || r === 'tw' || r === 'hk' || k.indexOf('manhua') >= 0) return 'CN';
     return 'KR';
   }
-  function hydrateMissingSeries() {
+  function hydrateMissingSeries() { return;
     var missing = (S.series || []).filter(function (s) { return !s._hydrated && (!s.total_chapters || !s.region); });
     if (!missing.length) return;
     var idx = 0;

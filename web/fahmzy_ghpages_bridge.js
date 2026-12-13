@@ -30,10 +30,7 @@
       var rel = clean.slice("/repo-api/".length).split("?")[0];
       return RAW_API + "/" + encodeRelPath(rel);
     }
-    if (clean.indexOf("/shngm-img/") === 0) {
-      var enc = clean.slice("/shngm-img/".length);
-      try { return decodeURIComponent(enc); } catch (e) { return enc; }
-    }
+    if (clean.indexOf("/shngm-img/") === 0) return "";
     return url;
   }
 
@@ -98,10 +95,12 @@
 
   function cleanCatalogItems(arr) {
     return (Array.isArray(arr) ? arr : []).filter(function (it) {
-      if (!it || !it.title) return false;
-      var t = String(it.folder || it.title || "").trim();
-      if (/ranking/i.test(t) && (!it.chapters || it.chapters.length === 0)) return false;
-      return Boolean(it.cover) || (it.chapters && it.chapters.length > 0);
+      if (!it || !it.title || !it.folder) return false;
+      var t = String(it.folder || "").trim();
+      if (!t || /^ranking$/i.test(t)) return false;
+      var cov = String(it.cover || "");
+      if (cov && cov.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1) return false;
+      return Boolean(cov) || (it.chapters && it.chapters.length > 0);
     });
   }
 
@@ -324,6 +323,13 @@
         if (found) return jsonResponse(found);
         return origFetch(RAW_API + "/komik/" + encodeRelPath(decodeURIComponent(mInfo[1])) + "/kode/info.json");
       });
+    }
+
+    if (/^https?:\/\//i.test(rawUrl) &&
+        rawUrl.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1 &&
+        rawUrl.indexOf("api.github.com/repos/storefahmzy7-os/fahmzy-manga-api") === -1 &&
+        rawUrl.indexOf(location.origin) !== 0) {
+      return jsonResponse({ ok: false, items: [], data: [] }, 200);
     }
 
     return origFetch(input, init);
