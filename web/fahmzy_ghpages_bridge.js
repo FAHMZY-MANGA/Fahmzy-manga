@@ -108,15 +108,7 @@
   function buildIndexFromGitHub() {
     if (cachedIndexPromise) return cachedIndexPromise;
     cachedIndexPromise = (async function () {
-      try {
-        var rIdx = await origFetch(RAW_API + "/index.json?t=" + Date.now());
-        if (rIdx.ok) {
-          var jIdx = await rIdx.json();
-          if (jIdx && Array.isArray(jIdx.items) && jIdx.items.length > 0) {
-            return Object.assign({}, jIdx, { items: cleanCatalogItems(jIdx.items) });
-          }
-        }
-      } catch (e) {}
+      // Bangun langsung dari GitHub Tree + kode/info.json agar manga_id & Chapter/cpX selalu sinkron
 
       var rTree = await origFetch(TREE_API);
       var treeData = await rTree.json();
@@ -254,7 +246,7 @@
     var pathOnly = rawUrl.replace(/^https?:\/\/[^\/]+/, "").split("?")[0];
     if (pathOnly.indexOf(BASE + "/") === 0) pathOnly = pathOnly.slice(BASE.length);
 
-    if (pathOnly === "/repo-api/index.json" || pathOnly === "/api/komik") {
+    if (pathOnly === "/repo-api/index.json" || pathOnly === "/api/komik" || pathOnly === "/index.json") {
       var idx = await buildIndexFromGitHub();
       return jsonResponse(idx);
     }
@@ -320,7 +312,7 @@
       return jsonResponse({ ok: true, posts: posts });
     }
 
-    var mInfo = path.match(/^\/repo-api\/komik\/([^/]+)\/kode\/info\.json$/i);
+    var mInfo = pathOnly.match(/^\/repo-api\/komik\/([^/]+)\/kode\/info\.json$/i);
     if (mInfo) {
       var targetFld = decodeURIComponent(mInfo[1]).toLowerCase();
       return buildIndexFromGitHub().then(function (idxData) {
