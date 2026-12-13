@@ -2699,7 +2699,15 @@ function pageAuraBadge() {
       return done(pageHome());
     });
   }
-  function go(u) { history.pushState({}, '', u); render(); }
+  function go(u) {
+    var base = /^\/Fahmzy-manga(?=\/|$)/i.test(location.pathname || '') ? '/Fahmzy-manga' : '';
+    var target = String(u || '/');
+    if (base && target.charAt(0) === '/' && target.indexOf(base) !== 0) {
+      target = base + (target === '/' ? '/' : target);
+    }
+    history.pushState({}, '', target);
+    render();
+  }
   window.addEventListener('popstate', render);
 
   var _blockClick = false;

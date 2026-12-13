@@ -150,47 +150,83 @@
           } catch (e) {}
         }
 
-        var chapMap = {};
+        var chapFilesMap = {};
         files.forEach(function (f) {
-          var m = f.match(/^(?:chapter\/)?(?:chapter|ch|cp)[_\-\s]?([0-9]+(?:\.[0-9]+)?)\/(.+\.(?:jpg|jpeg|png|webp))$/i);
+          var m = f.match(/^chapter\/(cp[0-9]+(?:\.[0-9]+)?)\/(.+\.(?:jpg|jpeg|png|webp))$/i);
           if (m) {
-            var num = m[1];
-            if (!chapMap[num]) chapMap[num] = [];
-            chapMap[num].push(RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(f));
+            var cpKey = m[1].toLowerCase();
+            if (!chapFilesMap[cpKey]) chapFilesMap[cpKey] = [];
+            chapFilesMap[cpKey].push(RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(f));
           }
         });
+        Object.keys(chapFilesMap).forEach(function (k) { chapFilesMap[k].sort(); });
 
-        var chapters = Object.keys(chapMap).sort(function (a, b) {
-          return parseFloat(a) - parseFloat(b);
-        }).map(function (num) {
-          var pages = chapMap[num].sort();
-          return {
-            id: "cp" + num,
-            ch: num,
-            num: num,
-            number: num,
-            title: "Chapter " + num,
-            pages: pages,
-            images: pages
-          };
-        });
+        var chapters = [];
+        if (Array.isArray(infoData.chapters) && infoData.chapters.length > 0) {
+          chapters = infoData.chapters.map(function (c, idx) {
+            var cpFolder = String(c.folder || ("cp" + (c.chapter_number || (idx + 1)))).trim();
+            var cpKey = cpFolder.toLowerCase();
+            var imgs = chapFilesMap[cpKey] || [];
+            var num = c.chapter_number != null ? c.chapter_number : (idx + 1);
+            return Object.assign({}, c, {
+              id: String(c.chapter_id || cpFolder),
+              chapter_id: String(c.chapter_id || cpFolder),
+              chapter_number: num,
+              ch: num,
+              num: num,
+              number: num,
+              label: c.label || ("Chapter " + num),
+              title: c.label || ("Chapter " + num),
+              folder: cpFolder,
+              total_pages: c.total_pages || imgs.length,
+              pages: imgs,
+              images: imgs
+            });
+          });
+        } else {
+          chapters = Object.keys(chapFilesMap)
+            .sort(function (a, b) {
+              return parseFloat(a.replace(/[^0-9.]/g, "")) - parseFloat(b.replace(/[^0-9.]/g, ""));
+            })
+            .map(function (cpKey) {
+              var num = parseFloat(cpKey.replace(/[^0-9.]/g, "")) || 1;
+              var imgs = chapFilesMap[cpKey];
+              return {
+                id: cpKey,
+                chapter_id: cpKey,
+                chapter_number: num,
+                ch: num,
+                num: num,
+                number: num,
+                label: "Chapter " + num,
+                title: "Chapter " + num,
+                folder: cpKey,
+                total_pages: imgs.length,
+                pages: imgs,
+                images: imgs
+              };
+            });
+        }
 
-        var title = (infoData.title || infoData.judul || fld.replace(/[-_]+/g, " ")).trim();
+        var title = String(infoData.title || infoData.judul || fld.replace(/[-_]+/g, " ")).trim();
         var slug = fld.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        var realId = String(infoData.id || infoData.uuid || infoData.manga_id || infoData.series_id || slug).trim();
+        var realId = String(infoData.manga_id || infoData.id || infoData.uuid || slug).trim();
+        var coverUrl = cov ? (RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(cov)) : "";
         return Object.assign({}, infoData, {
           id: realId,
+          manga_id: realId,
           uuid: realId,
           slug: slug,
-          folder: fld,
           title: title,
-          judul: title,
-          type: infoData.type || infoData.tipe || "Manhwa",
+          folder: fld,
+          country_id: infoData.country_id || "KR",
+          kind: infoData.kind || (infoData.country_id === "CN" ? "Manhua" : (infoData.country_id === "JP" ? "Manga" : "Manhwa")),
           status: infoData.status || "Ongoing",
-          rating: infoData.rating || "9.5",
-          synopsis: infoData.synopsis || infoData.sinopsis || "",
-          genres: infoData.genres || infoData.genre || ["Action", "Fantasy"],
-          cover: cov ? (RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(cov)) : "",
+          rating: String(infoData.rating || "8.7"),
+          synopsis: infoData.description || infoData.synopsis || "",
+          description: infoData.description || infoData.synopsis || "",
+          cover: coverUrl,
+          total_chapters: infoData.total_chapters || chapters.length,
           chapters: chapters
         });
       }));
@@ -282,6 +318,20 @@
         return jsonResponse({ ok: true, post: posts[0] });
       }
       return jsonResponse({ ok: true, posts: posts });
+    }
+
+    var mInfo = path.match(/^\/repo-api\/komik\/([^/]+)\/kode\/info\.json$/i);
+    if (mInfo) {
+      var targetFld = decodeURIComponent(mInfo[1]).toLowerCase();
+      return buildIndexFromGitHub().then(function (idxData) {
+        var found = (idxData.items || []).find(function (it) {
+          return String(it.folder || "").toLowerCase() === targetFld ||
+                 String(it.id || "").toLowerCase() === targetFld ||
+                 String(it.slug || "").toLowerCase() === targetFld;
+        });
+        if (found) return jsonResponse(found);
+        return origFetch(RAW_API + "/komik/" + encodeRelPath(decodeURIComponent(mInfo[1])) + "/kode/info.json");
+      });
     }
 
     return origFetch(input, init);
