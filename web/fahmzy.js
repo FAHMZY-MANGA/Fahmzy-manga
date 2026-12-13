@@ -340,7 +340,7 @@ function fzRenderFrameOverlay(container, frameObj) {
   ];
 
   var S = {
-    loaded: false, series: [], nav: 'home', tab: 'day', slide: 0,
+    loaded: false, series: [], nav: 'home', tab: 'rec', slide: 0,
     ctab: 'chat', croom: '', ltab: 'bm', ptab: 'bm', ntab: 'all',
     dtab: 'detail', setSub: '', faqOpen: -1, faqQ: '',
     auraTab: 'aura', badgeFilter: 'all', lbTab: 'season',
@@ -3896,8 +3896,8 @@ function pageAuraBadge() {
 
   // Deteksi ketat apakah user benar-benar sedang di tab HOME (bukan tab Komik / Pustaka / Komunitas / Profil)
   function isRealHomeTab() {
-    var path = location.pathname || '/';
-    if (path !== '/' && path !== '') return false;
+    var path = (location.pathname || '/').replace(/\/Fahmzy-manga/i, '') || '/';
+    if (path !== '/' && path !== '' && path !== '/index.html') return false;
 
     var root = document.getElementById('app');
     if (!root) return false;

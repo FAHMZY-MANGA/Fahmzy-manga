@@ -180,7 +180,12 @@
         };
       }));
 
-      return { ok: true, items: items };
+      var validItems = items.filter(function (it) {
+        if (!it || !it.title) return false;
+        if (/ranking/i.test(it.folder || it.title) && (!it.chapters || it.chapters.length === 0)) return false;
+        return Boolean(it.cover) || (it.chapters && it.chapters.length > 0);
+      });
+      return { ok: true, items: validItems };
     })();
     return cachedIndexPromise;
   }
