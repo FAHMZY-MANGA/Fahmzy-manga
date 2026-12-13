@@ -2682,9 +2682,9 @@ function pageAuraBadge() {
   }
 
   function render() {
-    var p = location.pathname, m;
+    var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/', m;
     stopAuto();
-    var done = function (html) { app.innerHTML = html; sheet.hidden = true; updateStagePhysics(0, false); if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, 0); };
+    var done = function (html) { app.innerHTML = html; sheet.hidden = true; updateStagePhysics(0, false); if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
