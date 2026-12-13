@@ -139,18 +139,20 @@
       var items = await Promise.all(folders.map(async function (fld) {
         var files = byFolder[fld];
         var cov = files.find(function (f) { return /^label\/cover\./i.test(f); }) ||
+                  files.find(function (f) { return /^label\/.+\.(jpg|jpeg|png|webp)$/i.test(f); }) ||
                   files.find(function (f) { return /\.(jpg|jpeg|png|webp)$/i.test(f) && f.indexOf("/") === -1; }) || "";
+        var infoFile = files.find(function (f) { return /^kode\/info\.json$/i.test(f); });
         var infoData = {};
-        if (files.indexOf("kode/info.json") !== -1) {
+        if (infoFile) {
           try {
-            var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(fld) + "/kode/info.json");
+            var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(infoFile));
             if (ir.ok) infoData = await ir.json();
           } catch (e) {}
         }
 
         var chapMap = {};
         files.forEach(function (f) {
-          var m = f.match(/^(?:chapter|ch|cp)[_\-\s]?([0-9]+(?:\.[0-9]+)?)\/(.+\.(?:jpg|jpeg|png|webp))$/i);
+          var m = f.match(/^(?:chapter\/)?(?:chapter|ch|cp)[_\-\s]?([0-9]+(?:\.[0-9]+)?)\/(.+\.(?:jpg|jpeg|png|webp))$/i);
           if (m) {
             var num = m[1];
             if (!chapMap[num]) chapMap[num] = [];
@@ -163,7 +165,9 @@
         }).map(function (num) {
           var pages = chapMap[num].sort();
           return {
-            id: "ch-" + num,
+            id: "cp" + num,
+            ch: num,
+            num: num,
             number: num,
             title: "Chapter " + num,
             pages: pages,
