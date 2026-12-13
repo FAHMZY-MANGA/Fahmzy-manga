@@ -340,7 +340,7 @@ function fzRenderFrameOverlay(container, frameObj) {
   ];
 
   var S = {
-    loaded: false, series: [], nav: 'home', tab: 'rec', slide: 0,
+    loaded: false, series: [], nav: 'home', tab: 'day', slide: 0,
     ctab: 'chat', croom: '', ltab: 'bm', ptab: 'bm', ntab: 'all',
     dtab: 'detail', setSub: '', faqOpen: -1, faqQ: '',
     auraTab: 'aura', badgeFilter: 'all', lbTab: 'season',
@@ -3569,6 +3569,9 @@ function pageAuraBadge() {
   }
 
   function fetchCatalogList() {
+    if (typeof S !== 'undefined' && S && Array.isArray(S.series) && S.series.length) {
+      return Promise.resolve(S.series);
+    }
     if (Array.isArray(window.ALL_SERIES) && window.ALL_SERIES.length) {
       return Promise.resolve(window.ALL_SERIES);
     }
@@ -3584,21 +3587,10 @@ function pageAuraBadge() {
 
   // Deteksi ketat apakah user benar-benar sedang di tab HOME (bukan tab Komik / Pustaka / Komunitas / Profil)
   function isRealHomeTab() {
-    var path = location.pathname || '/';
-    if (path !== '/' && path !== '') return false;
-
-    var root = document.getElementById('app');
-    if (!root) return false;
-
-    // Jika ada elemen khas halaman lain (misal heading "Daftar komik", "Pustaka", "Profil", "Forum") -> BUKAN Home
-    var txtHead = Array.from(root.querySelectorAll('h1, h2, .sec-title, .head-title')).map(function (el) {
-      return (el.textContent || '').trim().toLowerCase();
-    }).join(' | ');
-    if (/daftar komik|pustaka|bookmark|riwayat|komunitas|forum|profil/.test(txtHead)) return false;
-
-    // Home selalu memiliki hero slider / tab Rekomendasi
-    var hasHeroOrRec = root.querySelector('.hero, .carousel, .slider') || /rekomendasi|rank harian/i.test(root.textContent || '');
-    return Boolean(hasHeroOrRec);
+    if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
+    if (typeof S !== 'undefined' && S && S.q) return false;
+    var pn = (location.pathname || '/').replace(/\/Fahmzy-manga/i, '') || '/';
+    return pn === '/' || pn === '/index.html' || pn === '/home';
   }
 
   function detectComicKind(it) {
