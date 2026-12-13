@@ -534,17 +534,23 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (!u) return '';
     var s = String(u).trim();
     if (!s) return '';
-    if (/^https?:\/\//i.test(s) || s.indexOf('/repo-api/') === 0 || s.indexOf('data:') === 0) return s;
-    var rel = s.replace(/^\/?api\//, '').replace(/^\.\//, '');
+    if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0) return s;
+    var isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0;
+    if (!isGh && s.indexOf('/repo-api/') === 0) return s;
+    var rel = s.replace(/^\/repo-api\//, '').replace(/^\/?api\//, '').replace(/^\.\//, '');
     if (sCtx && rel.indexOf('komik/') !== 0 && rel.indexOf('img/') !== 0) {
-      var fld = sCtx.folder || sCtx.title;
-      var cp = (cCtx && cCtx.id) ? cCtx.id : '';
+      var fld = sCtx.folder || sCtx.title || '';
+      var cp = (cCtx && (cCtx.folder || cCtx.id)) ? (cCtx.folder || cCtx.id) : '';
       if (rel.indexOf('Chapter/') === 0 || rel.indexOf('Label/') === 0) rel = 'komik/' + fld + '/' + rel;
       else if (cp && rel.indexOf(cp + '/') === 0) rel = 'komik/' + fld + '/Chapter/' + rel;
       else if (cp) rel = 'komik/' + fld + '/Chapter/' + cp + '/' + rel;
       else rel = 'komik/' + fld + '/' + rel;
     }
-    return '/repo-api/' + rel.split('/').map(encodeURIComponent).join('/');
+    var encPath = rel.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    if (isGh) {
+      return 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/' + encPath;
+    }
+    return '/repo-api/' + encPath;
   }
 
   function normCh(c, i) {
