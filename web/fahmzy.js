@@ -2409,6 +2409,7 @@ function pageAuraBadge() {
   }
 
   function pageSeries(id) {
+    id = String(id || '').trim();
     var dec = decodeURIComponent(String(id || ""));
     var rawId = String(id || ""); var s = S.series.filter(function (x) { return String(x.folder || "").toLowerCase() === dec.toLowerCase() || encodeURIComponent(String(x.folder || "")) === rawId; })[0] || S.series.filter(function (x) { return String(x.id) === dec || String(x.id) === rawId; })[0];
     if (!s) return Promise.resolve(topBar() + '<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>' + bottomNav());

@@ -177,8 +177,10 @@
 
         var title = (infoData.title || infoData.judul || fld.replace(/[-_]+/g, " ")).trim();
         var slug = fld.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        return {
-          id: slug,
+        var realId = String(infoData.id || infoData.uuid || infoData.manga_id || infoData.series_id || slug).trim();
+        return Object.assign({}, infoData, {
+          id: realId,
+          uuid: realId,
           slug: slug,
           folder: fld,
           title: title,
@@ -190,7 +192,7 @@
           genres: infoData.genres || infoData.genre || ["Action", "Fantasy"],
           cover: cov ? (RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(cov)) : "",
           chapters: chapters
-        };
+        });
       }));
 
       var validItems = items.filter(function (it) {
