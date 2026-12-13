@@ -4822,3 +4822,39 @@ function pageAuraBadge() {
 
   window.addEventListener("load", function () { setTimeout(paintReadBadges, 120); });
 })();
+
+
+/* FAHMZY_FORCE_97_OVERRIDE_START */
+(function () {
+  async function syncCatalog97() {
+    try {
+      var res = await fetch("./fahmzy_local_catalog.json?v=gh73", { cache: "no-store" });
+      if (!res.ok) return;
+      var payload = await res.json();
+      var items = Array.isArray(payload) ? payload : (Array.isArray(payload && payload.items) ? payload.items : []);
+      if (!items.length) return;
+
+      if (typeof S === "object" && S) {
+        if (typeof norm === "function") {
+          S.series = items.map(norm).filter(function (x) { return x && x.title; });
+        } else {
+          S.series = items;
+        }
+        if (typeof render === "function") {
+          render();
+        }
+      }
+    } catch (err) {}
+  }
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    setTimeout(syncCatalog97, 250);
+    setTimeout(syncCatalog97, 1200);
+  } else {
+    window.addEventListener("DOMContentLoaded", function () {
+      setTimeout(syncCatalog97, 250);
+      setTimeout(syncCatalog97, 1200);
+    });
+  }
+})();
+/* FAHMZY_FORCE_97_OVERRIDE_END */
