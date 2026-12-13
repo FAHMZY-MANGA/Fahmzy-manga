@@ -631,7 +631,19 @@ function fzRenderFrameOverlay(container, frameObj) {
           if (!s.region && n.region) s.region = n.region;
           if (!s.kind && n.kind) s.kind = n.kind;
           if (n.chapters && n.chapters.length && (!s.chapters || !s.chapters.length || n.chapters.length >= s.chapters.length)) {
-            s.chapters = n.chapters;
+            var prevMap = {};
+            (s.chapters || []).forEach(function (oc) {
+              var k = String(oc && (oc.folder || oc.id || ('cp' + (oc.no || oc.chapter_number || '')))).toLowerCase();
+              if (k) prevMap[k] = oc;
+            });
+            s.chapters = n.chapters.map(function (nc) {
+              var k = String(nc && (nc.folder || nc.id || ('cp' + (nc.no || nc.chapter_number || '')))).toLowerCase();
+              var old = prevMap[k];
+              if (old && Array.isArray(old.pages) && old.pages.length) {
+                nc.pages = old.pages.slice();
+              }
+              return nc;
+            });
           }
           if (n.total_chapters && n.total_chapters > (s.total_chapters || 0)) {
             s.total_chapters = n.total_chapters;
