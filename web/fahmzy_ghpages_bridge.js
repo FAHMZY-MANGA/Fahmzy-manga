@@ -96,6 +96,15 @@
   var cachedIndexPromise = null;
   var origFetch = window.fetch.bind(window);
 
+  function cleanCatalogItems(arr) {
+    return (Array.isArray(arr) ? arr : []).filter(function (it) {
+      if (!it || !it.title) return false;
+      var t = String(it.folder || it.title || "").trim();
+      if (/ranking/i.test(t) && (!it.chapters || it.chapters.length === 0)) return false;
+      return Boolean(it.cover) || (it.chapters && it.chapters.length > 0);
+    });
+  }
+
   function buildIndexFromGitHub() {
     if (cachedIndexPromise) return cachedIndexPromise;
     cachedIndexPromise = (async function () {
@@ -104,7 +113,7 @@
         if (rIdx.ok) {
           var jIdx = await rIdx.json();
           if (jIdx && Array.isArray(jIdx.items) && jIdx.items.length > 0) {
-            return jIdx;
+            return Object.assign({}, jIdx, { items: cleanCatalogItems(jIdx.items) });
           }
         }
       } catch (e) {}
@@ -185,7 +194,7 @@
         if (/ranking/i.test(it.folder || it.title) && (!it.chapters || it.chapters.length === 0)) return false;
         return Boolean(it.cover) || (it.chapters && it.chapters.length > 0);
       });
-      return { ok: true, items: validItems };
+      return { ok: true, items: cleanCatalogItems(validItems) };
     })();
     return cachedIndexPromise;
   }
