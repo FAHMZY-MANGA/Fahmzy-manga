@@ -1,0 +1,268 @@
+/* === FAHMZY GITHUB PAGES FULL RUNTIME BRIDGE === */
+(function () {
+  if (window.__fzGhBridgeActive) return;
+  window.__fzGhBridgeActive = true;
+
+  var isGhPages = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0;
+  if (!isGhPages) return;
+
+  var BASE = "/Fahmzy-manga";
+  var REPO_OWNER = "storefahmzy7-os";
+  var REPO_NAME = "fahmzy-manga-api";
+  var BRANCH = "main";
+  var RAW_API = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/" + BRANCH + "/api";
+  var TREE_API = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + "?recursive=1";
+
+  function encodeRelPath(rel) {
+    return rel.split("/").map(function (seg) {
+      try { return encodeURIComponent(decodeURIComponent(seg)); }
+      catch (e) { return encodeURIComponent(seg); }
+    }).join("/");
+  }
+
+  function mapRepoUrl(url) {
+    if (!url || typeof url !== "string") return url;
+    var clean = url;
+    if (clean.indexOf(BASE + "/repo-api/") === 0) {
+      clean = "/repo-api/" + clean.slice((BASE + "/repo-api/").length);
+    }
+    if (clean.indexOf("/repo-api/") === 0) {
+      var rel = clean.slice("/repo-api/".length).split("?")[0];
+      return RAW_API + "/" + encodeRelPath(rel);
+    }
+    if (clean.indexOf("/shngm-img/") === 0) {
+      var enc = clean.slice("/shngm-img/".length);
+      try { return decodeURIComponent(enc); } catch (e) { return enc; }
+    }
+    return url;
+  }
+
+  // 1. Jaga subpath /Fahmzy-manga saat pushState / replaceState
+  var origPush = history.pushState.bind(history);
+  var origReplace = history.replaceState.bind(history);
+  function normalizeHistoryUrl(u) {
+    if (typeof u === "string" && u.indexOf("/") === 0 && u.indexOf(BASE) !== 0) {
+      return BASE + u;
+    }
+    return u;
+  }
+  history.pushState = function (st, title, u) {
+    return origPush(st, title, normalizeHistoryUrl(u));
+  };
+  history.replaceState = function (st, title, u) {
+    return origReplace(st, title, normalizeHistoryUrl(u));
+  };
+
+  // 2. Rewrite otomatis semua <img src> & background-image ke raw.githubusercontent.com
+  function fixElementMedia(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.tagName === "IMG") {
+      var src = el.getAttribute("src");
+      if (src) {
+        var mapped = mapRepoUrl(src);
+        if (mapped !== src) el.setAttribute("src", mapped);
+      }
+    }
+    var st = el.getAttribute && el.getAttribute("style");
+    if (st && st.indexOf("/repo-api/") !== -1) {
+      el.setAttribute("style", st.replace(/(\/Fahmzy-manga)?\/repo-api\/[^"')]+/g, function (m) {
+        return mapRepoUrl(m);
+      }));
+    }
+  }
+
+  var mo = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var m = muts[i];
+      if (m.type === "attributes" && m.target) {
+        fixElementMedia(m.target);
+      } else if (m.addedNodes) {
+        for (var j = 0; j < m.addedNodes.length; j++) {
+          var node = m.addedNodes[j];
+          if (node.nodeType === 1) {
+            fixElementMedia(node);
+            var imgs = node.querySelectorAll ? node.querySelectorAll("img,[style*='/repo-api/']") : [];
+            for (var k = 0; k < imgs.length; k++) fixElementMedia(imgs[k]);
+          }
+        }
+      }
+    }
+  });
+  if (document.documentElement) {
+    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "style"] });
+  }
+
+  // 3. Bangun index.json langsung dari GitHub Tree jika index.json statis kosong/gagal
+  var cachedIndexPromise = null;
+  var origFetch = window.fetch.bind(window);
+
+  function buildIndexFromGitHub() {
+    if (cachedIndexPromise) return cachedIndexPromise;
+    cachedIndexPromise = (async function () {
+      try {
+        var rIdx = await origFetch(RAW_API + "/index.json?t=" + Date.now());
+        if (rIdx.ok) {
+          var jIdx = await rIdx.json();
+          if (jIdx && Array.isArray(jIdx.items) && jIdx.items.length > 0) {
+            return jIdx;
+          }
+        }
+      } catch (e) {}
+
+      var rTree = await origFetch(TREE_API);
+      var treeData = await rTree.json();
+      var tree = (treeData && treeData.tree) || [];
+      var byFolder = {};
+
+      for (var i = 0; i < tree.length; i++) {
+        var item = tree[i];
+        if (item.type !== "blob" || !item.path || item.path.indexOf("api/komik/") !== 0) continue;
+        var rest = item.path.slice("api/komik/".length);
+        var slash = rest.indexOf("/");
+        if (slash === -1) continue;
+        var fld = rest.slice(0, slash);
+        var rel = rest.slice(slash + 1);
+        if (!byFolder[fld]) byFolder[fld] = [];
+        byFolder[fld].push(rel);
+      }
+
+      var folders = Object.keys(byFolder).sort();
+      var items = await Promise.all(folders.map(async function (fld) {
+        var files = byFolder[fld];
+        var cov = files.find(function (f) { return /^label\/cover\./i.test(f); }) ||
+                  files.find(function (f) { return /\.(jpg|jpeg|png|webp)$/i.test(f) && f.indexOf("/") === -1; }) || "";
+        var infoData = {};
+        if (files.indexOf("kode/info.json") !== -1) {
+          try {
+            var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(fld) + "/kode/info.json");
+            if (ir.ok) infoData = await ir.json();
+          } catch (e) {}
+        }
+
+        var chapMap = {};
+        files.forEach(function (f) {
+          var m = f.match(/^(?:chapter|ch|cp)[_\-\s]?([0-9]+(?:\.[0-9]+)?)\/(.+\.(?:jpg|jpeg|png|webp))$/i);
+          if (m) {
+            var num = m[1];
+            if (!chapMap[num]) chapMap[num] = [];
+            chapMap[num].push(RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(f));
+          }
+        });
+
+        var chapters = Object.keys(chapMap).sort(function (a, b) {
+          return parseFloat(a) - parseFloat(b);
+        }).map(function (num) {
+          var pages = chapMap[num].sort();
+          return {
+            id: "ch-" + num,
+            number: num,
+            title: "Chapter " + num,
+            pages: pages,
+            images: pages
+          };
+        });
+
+        var title = (infoData.title || infoData.judul || fld.replace(/[-_]+/g, " ")).trim();
+        var slug = fld.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return {
+          id: slug,
+          slug: slug,
+          folder: fld,
+          title: title,
+          judul: title,
+          type: infoData.type || infoData.tipe || "Manhwa",
+          status: infoData.status || "Ongoing",
+          rating: infoData.rating || "9.5",
+          synopsis: infoData.synopsis || infoData.sinopsis || "",
+          genres: infoData.genres || infoData.genre || ["Action", "Fantasy"],
+          cover: cov ? (RAW_API + "/komik/" + encodeRelPath(fld) + "/" + encodeRelPath(cov)) : "",
+          chapters: chapters
+        };
+      }));
+
+      return { ok: true, items: items };
+    })();
+    return cachedIndexPromise;
+  }
+
+  // 4. Intercept fetch untuk API data, border, leaderboard, dan akun lokal GitHub Pages
+  function jsonResponse(obj, status) {
+    return Promise.resolve(new Response(JSON.stringify(obj), {
+      status: status || 200,
+      headers: { "Content-Type": "application/json" }
+    }));
+  }
+
+  window.fetch = async function (input, init) {
+    var rawUrl = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    var pathOnly = rawUrl.replace(/^https?:\/\/[^\/]+/, "").split("?")[0];
+    if (pathOnly.indexOf(BASE + "/") === 0) pathOnly = pathOnly.slice(BASE.length);
+
+    if (pathOnly === "/repo-api/index.json" || pathOnly === "/api/komik") {
+      var idx = await buildIndexFromGitHub();
+      return jsonResponse(idx);
+    }
+
+    if (pathOnly.indexOf("/repo-api/") === 0) {
+      return origFetch(mapRepoUrl(pathOnly), init);
+    }
+
+    if (pathOnly.indexOf("/api/border/") === 0) {
+      var bRel = pathOnly.slice("/api/border/".length);
+      return origFetch(RAW_API + "/border/" + encodeRelPath(bRel), init);
+    }
+
+    // Fallback akun & forum berbasis localStorage saat berjalan di GitHub Pages statis
+    var userKey = "fz_gh_user";
+    if (pathOnly === "/auth/me") {
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(userKey) || "null"); } catch (e) {}
+      return jsonResponse({ ok: !!saved, user: saved });
+    }
+    if (pathOnly === "/auth/otp-send") {
+      return jsonResponse({ ok: true, message: "Mode GitHub Pages: masukkan kode 123456 untuk lanjut." });
+    }
+    if (pathOnly === "/auth/otp-verify" || pathOnly === "/auth/login" || pathOnly === "/auth/profile-save") {
+      var body = {};
+      try { body = JSON.parse((init && init.body) || "{}"); } catch (e) {}
+      var prev = {};
+      try { prev = JSON.parse(localStorage.getItem(userKey) || "{}"); } catch (e) {}
+      var usr = Object.assign({
+        id: "gh-local-1",
+        username: body.username || prev.username || "FahmzyReader",
+        email: body.email || prev.email || "reader@fahmzy.store",
+        role: "Member",
+        border: prev.border || ""
+      }, prev, body);
+      localStorage.setItem(userKey, JSON.stringify(usr));
+      return jsonResponse({ ok: true, user: usr });
+    }
+    if (pathOnly === "/auth/logout") {
+      localStorage.removeItem(userKey);
+      return jsonResponse({ ok: true });
+    }
+    if (pathOnly === "/api/leaderboard") {
+      return jsonResponse({ ok: true, items: [] });
+    }
+    if (pathOnly.indexOf("/api/forum/posts") === 0) {
+      var fKey = "fz_gh_forum";
+      var posts = [];
+      try { posts = JSON.parse(localStorage.getItem(fKey) || "[]"); } catch (e) {}
+      if (init && (init.method || "").toUpperCase() === "POST") {
+        var nb = {};
+        try { nb = JSON.parse(init.body || "{}"); } catch (e) {}
+        posts.unshift({
+          id: Date.now(),
+          author: nb.author || "Reader",
+          text: nb.text || nb.content || "",
+          created_at: new Date().toISOString()
+        });
+        localStorage.setItem(fKey, JSON.stringify(posts));
+        return jsonResponse({ ok: true, post: posts[0] });
+      }
+      return jsonResponse({ ok: true, posts: posts });
+    }
+
+    return origFetch(input, init);
+  };
+})();
