@@ -49,7 +49,7 @@ FAHMZY_MANGA_WEB/
 
 2. **Siapkan berkas `.env` (tidak ikut di-push ke Git)**
    ```env
-   GITHUB_TOKEN=token_github_kamu
+   GITHUB_TOKEN=<GITHUB_TOKEN_KAMU>
    GITHUB_REPO=storefahmzy7-os/fahmzy-manga-api
    GITHUB_BRANCH=main
    PORT=8080
