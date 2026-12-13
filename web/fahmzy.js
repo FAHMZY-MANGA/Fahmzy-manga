@@ -570,6 +570,9 @@ function fzRenderFrameOverlay(container, frameObj) {
       if (d && typeof d === 'object') {
         var n = norm(d);
         var sameSeries = !n.folder || !lockedFolder || String(n.folder).toLowerCase() === String(lockedFolder).toLowerCase();
+        if (sameSeries && Array.isArray(s.chapters) && s.chapters.length > 0 && (!Array.isArray(n.chapters) || n.chapters.length === 0)) {
+          n.chapters = s.chapters;
+        }
         if (sameSeries) {
           if (n.title && String(n.title).toLowerCase().indexOf(String(lockedTitle || '').slice(0, 12).toLowerCase()) >= 0) {
             s.title = n.title;
@@ -2432,7 +2435,7 @@ function pageAuraBadge() {
       h += '<div class="stats">' + stats.map(function (x) { return '<div class="st"><b>' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div>';
 
       h += '<div class="act-grid">' +
-        (go ? '<a class="s-btn pri" href="/chapter/" data-go="/chapter/">' + ic('play') + '<span>' + (hist ? 'Lanjut baca' : 'Mulai baca') + '</span></a>' : '<span></span>') +
+        (go ? '<a class="s-btn pri" href="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '#mode=strip" data-go="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '#mode=strip">' + ic('play') + '<span>' + (hist ? 'Lanjut baca' : 'Mulai baca') + '</span></a>' : '<span></span>') +
         '<button class="s-btn ' + (sNotif ? 'on' : '') + '" data-act="snotif" data-v="' + esc(s.id) + '">' + ic(sNotif ? 'bell' : 'bellOff') + '<span>' + (sNotif ? 'Notif aktif' : 'Notif mati') + '</span></button>' +
         '<button class="s-btn ' + (bm ? 'on' : '') + '" data-act="bm" data-v="' + esc(s.id) + '">' + ic('mark') + '<span>' + (bm ? 'Tersimpan' : 'Bookmark') + '</span></button>' +
         '<button class="s-btn ' + (myRate ? 'on' : '') + '" data-act="rate-open" data-v="' + esc(s.id) + '">' + cic('star') + '<span>' + (myRate ? 'Rating ' + myRate + '/5' : 'Beri Rating') + '</span></button>' +
@@ -2507,11 +2510,18 @@ function pageAuraBadge() {
   }
 
   function pageChapter(sid, cid) {
-    var decSid = decodeURIComponent(String(sid || "")); var s = S.series.filter(function (x) { return String(x.folder || "") === decSid || encodeURIComponent(String(x.folder || "")) === String(sid || ""); })[0] || S.series.filter(function (x) { return String(x.id) === decSid || String(x.id) === String(sid || ""); })[0];
+    var decSid = decodeURIComponent(String(sid || "")).trim().toLowerCase();
+    var s = S.series.filter(function (x) {
+      return String(x.id || "").toLowerCase() === decSid ||
+             String(x.manga_id || "").toLowerCase() === decSid ||
+             String(x.uuid || "").toLowerCase() === decSid ||
+             String(x.slug || "").toLowerCase() === decSid ||
+             String(x.folder || "").toLowerCase() === decSid;
+    })[0];
     if (!s) return Promise.resolve('<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>');
     return detail(s).then(function () {
       var list = ordered(s), idx = -1;
-      list.forEach(function (c, i) { if (c.id === cid) idx = i; });
+      var decCid = decodeURIComponent(String(cid || '')).toLowerCase(); list.forEach(function (c, i) { if (String(c.id || '').toLowerCase() === decCid || String(c.chapter_id || '').toLowerCase() === decCid || String(c.folder || '').toLowerCase() === decCid) idx = i; });
       var c = list[idx] || normCh({ id: cid }, 0);
       return pagesOf(s, c).then(function (pg) {
         var hist = store.get('fm_hist', []).filter(function (x) { return !(x.s === s.id); });
