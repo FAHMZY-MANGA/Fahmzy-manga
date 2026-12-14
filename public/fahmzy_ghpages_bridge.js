@@ -734,3 +734,69 @@
     loadCatalogOnce();
   }
 })();
+
+/* === APK Android External Browser Google OAuth via Supabase === */
+(function () {
+  var isApk = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
+              location.protocol === 'capacitor:' || location.protocol === 'file:';
+
+  // 1. Jika dibuka di browser eksternal dengan ?apk_login=1, tunggu user login lalu lempar balik ke APK
+  if (!isApk && location.search.indexOf('apk_login=1') !== -1) {
+    var sent = false;
+    setInterval(function () {
+      if (sent) return;
+      var raw = localStorage.getItem('fahmzy_user') || localStorage.getItem('fz_current_user');
+      if (raw && raw.indexOf('@') !== -1) {
+        sent = true;
+        location.href = 'com.fahmzy.manga://login-callback?user=' + encodeURIComponent(btoa(unescape(encodeURIComponent(raw))));
+      }
+    }, 800);
+    return;
+  }
+
+  if (!isApk) return;
+
+  function applyApkUser(url) {
+    if (!url || url.indexOf('login-callback') === -1) return;
+    var q = url.split('?')[1] || '';
+    var params = new URLSearchParams(q);
+    var encoded = params.get('user');
+    if (!encoded) return;
+    try {
+      var raw = decodeURIComponent(escape(atob(encoded)));
+      var userObj = JSON.parse(raw);
+      if (!userObj || !userObj.email) return;
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+        window.Capacitor.Plugins.Browser.close().catch(function () {});
+      }
+      localStorage.setItem('fahmzy_user', JSON.stringify(userObj));
+      localStorage.setItem('fz_current_user', JSON.stringify(userObj));
+      if (typeof window.syncUserToSupabase === 'function') {
+        window.syncUserToSupabase(userObj);
+      }
+      location.reload();
+    } catch (e) {}
+  }
+
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.addListener('appUrlOpen', function (data) {
+      applyApkUser(data && data.url);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('button, a, div');
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if (txt === 'Lanjutkan dengan Google' || btn.id === 'btnGoogleLogin' || btn.classList.contains('fz-google-btn')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var webLoginUrl = 'https://storefahmzy7-os.github.io/Fahmzy-manga/?apk_login=1';
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+        window.Capacitor.Plugins.Browser.open({ url: webLoginUrl });
+      } else {
+        window.open(webLoginUrl, '_system');
+      }
+    }
+  }, true);
+})();
