@@ -372,9 +372,50 @@
         .catch(function () { return jsonResponse({}, 404); });
     }
 
+
+    var mChap = pathOnly.match(/^\/repo-api\/komik\/([^/]+)\/kode\/([^/]+)\.json$/i);
+    if (mChap && !/^info$/i.test(mChap[2])) {
+      var cFld = decodeURIComponent(mChap[1]);
+      var cKey = decodeURIComponent(mChap[2]);
+      return origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/kode/" + encodeURIComponent(cKey) + ".json", { cache: "no-store" })
+        .then(async function (cr) {
+          if (cr.ok) return cr;
+          var cid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cKey) ? cKey : "";
+          if (!cid) {
+            var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/kode/info.json", { cache: "no-store" });
+            if (ir.ok) {
+              var info = await ir.json();
+              var n = cKey.replace(/^cp/i, "").replace(/_/g, ".");
+              var found = (info.chapters || []).find(function (x) {
+                var fol = String(x.folder_chapter || x.folder || "");
+                var num = String(x.chapter_number || x.number || "");
+                return fol === cKey || (n && (num === n || Number(num) === Number(n)));
+              });
+              cid = found && (found.chapter_id || found.id);
+            }
+          }
+          if (!cid) return jsonResponse({ ok: false, pages: [] }, 404);
+          var sr = await origFetch("https://api.shinigami.io/v1/chapter/detail/" + encodeURIComponent(cid));
+          if (!sr.ok) return jsonResponse({ ok: false, pages: [] }, 404);
+          var sj = await sr.json();
+          var d = (sj && sj.data) || {};
+          var ch = d.chapter || {};
+          var base = String(d.base_url || ch.base_url || "https://delivery.shngm.id").replace(/\/+$/, "");
+          var pth = String(ch.path || "").replace(/^\/+|\/+$/g, "");
+          var pages = (ch.data || []).map(function (fn) {
+            var s = String(fn || "").trim();
+            if (!s) return "";
+            return /^https?:\/\//i.test(s) ? s : (base + "/" + pth + "/" + s.replace(/^\/+/, ""));
+          }).filter(Boolean);
+          return jsonResponse({ ok: true, chapter_id: cid, pages: pages, images: pages }, 200);
+        })
+        .catch(function () { return jsonResponse({ ok: false, pages: [] }, 404); });
+    }
+
     if (/^https?:\/\//i.test(rawUrl) &&
         rawUrl.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("api.github.com/repos/storefahmzy7-os/fahmzy-manga-api") === -1 &&
+        rawUrl.indexOf("api.shinigami.io") === -1 &&
         rawUrl.indexOf(location.origin) !== 0) {
       return jsonResponse({ ok: false, items: [], data: [] }, 200);
     }

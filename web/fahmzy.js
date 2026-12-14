@@ -529,7 +529,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (!u) return '';
     var s = String(u).trim();
     if (!s) return '';
-    if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0) return s;
+    if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0 || s.indexOf('/shngm-img/') === 0) return s;
     var isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0 || location.protocol === 'capacitor:' || location.hostname === 'localhost';
     if (!isGh && s.indexOf('/repo-api/') === 0) return s;
     var rel = s.replace(/^\/repo-api\//, '').replace(/^\/?api\//, '').replace(/^\.\//, '');
@@ -5344,7 +5344,8 @@ function pageAuraBadge() {
         }
       }
       if (targetCid) {
-        var detResp = await fetch(SHINI_API + "/chapter/detail/" + encodeURIComponent(targetCid));
+        var apiBase = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname) ? "/shngm-api" : SHINI_API;
+        var detResp = await fetch(apiBase + "/chapter/detail/" + encodeURIComponent(targetCid));
         if (detResp.ok) {
           var detJson = await detResp.json();
           var panels = extractPanelsFromDetail(detJson);
@@ -5362,6 +5363,8 @@ function pageAuraBadge() {
   }
 
   function renderFallbackPages(pagesBox, arr) {
+    var isLoc = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
+    arr = (arr || []).map(function(u){ return (isLoc && /^https?:\/\//i.test(u)) ? ("/shngm-img/" + encodeURIComponent(u)) : u; });
     var clean = (typeof window.__FAHMZY_CLEAN_PAGES__ === "function") ? window.__FAHMZY_CLEAN_PAGES__(arr) : arr;
     if (!clean || !clean.length) return;
     pagesBox.innerHTML = clean.map(function (u, idx) {
