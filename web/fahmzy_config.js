@@ -1,7 +1,7 @@
 /* Konfigurasi autentikasi & cloud database FAHMZY MANGA */
 window.FAHMZY_AUTH_CONFIG = {
   turnstileSiteKey: "1x00000000000000000000AA",
-  googleClientId: "",
+  googleClientId: "758958046036-fkggq0iui8er27tr0khjlp6cu4ov5oc3.apps.googleusercontent.com",
   emailjs: {
     serviceId: "service_ojo8p3v",
     templateId: "template_mdsquxt",
