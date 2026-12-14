@@ -80,6 +80,19 @@
     return false;
   }
 
+  // Bingkai harus menempel di pembungkus persegi seukuran foto, bukan di baris yang lebar
+  function squareHost(img) {
+    const w = img.offsetWidth, h = img.offsetHeight, par = img.parentElement;
+    if (!w || !h || !par) return null;
+    if (Math.abs(par.offsetWidth - w) <= 8 && Math.abs(par.offsetHeight - h) <= 8) return par;
+    const box = document.createElement("span");
+    box.className = "fz-av-box";
+    box.style.cssText = "display:inline-block;flex:none;line-height:0;width:" + w + "px;height:" + h + "px";
+    par.insertBefore(box, img);
+    box.appendChild(img);
+    return box;
+  }
+
   function injectCss() {
     if (document.getElementById("fz-v23-css")) return;
     const style = document.createElement("style");
@@ -220,7 +233,8 @@
         });
         if (candidates.length > 0) {
           const av = candidates[0];
-          targets.add(av.tagName === "IMG" ? av.parentElement || av : av);
+          const host = av.tagName === "IMG" ? squareHost(av) : av;
+          if (host) targets.add(host);
           break;
         }
         card = card.parentElement;
@@ -228,7 +242,9 @@
     }
 
     document.querySelectorAll(".prof-pic, .ob-ava-img").forEach((el) => {
-      if (!isExcludedEl(el)) targets.add(el.tagName === "IMG" ? el.parentElement || el : el);
+      if (isExcludedEl(el)) return;
+      const host = el.tagName === "IMG" ? squareHost(el) : el;
+      if (host) targets.add(host);
     });
 
     return targets;
