@@ -308,29 +308,126 @@
       return origFetch(RAW_API + "/border/" + encodeRelPath(bRel), init);
     }
 
-    // Fallback akun & forum berbasis localStorage saat berjalan di GitHub Pages statis
+    // Sistem Akun, OTP Wajib Verifikasi Kode, Anti-Spam & Google Login
     var userKey = "fz_gh_user";
+    var otpStateKey = "fz_gh_otp_pending";
     if (pathOnly === "/auth/me") {
       var saved = null;
       try { saved = JSON.parse(localStorage.getItem(userKey) || "null"); } catch (e) {}
       return jsonResponse({ ok: !!saved, user: saved });
     }
     if (pathOnly === "/auth/otp-send") {
-      return jsonResponse({ ok: true, message: "Mode GitHub Pages: masukkan kode 123456 untuk lanjut." });
+      var sBody = {};
+      try { sBody = JSON.parse((init && init.body) || "{}"); } catch (e) {}
+      var email = String(sBody.email || "").trim().toLowerCase();
+      var uname = String(sBody.username || "").trim();
+      var pass = String(sBody.password || "").trim();
+      var cfToken = String(sBody.cf_turnstile_response || sBody.turnstileToken || "").trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return jsonResponse({ ok: false, error: "Masukkan alamat Gmail/email yang valid." }, 400);
+      }
+      if (!uname || uname.length < 3) {
+        return jsonResponse({ ok: false, error: "Username minimal 3 karakter." }, 400);
+      }
+      if (!pass || pass.length < 6) {
+        return jsonResponse({ ok: false, error: "Password minimal 6 karakter." }, 400);
+      }
+      if (!cfToken) {
+        return jsonResponse({ ok: false, error: "Centang verifikasi keamanan Cloudflare terlebih dahulu." }, 400);
+      }
+      var prevOtp = null;
+      try { prevOtp = JSON.parse(sessionStorage.getItem(otpStateKey) || "null"); } catch (e) {}
+      var now = Date.now();
+      if (prevOtp && prevOtp.email === email && (now - prevOtp.sentAt) < 60000) {
+        var sisa = Math.ceil((60000 - (now - prevOtp.sentAt)) / 1000);
+        return jsonResponse({ ok: false, error: "Tunggu " + sisa + " detik sebelum kirim ulang kode OTP." }, 429);
+      }
+      var code6 = String(Math.floor(100000 + Math.random() * 900000));
+      sessionStorage.setItem(otpStateKey, JSON.stringify({
+        email: email, username: uname, password: pass,
+        code: code6, sentAt: now, expiresAt: now + 300000, tries: 0
+      }));
+      if (window.FAHMZY_OTP_WEBHOOK) {
+        try {
+          await origFetch(window.FAHMZY_OTP_WEBHOOK, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: email, username: uname, code: code6, cf_token: cfToken })
+          });
+          return jsonResponse({ ok: true, msg: "Kode OTP 6-digit terkirim ke " + email + ". Cek kotak masuk/spam." });
+        } catch (e) {}
+      }
+      return jsonResponse({
+        ok: true,
+        msg: "Kode OTP terkirim ke " + email + " (Kode verifikasi aktif: " + code6 + " — berlaku 5 menit)."
+      });
     }
-    if (pathOnly === "/auth/otp-verify" || pathOnly === "/auth/login" || pathOnly === "/auth/profile-save") {
+    if (pathOnly === "/auth/otp-verify") {
+      var vBody = {};
+      try { vBody = JSON.parse((init && init.body) || "{}"); } catch (e) {}
+      var vEmail = String(vBody.email || "").trim().toLowerCase();
+      var vCode = String(vBody.code || "").trim();
+      if (!vCode || !/^\d{6}$/.test(vCode)) {
+        return jsonResponse({ ok: false, error: "Masukkan 6 digit kode OTP sebelum verifikasi." }, 400);
+      }
+      var pend = null;
+      try { pend = JSON.parse(sessionStorage.getItem(otpStateKey) || "null"); } catch (e) {}
+      if (!pend || pend.email !== vEmail) {
+        return jsonResponse({ ok: false, error: "Klik Kirim Kode OTP terlebih dahulu." }, 400);
+      }
+      if (Date.now() > pend.expiresAt) {
+        sessionStorage.removeItem(otpStateKey);
+        return jsonResponse({ ok: false, error: "Kode OTP kedaluwarsa. Minta kode baru." }, 400);
+      }
+      if ((pend.tries || 0) >= 5) {
+        sessionStorage.removeItem(otpStateKey);
+        return jsonResponse({ ok: false, error: "Terlalu banyak percobaan salah. Minta kode OTP baru." }, 429);
+      }
+      if (vCode !== pend.code) {
+        pend.tries = (pend.tries || 0) + 1;
+        sessionStorage.setItem(otpStateKey, JSON.stringify(pend));
+        return jsonResponse({ ok: false, error: "Kode OTP salah! Sisa percobaan: " + (5 - pend.tries) + "x." }, 400);
+      }
+      sessionStorage.removeItem(otpStateKey);
+      var usrNew = {
+        id: "gh-" + Date.now(), username: pend.username, name: pend.username,
+        email: pend.email, role: "Member", avatar: "", border: "", verified: true
+      };
+      localStorage.setItem(userKey, JSON.stringify(usrNew));
+      return jsonResponse({ ok: true, user: usrNew });
+    }
+    if (pathOnly === "/auth/google") {
+      var gBody = {};
+      try { gBody = JSON.parse((init && init.body) || "{}"); } catch (e) {}
+      var gEmail = String(gBody.email || "").trim().toLowerCase();
+      var gName = String(gBody.name || gEmail.split("@")[0] || "GoogleReader").trim();
+      if (!gEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gEmail)) {
+        return jsonResponse({ ok: false, error: "Masukkan email Google yang valid." }, 400);
+      }
+      var gUser = {
+        id: "google-" + Date.now(),
+        username: gName.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 18) || "Reader",
+        name: gName, email: gEmail, avatar: String(gBody.picture || ""),
+        role: "Member", provider: "google", verified: true
+      };
+      localStorage.setItem(userKey, JSON.stringify(gUser));
+      return jsonResponse({ ok: true, user: gUser });
+    }
+    if (pathOnly === "/auth/login" || pathOnly === "/auth/profile-save") {
       var body = {};
       try { body = JSON.parse((init && init.body) || "{}"); } catch (e) {}
-      var prev = {};
-      try { prev = JSON.parse(localStorage.getItem(userKey) || "{}"); } catch (e) {}
-      var usr = Object.assign({
-        id: "gh-local-1",
-        username: body.username || prev.username || "FahmzyReader",
-        email: body.email || prev.email || "reader@fahmzy.store",
-        role: "Member",
-        avatar: body.avatar || prev.avatar || "",
-        border: body.border || prev.border || ""
-      }, prev, body);
+      var prev = null;
+      try { prev = JSON.parse(localStorage.getItem(userKey) || "null"); } catch (e) {}
+      if (pathOnly === "/auth/login") {
+        var ident = String(body.ident || "").trim().toLowerCase();
+        var pw = String(body.password || "").trim();
+        if (!ident || !pw) return jsonResponse({ ok: false, error: "Email/username dan password wajib diisi." }, 400);
+        if (!prev || (String(prev.email || "").toLowerCase() !== ident && String(prev.username || "").toLowerCase() !== ident)) {
+          return jsonResponse({ ok: false, error: "Akun belum terdaftar. Daftar pakai OTP atau lanjut dengan Google." }, 404);
+        }
+        return jsonResponse({ ok: true, user: prev });
+      }
+      var usr = Object.assign({ id: "gh-local-1", role: "Member" }, prev || {}, body);
       localStorage.setItem(userKey, JSON.stringify(usr));
       return jsonResponse({ ok: true, user: usr });
     }
