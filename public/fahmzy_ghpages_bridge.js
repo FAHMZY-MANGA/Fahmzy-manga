@@ -310,6 +310,51 @@
     return { salt: salt, hash: Array.from(new Uint8Array(buf)).join("-") };
   }
 
+
+  var SB_CFG = (window.FAHMZY_AUTH_CONFIG || {}).supabase || {};
+  function sbEnabled() { return Boolean(SB_CFG.url && SB_CFG.anonKey); }
+  async function sbRequest(subpath, opts) {
+    if (!sbEnabled()) return null;
+    opts = opts || {};
+    var headers = Object.assign({
+      "apikey": SB_CFG.anonKey,
+      "Authorization": "Bearer " + SB_CFG.anonKey,
+      "Content-Type": "application/json"
+    }, opts.headers || {});
+    try {
+      var res = await origFetch(SB_CFG.url.replace(/\/+$/, "") + "/rest/v1/" + subpath, Object.assign({}, opts, { headers: headers }));
+      if (!res.ok) return null;
+      var txt = await res.text();
+      return txt ? JSON.parse(txt) : [];
+    } catch (e) { return null; }
+  }
+  async function sbFindUser(ident) {
+    var q = encodeURIComponent(String(ident || "").trim().toLowerCase());
+    if (!q) return null;
+    var rows = await sbRequest("fahmzy_users?or=(email.eq." + q + ",username.ilike." + q + ")&limit=1");
+    return (rows && rows[0]) || null;
+  }
+  async function sbUpsertUser(user, pw) {
+    var em = String((user && user.email) || "").trim().toLowerCase();
+    if (!em || !sbEnabled()) return false;
+    var payload = {
+      email: em,
+      username: String(user.username || user.name || em.split("@")[0]),
+      profile: user,
+      updated_at: new Date().toISOString()
+    };
+    if (pw && pw.salt && pw.hash) {
+      payload.pw_salt = pw.salt;
+      payload.pw_hash = pw.hash;
+    }
+    var res = await sbRequest("fahmzy_users?on_conflict=email", {
+      method: "POST",
+      headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
+      body: JSON.stringify(payload)
+    });
+    return Boolean(res);
+  }
+
   window.fetch = async function (input, init) {
     var rawUrl = typeof input === "string" ? input : (input && input.url ? input.url : "");
     var pathOnly = rawUrl.replace(/^https?:\/\/[^\/]+/, "").split("?")[0];
