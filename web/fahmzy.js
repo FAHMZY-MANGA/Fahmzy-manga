@@ -1,20 +1,34 @@
 
-window.__FAHMZY_CLEAN_PAGES__ = window.__FAHMZY_CLEAN_PAGES__ || function (list) {
+window.__FAHMZY_CLEAN_PAGES__ = function (list) {
   if (!Array.isArray(list)) return [];
-  var junkRe = /(?:page-\d+-999-|page-0001-000-|(?:^|[/_-])(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|credit(?:s)?|donate|donasi|telegram|discord|whatsapp|wa)(?:[._-]|$))/i;
+  var junkRe = /(?:page-\d+-999-|page-0001-000-|(?:^|[\/_-])(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|brio4d|deposit|bonus|credit(?:s)?|donate|donasi|telegram|discord|whatsapp|wa|ngomik|kiryuu|shinigami-banner)(?:[._-]|$))/i;
   var seen = {};
   var out = [];
   for (var i = 0; i < list.length; i++) {
     var u = typeof list[i] === "string" ? list[i].trim() : String((list[i] && (list[i].url || list[i].src || list[i].image)) || "").trim();
-    if (!u || seen[u] || junkRe.test(u) || /\.gif(?:\?|$)|adeb47|bonus|deposit|gacor|judol|slot/i.test(u)) continue;
+    if (!u || seen[u] || junkRe.test(u) || /\.gif(?:\?|$)|adeb47|brio4d|bonus|deposit|gacor|judol|slot|maxwin|togel/i.test(u)) continue;
     seen[u] = true;
     out.push(u);
   }
   return out;
 };
-window.__FAHMZY_IMG_LOAD__ = window.__FAHMZY_IMG_LOAD__ || function () {};
-
-
+window.__FAHMZY_IMG_LOAD__ = function (img, isEdge) {
+  if (!img || !img.naturalWidth || !img.naturalHeight) return;
+  var w = img.naturalWidth, h = img.naturalHeight;
+  var ratio = h / w;
+  var src = String(img.currentSrc || img.src || "").toLowerCase();
+  // Sembunyikan banner judol/iklan horizontal pendek atau file GIF
+  if (/\.gif(?:\?|$)/.test(src) || (ratio < 0.32 && h < 420) || (w >= 600 && h <= 280)) {
+    img.style.display = "none";
+    img.remove();
+    return;
+  }
+  // Sembunyikan halaman credit grup scanlation di awal/akhir chapter (biasanya persegi/pendek < 1.15 rasio tinggi/lebar)
+  if (isEdge && ratio < 1.12 && h < 1100) {
+    img.style.display = "none";
+    img.remove();
+  }
+};
 window.__FAHMZY_IMG_ERR__ = function (img) {
   if (!img || img.dataset.fhErr) return;
   img.dataset.fhErr = "1";
@@ -1019,7 +1033,7 @@ function fzBindKomikEvents() {
   var rf = document.getElementById('fzResetF');
   if (rf) rf.onclick = function(){ FZ_UI.type='Semua'; FZ_UI.status='Semua'; FZ_UI.format='Semua'; FZ_UI.minCh=0; FZ_UI.genre=''; FZ_UI.qGenre=''; render(); };
   var gq = document.getElementById('fzGenreQ');
-  if (gq) gq.oninput = function(){ FZ_UI.qGenre = gq.value; };
+  if (gq) gq.oninput = function(){ FZ_UI.qGenre = gq.value; var qg = gq.value.trim().toLowerCase(); document.querySelectorAll("[data-fzgenre]").forEach(function(el){ el.style.display = (!qg || el.textContent.toLowerCase().indexOf(qg) >= 0) ? "" : "none"; }); };
   document.querySelectorAll('[data-fzformat]').forEach(function(b){ b.onclick = function(){ FZ_UI.format = b.getAttribute('data-fzformat'); render(); }; });
   document.querySelectorAll('[data-fzminch]').forEach(function(b){ b.onclick = function(){ FZ_UI.minCh = parseInt(b.getAttribute('data-fzminch'), 10) || 0; render(); }; });
   document.querySelectorAll('[data-fzgenre]').forEach(function(b){ var v = b.getAttribute('data-fzgenre'); b.onclick = function(){ FZ_UI.genre = (FZ_UI.genre === v ? '' : v); render(); }; });
@@ -1040,8 +1054,49 @@ function card(s, i) {
   function filtered() {
     var l = S.series.slice();
     var q = S.q.trim().toLowerCase();
-    if (q) l = l.filter(function (s) { return s.title.toLowerCase().indexOf(q) >= 0; });
-    if (S.nav === 'komik') l.sort(function (a, b) { return a.title.localeCompare(b.title); });
+    if (q) l = l.filter(function (s) { return String(s.title || "").toLowerCase().indexOf(q) >= 0; });
+    if (typeof FZ_UI !== "undefined" && FZ_UI) {
+      if (FZ_UI.format && FZ_UI.format !== "Semua") {
+        var fWant = String(FZ_UI.format).toLowerCase();
+        l = l.filter(function (s) {
+          var tp = String(s.type || s.format || s.country || "").toLowerCase();
+          if (fWant === "manhwa") return tp.indexOf("manhwa") >= 0 || tp === "kr" || tp === "korea";
+          if (fWant === "manga") return tp.indexOf("manga") >= 0 || tp === "jp" || tp === "japan";
+          if (fWant === "manhua") return tp.indexOf("manhua") >= 0 || tp === "cn" || tp === "china";
+          return tp.indexOf(fWant) >= 0;
+        });
+      }
+      if (FZ_UI.status && FZ_UI.status !== "Semua") {
+        var stWant = String(FZ_UI.status).toLowerCase();
+        l = l.filter(function (s) {
+          var st = String(s.status || "").toLowerCase();
+          if (stWant === "ongoing" || stWant === "berjalan") return st.indexOf("on") >= 0 || st.indexOf("jalan") >= 0 || st.indexOf("pub") >= 0;
+          if (stWant === "completed" || stWant === "tamat") return st.indexOf("comp") >= 0 || st.indexOf("tamat") >= 0 || st.indexOf("end") >= 0;
+          return st.indexOf(stWant) >= 0;
+        });
+      }
+      if (FZ_UI.minCh && Number(FZ_UI.minCh) > 0) {
+        var mc = Number(FZ_UI.minCh);
+        l = l.filter(function (s) {
+          var cnt = (Array.isArray(s.chapters) && s.chapters.length) || Number(s.total_chapters) || 0;
+          return cnt >= mc;
+        });
+      }
+      if (FZ_UI.genre) {
+        var gWant = String(FZ_UI.genre).toLowerCase();
+        l = l.filter(function (s) {
+          var gs = Array.isArray(s.genres) ? s.genres : (typeof s.genres === "string" ? s.genres.split(",") : []);
+          return gs.some(function (g) { return String(g || "").trim().toLowerCase() === gWant; });
+        });
+      }
+    }
+    if (S.nav === 'komik') {
+      var srt = (typeof FZ_UI !== "undefined" && FZ_UI && FZ_UI.sort) || "update";
+      if (srt === "az") l.sort(function (a, b) { return String(a.title || "").localeCompare(String(b.title || "")); });
+      else if (srt === "pop") l.sort(function (a, b) { return (Number(b.rating) || 0) - (Number(a.rating) || 0); });
+      else if (srt === "new") l.sort(function (a, b) { return String(b.created_at || b.id || "").localeCompare(String(a.created_at || a.id || "")); });
+      else l.sort(function (a, b) { return String(b.updated_at || b.last_update || "").localeCompare(String(a.updated_at || a.last_update || "")); });
+    }
     else if (S.tab === 'day') l.sort(function (a, b) { return (Number(b.rating) || 0) - (Number(a.rating) || 0); });
     else if (S.tab === 'week') l.sort(function (a, b) { return (b.total_chapters || 0) - (a.total_chapters || 0); });
     else if (S.tab === 'alltime') l.sort(function (a, b) { return ((Number(b.rating) || 0) * 100 + (b.total_chapters || 0)) - ((Number(a.rating) || 0) * 100 + (a.total_chapters || 0)); });
