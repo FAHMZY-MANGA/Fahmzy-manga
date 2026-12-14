@@ -673,14 +673,47 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (a.length && a.every(function (c) { return c.no != null; })) a.sort(function (x, y) { return y.no - x.no; });
     return a;
   }
-  function pagesOf(s, c) {
-    if (c.pages && c.pages.length) return Promise.resolve(window.__FAHMZY_CLEAN_PAGES__(c.pages));
-    var fld = encodeURIComponent(s.folder || s.title);
-    var cpFile = c.folder || (/^cp\d+$/i.test(String(c.id)) ? c.id : ('cp' + (c.no || 1)));
-    return fj('komik/' + fld + '/kode/' + encodeURIComponent(cpFile) + '.json').then(function (d) {
-      if (d && Array.isArray(d.pages) && d.pages.length) { c.pages = window.__FAHMZY_CLEAN_PAGES__(d.pages); return d.pages; }
-      return [];
-    });
+  function pagesOf(s, c, fallbackCid) {
+    var raw = (c && Array.isArray(c.pages) && c.pages.length) ? c.pages : ((c && Array.isArray(c.images)) ? c.images : []);
+    var cpath = String((c && (c.path || c.cdn_path)) || '').replace(/^\/+|\/+$/g, '');
+    if (raw.length && (cpath || /^https?:\/\//i.test(String(raw[0] || '')))) {
+      var resolved = raw.map(function (p) {
+        var v = (p && typeof p === 'object') ? (p.url || p.image || p.src || p.file || p.filename || p.id) : p;
+        return img(v, s, c);
+      }).filter(Boolean);
+      c.pages = resolved;
+      return Promise.resolve(resolved);
+    }
+    var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
+    if (!cid) return Promise.resolve([]);
+    var isLocal = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
+    var bases = isLocal ? ['/shngm-api', 'https://api.shinigami.io/v1', 'https://api.shinigami.io/v1'] : ['https://api.shinigami.io/v1', 'https://api.shinigami.io/v1'];
+    function tryBase(idx) {
+      if (idx >= bases.length) return Promise.resolve([]);
+      return fetch(bases[idx] + '/chapter/detail/' + encodeURIComponent(String(cid)))
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (res) {
+          var d = (res && res.data) ? res.data : (res || {});
+          var ch = (d && d.chapter && typeof d.chapter === 'object') ? d.chapter : d;
+          var base = String(d.base_url || ch.base_url || 'https://delivery.shngm.id').replace(/\/+$/, '');
+          var pth = String(ch.path || '').replace(/^\/+|\/+$/g, '');
+          var list = (ch.data && ch.data.length) ? ch.data : ((ch.images && ch.images.length) ? ch.images : raw);
+          c.base_url = base;
+          c.path = pth;
+          var out = (list || []).map(function (fn) {
+            var fstr = String((fn && typeof fn === 'object') ? (fn.url || fn.image || fn.src || fn.file || fn.filename || '') : (fn || '')).trim();
+            if (!fstr) return '';
+            var fullU = /^https?:\/\//i.test(fstr) ? fstr : (pth ? (base + '/' + pth + '/' + encodeURIComponent(fstr.replace(/^\/+/, ''))) : '');
+            if (!fullU) return '';
+            return isLocal ? ('/shngm-img/' + encodeURIComponent(fullU)) : fullU;
+          }).filter(Boolean);
+          if (!out.length) return tryBase(idx + 1);
+          c.pages = out;
+          return out;
+        })
+        .catch(function () { return tryBase(idx + 1); });
+    }
+    return tryBase(0);
   }
 
   function userAura() { return S.user ? Number(S.user.aura || 120) : 0; }
@@ -2476,11 +2509,52 @@ function pageAuraBadge() {
     sheet.hidden = false;
   }
 
+  function findOrFetchSeries(rawId) {
+    var id = String(rawId || '').trim();
+    var dec = decodeURIComponent(id);
+    var decLow = dec.toLowerCase();
+    var hit = (S.series || []).filter(function (x) {
+      return String(x.folder || '').toLowerCase() === decLow ||
+             encodeURIComponent(String(x.folder || '')) === id ||
+             String(x.id || '').toLowerCase() === decLow ||
+             String(x.manga_id || '').toLowerCase() === decLow ||
+             String(x.uuid || '').toLowerCase() === decLow ||
+             String(x.slug || '').toLowerCase() === decLow;
+    })[0];
+    if (hit) return Promise.resolve(hit);
+    if (!/^[0-9a-f-]{16,}$/i.test(dec)) return Promise.resolve(null);
+    var isLocal = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
+    var apiBase = isLocal ? '/shngm-api' : 'https://api.shinigami.io/v1';
+    return fetch(apiBase + '/manga/detail/' + encodeURIComponent(dec))
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (res) {
+        var d = (res && res.data) ? res.data : res;
+        if (!d || !(d.manga_id || d.id || d.title)) return null;
+        var mid = String(d.manga_id || d.id || dec);
+        var cov = String(d.cover_image_url || d.cover_portrait_url || d.cover || '');
+        if (cov && isLocal && /^https?:\/\//i.test(cov)) cov = '/shngm-img/' + encodeURIComponent(cov);
+        var obj = {
+          id: mid,
+          manga_id: mid,
+          title: String(d.title || dec),
+          folder: String(d.title || dec),
+          cover: cov,
+          kind: (String(d.country_id || '').toUpperCase() === 'JP' ? 'Manga' : (String(d.country_id || '').toUpperCase() === 'CN' ? 'Manhua' : 'Manhwa')),
+          status: Number(d.status) === 2 ? 'Completed' : 'Ongoing',
+          rating: String(d.user_rate || d.rating || '8.6'),
+          synopsis: String(d.description || d.synopsis || '').replace(/\s+/g, ' ').trim(),
+          chapters: [],
+          _needChapters: true
+        };
+        S.series.push(obj);
+        return obj;
+      })
+      .catch(function () { return null; });
+  }
+
   function pageSeries(id) {
-    id = String(id || '').trim();
-    var dec = decodeURIComponent(String(id || ""));
-    var rawId = String(id || ""); var s = S.series.filter(function (x) { return String(x.folder || "").toLowerCase() === dec.toLowerCase() || encodeURIComponent(String(x.folder || "")) === rawId; })[0] || S.series.filter(function (x) { return String(x.id) === dec || String(x.id) === rawId; })[0];
-    if (!s) return Promise.resolve(topBar() + '<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>' + bottomNav());
+    return findOrFetchSeries(id).then(function (s) {
+    if (!s) return topBar() + '<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>' + bottomNav();
     return detail(s).then(function () {
       var bm = store.get('fm_bm', []).indexOf(s.id) >= 0;
       var sNotif = store.get('fm_snotif', []).indexOf(s.id) >= 0;
@@ -2500,7 +2574,7 @@ function pageAuraBadge() {
       h += '<div class="stats">' + stats.map(function (x) { return '<div class="st"><b>' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div>';
 
       h += '<div class="act-grid">' +
-        (go ? '<a class="s-btn pri" href="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '#mode=strip" data-go="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '#mode=strip">' + ic('play') + '<span>' + (hist ? 'Lanjut baca' : 'Mulai baca') + '</span></a>' : '<span></span>') +
+        (go ? '<a class="s-btn pri" href="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '" data-go="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '">' + ic('play') + '<span>' + (hist ? 'Lanjut baca' : 'Mulai baca') + '</span></a>' : '<span></span>') +
         '<button class="s-btn ' + (sNotif ? 'on' : '') + '" data-act="snotif" data-v="' + esc(s.id) + '">' + ic(sNotif ? 'bell' : 'bellOff') + '<span>' + (sNotif ? 'Notif aktif' : 'Notif mati') + '</span></button>' +
         '<button class="s-btn ' + (bm ? 'on' : '') + '" data-act="bm" data-v="' + esc(s.id) + '">' + ic('mark') + '<span>' + (bm ? 'Tersimpan' : 'Bookmark') + '</span></button>' +
         '<button class="s-btn ' + (myRate ? 'on' : '') + '" data-act="rate-open" data-v="' + esc(s.id) + '">' + cic('star') + '<span>' + (myRate ? 'Rating ' + myRate + '/5' : 'Beri Rating') + '</span></button>' +
@@ -2565,25 +2639,20 @@ function pageAuraBadge() {
         h += '<div class="mute">' + s.chapters.length + ' chapter</div><div class="tools"><input id="cq" value="' + esc(S.cq) + '" placeholder="Cari chapter..." autocomplete="off"><button class="btn" style="width:auto" data-act="order">' + ic('sort') + '</button></div>';
         var newest = ordered(s)[0];
         h += chs.length ? chs.map(function (c) {
-          var u = '/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(c.id || c.chapter_id || c.folder || '')) + '#mode=strip';
+          var u = '/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(c.id || c.chapter_id || c.folder || ''));
           var th = c.thumb ? img(c.thumb, s, c) : (s.cover ? img(s.cover, s) : '');
           return '<a class="ch" href="' + u + '" data-go="' + u + '"><div class="th">' + (th ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(th) + '" loading="lazy" alt="" onerror="this.style.display=\'none\'">' : '') + '</div><div><div class="tt">' + esc(c.title) + '</div>' + (c.date ? '<div class="dd">' + esc(c.date) + '</div>' : '') + '</div>' + (newest && newest.id === c.id ? '<span class="nw">Baru</span>' : '') + '</a>';
         }).join('') : '<div class="empty">Belum ada chapter.</div>';
       }
       return h + '</div></div>' + bottomNav();
     });
+    });
   }
 
   function pageChapter(sid, cid) {
     var decSid = decodeURIComponent(String(sid || "")).trim().toLowerCase();
-    var s = S.series.filter(function (x) {
-      return String(x.id || "").toLowerCase() === decSid ||
-             String(x.manga_id || "").toLowerCase() === decSid ||
-             String(x.uuid || "").toLowerCase() === decSid ||
-             String(x.slug || "").toLowerCase() === decSid ||
-             String(x.folder || "").toLowerCase() === decSid;
-    })[0];
-    if (!s) return Promise.resolve('<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>');
+    return findOrFetchSeries(sid).then(function (s) {
+    if (!s) return '<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>';
     return detail(s).then(function () {
       var list = ordered(s), idx = -1;
       var decCid = decodeURIComponent(String(cid || '')).trim().toLowerCase();
@@ -2597,13 +2666,13 @@ function pageAuraBadge() {
         if (cands.indexOf(decCid) !== -1) idx = i;
       });
       var c = list[idx] || normCh({ id: cid }, 0);
-      return pagesOf(s, c).then(function (pg) {
+      return pagesOf(s, c, cid).then(function (pg) {
         var hist = store.get('fm_hist', []).filter(function (x) { return !(x.s === s.id); });
         hist.unshift({ s: s.id, c: c.id, st: s.title, ct: c.title });
         store.set('fm_hist', hist.slice(0, 30));
         var older = idx >= 0 && idx + 1 < list.length ? list[idx + 1] : null;
         var newer = idx > 0 ? list[idx - 1] : null;
-        var url = function (x) { return '/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String((x && (x.id || x.chapter_id || x.folder)) || '')) + '#mode=strip'; };
+        var url = function (x) { return '/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String((x && (x.id || x.chapter_id || x.folder)) || '')); };
         window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer) };
         var isNarrow = S.narrow || S.prefs.pageWidth === 'fit';
         return '<div class="rbar"><button class="ib" data-act="back-series" data-v="' + esc(s.id) + '" aria-label="Kembali">' + ic('back') + '</button><div class="tl"><b>' + esc(s.title) + '</b><span>' + esc(c.title) + '</span></div></div>' +
@@ -2612,6 +2681,7 @@ function pageAuraBadge() {
           '<button data-act="rauto" class="' + (auto ? 'on' : '') + '" id="autob">' + ic(auto ? 'pause' : 'play') + '<span>Auto</span></button><button data-act="rmode" class="' + (isNarrow ? 'on' : '') + '">' + ic('sliders') + '<span>Mode</span></button>' +
           '<button data-act="rnext"' + (newer ? '' : ' disabled') + '>' + ic('next') + '<span>Lanjut</span></button></div>';
       });
+    });
     });
   }
 
@@ -3899,7 +3969,8 @@ function pageAuraBadge() {
         if (READ_QUEUE.length) {
           var first = READ_QUEUE.shift().split(':');
           saveQueue();
-          history.pushState({}, '', '/chapter/#mode=strip');
+          var qUrl = first[0] ? (first[1] ? '/chapter/' + encodeURIComponent(first[0]) + '/' + encodeURIComponent(first[1]) : '/series/' + encodeURIComponent(first[0])) : '/';
+          history.pushState({}, '', qUrl);
           window.dispatchEvent(new PopStateEvent('popstate'));
         } else {
           alert('Tahan (tekan lama) pada tombol Chapter di kartu komik mana saja untuk menambahkannya ke antrean baca!');
@@ -3935,7 +4006,8 @@ function pageAuraBadge() {
         if (held) return;
         var sid = el.getAttribute('data-ch-open');
         var cp = el.getAttribute('data-cp');
-        history.pushState({}, '', '/chapter/#mode=strip');
+        var target = sid ? (cp ? '/chapter/' + encodeURIComponent(sid) + '/' + encodeURIComponent(cp) : '/series/' + encodeURIComponent(sid)) : '/';
+        history.pushState({}, '', target);
         window.dispatchEvent(new PopStateEvent('popstate'));
       };
     });
@@ -4208,7 +4280,8 @@ function pageAuraBadge() {
         if (READ_QUEUE.length) {
           var first = READ_QUEUE.shift().split(':');
           saveQueue();
-          history.pushState({}, '', '/chapter/#mode=strip');
+          var qUrl = first[0] ? (first[1] ? '/chapter/' + encodeURIComponent(first[0]) + '/' + encodeURIComponent(first[1]) : '/series/' + encodeURIComponent(first[0])) : '/';
+          history.pushState({}, '', qUrl);
           window.dispatchEvent(new PopStateEvent('popstate'));
         } else {
           alert('Tahan (tekan lama) pada tombol Chapter di kartu komik mana saja untuk menambahkannya ke antrean baca!');
@@ -4244,7 +4317,8 @@ function pageAuraBadge() {
         if (held) return;
         var sid = el.getAttribute('data-ch-open');
         var cp = el.getAttribute('data-cp');
-        history.pushState({}, '', '/chapter/#mode=strip');
+        var target = sid ? (cp ? '/chapter/' + encodeURIComponent(sid) + '/' + encodeURIComponent(cp) : '/series/' + encodeURIComponent(sid)) : '/';
+        history.pushState({}, '', target);
         window.dispatchEvent(new PopStateEvent('popstate'));
       };
     });
@@ -4666,10 +4740,10 @@ function pageAuraBadge() {
         var chs = Array.isArray(found.chapters) ? found.chapters : [];
         var firstCh = chs.length ? chs[0] : null;
         var cid = firstCh ? encodeURIComponent(String(firstCh.chapter_id || firstCh.id || firstCh.folder || "cp1")) : "cp1";
-        return "/chapter/" + realSid + "/" + cid + "#mode=strip";
+        return "/chapter/" + realSid + "/" + cid;
       }
       if (sid) {
-        return "/chapter/" + encodeURIComponent(sid) + "/cp1#mode=strip";
+        return "/chapter/" + encodeURIComponent(sid) + "/cp1";
       }
     } catch (e) {}
     return "/";
@@ -4677,10 +4751,10 @@ function pageAuraBadge() {
 
   document.addEventListener("click", function (ev) {
     try {
-      var el = ev.target && ev.target.closest ? ev.target.closest('a[href="/chapter/"], a[href="/chapter/#mode=strip"], [data-go="/chapter/"], [data-go="/chapter/#mode=strip"]') : null;
+      var el = ev.target && ev.target.closest ? ev.target.closest('a[href="/chapter/"], a[href="/chapter/"], [data-go="/chapter/"], [data-go="/chapter/"]') : null;
       if (!el) return;
       var targetUrl = resolveTargetChapterUrl();
-      if (targetUrl && targetUrl !== "/chapter/" && targetUrl !== "/chapter/#mode=strip") {
+      if (targetUrl && targetUrl !== "/chapter/" && targetUrl !== "/chapter/") {
         ev.preventDefault();
         ev.stopPropagation();
         if (typeof window.go === "function") {
@@ -4732,7 +4806,7 @@ function pageAuraBadge() {
         var nxt = chs[idx + 1] || {};
         var nextCid = encodeURIComponent(String(nxt.chapter_id || nxt.id || nxt.folder || ""));
         if (nextCid) {
-          return "/chapter/" + realSid + "/" + nextCid + "#mode=strip";
+          return "/chapter/" + realSid + "/" + nextCid;
         }
       }
       return "/series/" + realSid;
@@ -4746,7 +4820,7 @@ function pageAuraBadge() {
       if (!btn) return;
       var href = String(btn.getAttribute("href") || btn.getAttribute("data-go") || "");
       var txt = String(btn.textContent || "").trim().toLowerCase();
-      var isBareChapter = (href === "/chapter/" || href === "/chapter/#mode=strip" || href === "/chapter");
+      var isBareChapter = (href === "/chapter/" || href === "/chapter/" || href === "/chapter");
       var isNextLabel = (/\b(lanjut|next|chapter berikutnya|ch berikutnya)\b/i.test(txt) || /next|lanjut/i.test(String(btn.id || "") + " " + String(btn.className || "")));
 
       if (isBareChapter || (isNextLabel && /^\/chapter\//.test(String(window.location.pathname || "")))) {

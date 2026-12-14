@@ -5,7 +5,7 @@ import json as _json
 import subprocess as _subp
 import urllib.parse as _uparse
 
-SHNGM_API = "https://api.shngm.io/v1"
+SHNGM_API = "https://api.shinigami.io/v1"
 
 def _shngm_get(url):
     cmd = [
@@ -1348,6 +1348,77 @@ class Handler(SimpleHTTPRequestHandler):
             if found:
                 found.sort(key=lambda s: [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)])
                 return self.send_json(200, {"pages": found})
+
+            # Fallback otomatis ke API Shinigami jika chapter belum ada di lokal / repo tree
+            try:
+                m_num = re.search(r"(\d+)", str(cp_folder or cp_key))
+                target_num = int(m_num.group(1)) if m_num else None
+                sh_bases = [SHNGM_API, "https://api.shinigami.io/v1"]
+                search_q = urllib.parse.quote(title_dir.replace("_", " "))
+                for sb in sh_bases:
+                    if not sb:
+                        continue
+                    try:
+                        raw_m, _ = _shngm_get(f"{sb.rstrip('/')}/manga/list?page=1&page_size=10&q={search_q}")
+                        m_rows = (json.loads(raw_m.decode("utf-8", "ignore")).get("data") or [])
+                        if not isinstance(m_rows, list) or not m_rows:
+                            continue
+                        picked_m = next((x for x in m_rows if str(x.get("title") or "").strip().lower() == title_dir.strip().lower()), m_rows[0])
+                        mid = str(picked_m.get("manga_id") or picked_m.get("id") or "")
+                        if not mid:
+                            continue
+                        raw_c, _ = _shngm_get(f"{sb.rstrip('/')}/chapter/{urllib.parse.quote(mid)}/list?page=1&page_size=500&sort_by=chapter_number&sort_order=asc")
+                        c_raw = json.loads(raw_c.decode("utf-8", "ignore")).get("data")
+                        c_list = c_raw.get("list") if isinstance(c_raw, dict) else (c_raw or [])
+                        if not isinstance(c_list, list) or not c_list:
+                            continue
+                        ch_hit = None
+                        for c_item in c_list:
+                            if not isinstance(c_item, dict):
+                                continue
+                            c_id = str(c_item.get("chapter_id") or c_item.get("id") or "")
+                            if c_id and c_id == cp_key:
+                                ch_hit = c_item
+                                break
+                            if target_num is not None:
+                                try:
+                                    if int(float(c_item.get("chapter_number") or -1)) == target_num:
+                                        ch_hit = c_item
+                                        break
+                                except Exception:
+                                    pass
+                        if not ch_hit and target_num is not None and 1 <= target_num <= len(c_list):
+                            ch_hit = c_list[target_num - 1]
+                        if not ch_hit:
+                            continue
+                        cid = str(ch_hit.get("chapter_id") or ch_hit.get("id") or "")
+                        if not cid:
+                            continue
+                        raw_p, _ = _shngm_get(f"{sb.rstrip('/')}/chapter/detail/{urllib.parse.quote(cid)}")
+                        pdata = (json.loads(raw_p.decode("utf-8", "ignore")).get("data") or {})
+                        ch_obj = pdata.get("chapter") if isinstance(pdata, dict) else {}
+                        if not isinstance(ch_obj, dict):
+                            ch_obj = {}
+                        base_cdn = str(pdata.get("base_url") or ch_obj.get("base_url") or "https://delivery.shngm.id").rstrip("/")
+                        path_cdn = str(ch_obj.get("path") or pdata.get("path") or "").strip("/")
+                        raw_imgs = ch_obj.get("data") or ch_obj.get("images") or pdata.get("images") or []
+                        imgs = []
+                        if isinstance(raw_imgs, list):
+                            for fn in raw_imgs:
+                                u = str(fn.get("url") if isinstance(fn, dict) else fn or "").strip()
+                                if not u:
+                                    continue
+                                if not u.startswith("http"):
+                                    full_u = f"{base_cdn}/{path_cdn}/{u.lstrip('/')}" if path_cdn else f"{base_cdn}/{u.lstrip('/')}"
+                                else:
+                                    full_u = u
+                                imgs.append("/shngm-img/" + urllib.parse.quote(full_u, safe=""))
+                        if imgs:
+                            return self.send_json(200, {"pages": imgs, "images": imgs})
+                    except Exception:
+                        continue
+            except Exception:
+                pass
 
         # 2. Aset gambar / JSON langsung (misal komik/A Bad Person/Chapter/cp1/001.jpg atau Label/cover.webp)
         try:

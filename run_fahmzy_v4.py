@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# Jalankan:   python -u run_fahmzy_v4.py     (satu folder dengan app_fahmzy.py)
-# Katalog/cover/info tetap seperti sekarang. Yang ditambah: semua gambar chapter
-# disaring di server, iklan (GIF/animasi, banner pendek, banner berulang) diganti
-# strip transparan setinggi ~1px sehingga tidak tampil dan layout tidak rusak.
+# Runner terpadu FAHMZY MANGA:
+# - Memuat shinigami_patch.py & shinigami_patch_v2.py ke app_fahmzy
+# - Menyaring banner/iklan/GIF di /shngm-img/ dan /repo-api/ menjadi PNG transparan 1000x1
+# Jalankan: python3 -u run_fahmzy_v4.py
 import os, sys, io, json, struct, zlib, hashlib, importlib
 import urllib.parse as _up
 
@@ -74,7 +74,7 @@ def is_ad(data, path):
         return True
     s = SEEN.setdefault(h, set())
     s.add(path)
-    if len(s) >= 3:  # gambar yang persis sama di 3 alamat berbeda = iklan
+    if len(s) >= 3:
         BANNERS.add(h)
         try:
             json.dump(sorted(BANNERS), open(BANNER_FILE, "w", encoding="utf-8"))
@@ -94,6 +94,28 @@ class Cap:
 
 
 def install(mod):
+    if not hasattr(mod, "_FZ_BANNERS"):
+        mod._FZ_BANNERS = BANNERS
+    if not hasattr(mod, "_fz_md5"):
+        def _fz_md5(u):
+            try:
+                raw, _ = mod._shngm_get(u)
+                return hashlib.md5(raw).hexdigest() if raw else ""
+            except Exception:
+                return ""
+        mod._fz_md5 = _fz_md5
+
+    for p_name in ("shinigami_patch.py", "shinigami_patch_v2.py"):
+        p_path = os.path.join(HERE, p_name)
+        if os.path.isfile(p_path):
+            try:
+                exec(compile(open(p_path, encoding="utf-8").read(), p_name, "exec"), mod.__dict__)
+            except Exception as e:
+                print("[patch warn]", p_name, e)
+
+    if hasattr(mod, "_fz_sh_index"):
+        mod._build_pure_github_index = lambda: mod._fz_sh_index()
+
     orig_get = mod.Handler.do_GET
 
     def reply(self, code, ctype, body, cache):
@@ -108,6 +130,19 @@ def install(mod):
             pass
 
     def do_get(self):
+        clean_path = self.path.split("?")[0]
+        if clean_path == "/_fz_status":
+            try:
+                n = len(json.loads(mod._fz_sh_index())["komik"]) if hasattr(mod, "_fz_sh_index") else 0
+                body = {"sumber": "shinigami+filter", "judul": n, "hash_banner": len(BANNERS)}
+            except Exception as e:
+                body = {"sumber": "shinigami+filter", "error": str(e)}
+            raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            return reply(self, 200, "application/json; charset=utf-8", raw, "no-cache")
+
+        if hasattr(mod, "_fz_sh_route") and mod._fz_sh_route(self):
+            return
+
         path = _up.unquote(_up.urlsplit(self.path).path)
         low = path.lower()
         is_img = low.endswith(IMG_EXT) and not any(p in low for p in SKIP_PARTS)
@@ -136,5 +171,5 @@ if __name__ == "__main__":
     sys.path.insert(0, HERE)
     m = importlib.import_module("app_fahmzy")
     install(m)
-    print("FAHMZY MANGA + filter iklan v4 aktif di", m.BASE_URL, "| hash banner:", len(BANNERS))
+    print("FAHMZY MANGA (terpadu + filter iklan) aktif di", m.BASE_URL, "| hash banner:", len(BANNERS))
     m.ThreadingHTTPServer(("127.0.0.1", m.PORT), m.Handler).serve_forever()
