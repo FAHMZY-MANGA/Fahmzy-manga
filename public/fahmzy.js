@@ -1391,7 +1391,26 @@ function card(s, i) {
         '<div style="font-size:12.5px;color:#8fa1b8;margin-top:4px">Simpan riwayat baca, bookmark, dan level Aura akunmu</div>' +
       '</div>';
 
-    if (S.authMode === 'register' || S.otpSent) {
+    if (S.authMode === 'forgot') {
+      h += '<div style="color:#f2efe8;font-weight:700;margin-bottom:8px">Lupa password</div>' +
+        '<label class="otp-lbl">Email akun</label>' +
+        '<input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail || S.loginIdent) + '" placeholder="nama@gmail.com">';
+      if (S.otpSent) {
+        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label>' +
+          '<input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000" value="' + esc(S.otpInput || '') + '">' +
+          '<label class="otp-lbl">Password baru</label>' +
+          '<input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Minimal 6 karakter">' +
+          '<div id="fzTurnstileMount" style="margin:10px 0;min-height:66px;display:flex;justify-content:center"></div>' +
+          '<div class="row2" style="margin-bottom:0">' +
+            '<button class="btn-sketch" data-act="fp-verify">Simpan Password</button>' +
+            '<button class="btn-sketch dark" data-act="fp-send">Kirim Ulang</button>' +
+          '</div>';
+      } else {
+        h += '<div id="fzTurnstileMount" style="margin:10px 0;min-height:66px;display:flex;justify-content:center"></div>' +
+          '<button class="btn-sketch" style="width:100%" data-act="fp-send">Kirim Kode OTP ke Email</button>';
+      }
+      h += '<div style="text-align:center;margin-top:10px"><button type="button" style="background:none;border:0;color:#5ce6d0;font-size:12.5px;cursor:pointer" data-act="amode" data-v="login">Kembali ke Masuk</button></div>';
+    } else if (S.authMode === 'register' || S.otpSent) {
       h += '<label class="otp-lbl">Email</label>' +
         '<input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail || S.loginIdent) + '" placeholder="nama@gmail.com">' +
         '<label class="otp-lbl">Username</label>' +
@@ -1415,6 +1434,7 @@ function card(s, i) {
         '<input class="otp-inp" id="loginIdent" type="email" value="' + esc(S.loginIdent) + '" placeholder="nama@gmail.com">' +
         '<label class="otp-lbl">Password</label>' +
         '<input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Password akun">' +
+        '<div style="text-align:right;margin:2px 0 8px"><button type="button" style="background:none;border:0;color:#5ce6d0;font-size:12.5px;cursor:pointer" data-act="amode" data-v="forgot">Lupa password?</button></div>' +
         '<button class="btn-sketch" style="width:100%;margin-top:2px" data-act="do-login">Lanjutkan dengan email</button>' +
         '<div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:#64748b;font-size:11px;font-weight:700;letter-spacing:.8px">' +
           '<span style="flex:1;height:1px;background:#232b3a"></span><span>ATAU</span><span style="flex:1;height:1px;background:#232b3a"></span>' +
@@ -2973,7 +2993,29 @@ function pageAuraBadge() {
     if (act === 'close-sheet') { sheet.hidden = true; return; }
     if (act === 'go-otp' || act === 'show-auth') { S.nav = 'profil'; S.showAuth = true; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'hide-auth') { S.showAuth = false; return render(); }
-    if (act === 'amode') { S.authMode = v; S.authMsg = ''; S.authErr = false; return render(); }
+    if (act === 'amode') { S.authMode = v; S.authMsg = ''; S.authErr = false; S.otpSent = false; S.regPass = ''; S.loginPass = ''; S.otpInput = ''; return render(); }
+
+    if (act === 'fp-send' || act === 'fp-verify') {
+      var fe = document.getElementById('regEmail'), fc = document.getElementById('otpCode'), fpw = document.getElementById('regPass');
+      if (fe) S.regEmail = fe.value.trim();
+      if (fc) S.otpInput = fc.value.trim();
+      if (fpw) S.regPass = fpw.value;
+      var sending = act === 'fp-send';
+      var payload = sending
+        ? { purpose: 'reset', email: S.regEmail, cf_turnstile_response: window.__FZ_CF_TOKEN__ || '' }
+        : { purpose: 'reset', email: S.regEmail, code: S.otpInput, password: S.regPass };
+      S.authErr = false; S.authMsg = sending ? 'Mengirim OTP...' : 'Menyimpan password...'; render();
+      fetch(sending ? '/auth/otp-send' : '/auth/otp-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok) { S.authErr = true; S.authMsg = (d && d.error) || 'Gagal'; return render(); }
+          S.authErr = false;
+          if (sending) { S.otpSent = true; S.authMsg = d.msg; return render(); }
+          S.otpSent = false; S.authMode = 'login'; S.regPass = ''; S.otpInput = ''; S.showAuth = false; S.authMsg = '';
+          S.user = d.user; store.set('fm_user', d.user); render();
+        }).catch(function () { S.authErr = true; S.authMsg = 'Gagal terhubung'; render(); });
+      return;
+    }
     if (act === 'go-settings') { S.nav = 'settings'; S.setSub = ''; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'set-sub') { S.nav = 'settings'; S.setSub = v; return render(); }
     if (act === 'go-panduan' || act === 'go-guide') { S.nav = 'panduan'; return location.pathname === '/' ? render() : go('/'); }

@@ -289,6 +289,27 @@
     }));
   }
 
+  var ACC_KEY = "fz_gh_accounts";
+  function readJson(store, key, def) { try { return JSON.parse(store.getItem(key) || "null") || def; } catch (e) { return def; } }
+  function accounts() {
+    var all = readJson(localStorage, ACC_KEY, {});
+    var cur = readJson(localStorage, "fz_gh_user", null); // akun lama sebelum ada daftar akun
+    var em = cur && String(cur.email || "").toLowerCase();
+    if (em && !all[em]) all[em] = { user: cur };
+    return all;
+  }
+  function saveAccount(user, pw) {
+    var all = accounts(), em = String(user.email || "").toLowerCase();
+    if (!em) return;
+    all[em] = Object.assign({}, all[em], { user: user }, pw || {});
+    localStorage.setItem(ACC_KEY, JSON.stringify(all));
+  }
+  async function hashPw(pass, salt) {
+    salt = salt || Array.from(crypto.getRandomValues(new Uint8Array(16))).join("-");
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pass));
+    return { salt: salt, hash: Array.from(new Uint8Array(buf)).join("-") };
+  }
+
   window.fetch = async function (input, init) {
     var rawUrl = typeof input === "string" ? input : (input && input.url ? input.url : "");
     var pathOnly = rawUrl.replace(/^https?:\/\/[^\/]+/, "").split("?")[0];
@@ -326,10 +347,16 @@
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return jsonResponse({ ok: false, error: "Masukkan alamat Gmail/email yang valid." }, 400);
       }
-      if (!uname || uname.length < 3) {
+      var isReset = sBody.purpose === "reset";
+      if (isReset) {
+        var acc = accounts()[email];
+        if (!acc) return jsonResponse({ ok: false, error: "Email ini belum terdaftar di perangkat ini. Daftar dulu ya." }, 404);
+        uname = acc.user.username || acc.user.name || email.split("@")[0];
+      }
+      if (!isReset && (!uname || uname.length < 3)) {
         return jsonResponse({ ok: false, error: "Username minimal 3 karakter." }, 400);
       }
-      if (!pass || pass.length < 6) {
+      if (!isReset && (!pass || pass.length < 6)) {
         return jsonResponse({ ok: false, error: "Password minimal 6 karakter." }, 400);
       }
       if (!cfToken) {
@@ -344,6 +371,7 @@
       }
       var code6 = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
       var pending = JSON.stringify({
+        purpose: isReset ? "reset" : "register",
         email: email, username: uname, password: pass,
         code: code6, sentAt: now, expiresAt: now + 300000, tries: 0
       });
@@ -393,6 +421,14 @@
       if (!pend || pend.email !== vEmail) {
         return jsonResponse({ ok: false, error: "Klik Kirim Kode OTP terlebih dahulu." }, 400);
       }
+      var wantReset = vBody.purpose === "reset";
+      if ((pend.purpose === "reset") !== wantReset) {
+        return jsonResponse({ ok: false, error: "Kode ini untuk keperluan lain. Minta kode baru." }, 400);
+      }
+      var newPass = String(vBody.password || "").trim();
+      if (wantReset && newPass.length < 6) {
+        return jsonResponse({ ok: false, error: "Password baru minimal 6 karakter." }, 400);
+      }
       if (Date.now() > pend.expiresAt) {
         sessionStorage.removeItem(otpStateKey);
         return jsonResponse({ ok: false, error: "Kode OTP kedaluwarsa. Minta kode baru." }, 400);
@@ -407,10 +443,18 @@
         return jsonResponse({ ok: false, error: "Kode OTP salah! Sisa percobaan: " + (5 - pend.tries) + "x." }, 400);
       }
       sessionStorage.removeItem(otpStateKey);
+      if (wantReset) {
+        var found = accounts()[vEmail];
+        if (!found) return jsonResponse({ ok: false, error: "Akun tidak ditemukan." }, 404);
+        saveAccount(found.user, await hashPw(newPass));
+        localStorage.setItem(userKey, JSON.stringify(found.user));
+        return jsonResponse({ ok: true, user: found.user });
+      }
       var usrNew = {
         id: "gh-" + Date.now(), username: pend.username, name: pend.username,
         email: pend.email, role: "Member", avatar: "", border: "", verified: true
       };
+      saveAccount(usrNew, await hashPw(pend.password));
       localStorage.setItem(userKey, JSON.stringify(usrNew));
       return jsonResponse({ ok: true, user: usrNew });
     }
@@ -428,6 +472,9 @@
         name: gName, email: gEmail, avatar: String(gBody.picture || gBody.avatar || ""),
         role: "Member", provider: "google", verified: true
       };
+      var known = accounts()[gEmail];
+      if (known) gUser = known.user;
+      saveAccount(gUser);
       localStorage.setItem(userKey, JSON.stringify(gUser));
       return jsonResponse({ ok: true, user: gUser });
     }
@@ -440,16 +487,22 @@
         var ident = String(body.ident || "").trim().toLowerCase();
         var pw = String(body.password || "").trim();
         if (!ident || !pw) return jsonResponse({ ok: false, error: "Email/username dan password wajib diisi." }, 400);
-        if (!prev || (String(prev.email || "").toLowerCase() !== ident && String(prev.username || "").toLowerCase() !== ident)) {
-          return jsonResponse({ ok: false, error: "Akun belum terdaftar. Daftar pakai OTP atau lanjut dengan Google." }, 404);
-        }
-        return jsonResponse({ ok: true, user: prev });
+        var hit = Object.values(accounts()).find(function (x) {
+          return String(x.user.email || "").toLowerCase() === ident || String(x.user.username || "").toLowerCase() === ident;
+        });
+        if (!hit) return jsonResponse({ ok: false, error: "Akun belum terdaftar. Daftar pakai OTP atau lanjut dengan Google." }, 404);
+        if (!hit.hash) return jsonResponse({ ok: false, error: "Akun ini belum punya password. Ketuk Lupa password untuk membuatnya." }, 401);
+        if ((await hashPw(pw, hit.salt)).hash !== hit.hash) return jsonResponse({ ok: false, error: "Password salah." }, 401);
+        localStorage.setItem(userKey, JSON.stringify(hit.user));
+        return jsonResponse({ ok: true, user: hit.user });
       }
       var usr = Object.assign({ id: "gh-local-1", role: "Member" }, prev || {}, body);
       localStorage.setItem(userKey, JSON.stringify(usr));
+      saveAccount(usr);
       return jsonResponse({ ok: true, user: usr });
     }
     if (pathOnly === "/auth/logout") {
+      localStorage.setItem(ACC_KEY, JSON.stringify(accounts()));
       localStorage.removeItem(userKey);
       return jsonResponse({ ok: true });
     }
