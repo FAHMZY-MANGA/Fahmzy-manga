@@ -18,6 +18,8 @@
 __pycache__/
 _arsip_proyek/
 _backup_sebelum_rapi/
+android/
 api/border/
+node_modules/
 nohup.out
 server.log

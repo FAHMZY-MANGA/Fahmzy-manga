@@ -5440,3 +5440,14 @@ function pageAuraBadge() {
     setTimeout(cleanNonHomeExtras, 150);
   }, true);
 })();
+
+;(function () {
+  if (window.__FZ_APK_BACK_INSTALLED) return;
+  window.__FZ_APK_BACK_INSTALLED = true;
+  document.addEventListener('backbutton', function (e) {
+    if (window.history.length > 1) {
+      e.preventDefault();
+      window.history.back();
+    }
+  }, false);
+})();

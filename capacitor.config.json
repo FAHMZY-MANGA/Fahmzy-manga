@@ -1,0 +1,11 @@
+{
+  "appId": "store.fahmzy.manga",
+  "appName": "FAHMZY Manga",
+  "webDir": "web",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#0b0e14",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0b0e14"
+  }
+}

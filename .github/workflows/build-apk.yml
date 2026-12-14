@@ -1,0 +1,78 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor & Generate Android Project
+        run: |
+          npm install
+          npx cap add android
+
+      - name: Apply Custom Logo to All Android Mipmap Icons
+        run: |
+          python3 - << 'PY'
+          import os, shutil
+          from PIL import Image
+
+          src = "web/icon.png"
+          if os.path.exists(src):
+              img = Image.open(src).convert("RGBA")
+              sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192,
+              }
+              for folder, px in sizes.items():
+                  out_dir = f"android/app/src/main/res/{folder}"
+                  os.makedirs(out_dir, exist_ok=True)
+                  resized = img.resize((px, px), Image.LANCZOS)
+                  resized.save(f"{out_dir}/ic_launcher.png")
+                  resized.save(f"{out_dir}/ic_launcher_round.png")
+                  resized.save(f"{out_dir}/ic_launcher_foreground.png")
+              print("Custom icon applied to all mipmap densities.")
+          PY
+
+      - name: Enable Cleartext & Internet Permission in AndroidManifest
+        run: |
+          python3 - << 'PY'
+          from pathlib import Path
+          mf = Path("android/app/src/main/AndroidManifest.xml")
+          txt = mf.read_text(encoding="utf-8")
+          if 'usesCleartextTraffic' not in txt:
+              txt = txt.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+          mf.write_text(txt, encoding="utf-8")
+          PY
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAHMZY-Manga-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
