@@ -23,15 +23,22 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install Capacitor & Generate Android Project
+        env:
+          CI: true
         run: |
-          npm install
+          npm install --no-audit --no-fund
           npx cap add android
+          npx cap sync android
 
       - name: Apply Custom Logo to All Android Mipmap Icons
         run: |
+          python3 -m pip install --quiet pillow
           python3 - << 'PY'
-          import os, shutil
+          import os
           from PIL import Image
 
           src = "web/icon.png"
@@ -51,10 +58,12 @@ jobs:
                   resized.save(f"{out_dir}/ic_launcher.png")
                   resized.save(f"{out_dir}/ic_launcher_round.png")
                   resized.save(f"{out_dir}/ic_launcher_foreground.png")
-              print("Custom icon applied to all mipmap densities.")
+              print("Custom icon applied:", src)
+          else:
+              raise FileNotFoundError("web/icon.png tidak ditemukan!")
           PY
 
-      - name: Enable Cleartext & Internet Permission in AndroidManifest
+      - name: Enable Cleartext Traffic in AndroidManifest
         run: |
           python3 - << 'PY'
           from pathlib import Path
@@ -69,7 +78,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
