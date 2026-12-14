@@ -557,7 +557,7 @@ function fzRenderFrameOverlay(container, frameObj) {
   }
   function norm(s) {
     var chs = pick(s, 'chapters', 'episodes', 'chapter_list');
-    var folder = String(pick(s, 'folder', 'title', 'judul', 'name'));
+    var folder = String(pick(s, 'folder', 'title', 'judul', 'name') || s.title || s.id || '').trim();
     var id = String(pick(s, 'manga_id', 'title_no', 'id', 'slug', 'endpoint') || folder);
     var chArr = Array.isArray(chs) ? chs.map(normCh) : [];
     var totalCh = Number(pick(s, 'total_chapters', 'jumlah_chapter', 'latest_chapter', 'latest_chapter_number') || 0) || chArr.length;
@@ -603,9 +603,15 @@ function fzRenderFrameOverlay(container, frameObj) {
         if (!s.folder) return false;
         if (!s || !s.id || !s.title || !s.folder) return false;
         var cov = String(s.cover || '');
-        if (cov && /^https?:\/\//i.test(cov) && cov.indexOf('storefahmzy7-os/fahmzy-manga-api') === -1 && cov.indexOf('storage.shngm.id') === -1 && cov.indexOf('shngm.') === -1) return false;
+        // allow all valid covers (434 titles)
         return true;
       });
+      try {
+        var _ext530 = window.__FAHMZY_CATALOG_ITEMS || window.ALL_SERIES;
+        if (Array.isArray(_ext530) && _ext530.length > S.series.length) {
+          S.series = _ext530.map(norm).filter(function (x) { return x && x.title && !/shinigami\s*rank/i.test(x.title); });
+        }
+      } catch (e) {}
       markNewReleases(S.series);
       S.loaded = true;
       /* strict github api/komik only */
@@ -913,7 +919,7 @@ function fzOpenSeriesItem(s) {
 
 function fzLeftCard(s, i) {
   var rawTitle = (s && (s.title || s.name || s.folder)) || ('Komik #' + (i + 1));
-  var title = esc(String(rawTitle).replace(/^\d+\s*[.)\-:]?\s*/, '').trim() || rawTitle);
+  var title = esc(String(rawTitle).replace(/^\d+\.\s+/, '').trim() || rawTitle);
   var chInfo = esc(fzChLabel(s));
   var desc = esc(fzDescText(s));
   var cov = fzCoverUrl(s);
@@ -1115,6 +1121,12 @@ function card(s, i) {
   }
 
   function pageHome() {
+    try {
+      var _extList = window.__FAHMZY_CATALOG_ITEMS || window.ALL_SERIES;
+      if (Array.isArray(_extList) && _extList.length > (S.series || []).length) {
+        S.series = _extList.map(norm).filter(function (x) { return x && x.title && !/shinigami\s*rank/i.test(x.title); });
+      }
+    } catch (e) {}
     var tabs = [
       ['rec', 'Rekomendasi', '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>'],
       ['day', 'Rank Harian', '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'],
@@ -3765,6 +3777,26 @@ function pageAuraBadge() {
 
   // Deteksi ketat apakah user benar-benar sedang di tab HOME (bukan tab Komik / Pustaka / Komunitas / Profil)
   function isRealHomeTab() {
+    try {
+      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
+      if (typeof S !== 'undefined' && S && S.q) return false;
+      var pills = document.querySelectorAll('#app .sec .pill, #app .pill');
+      for (var i = 0; i < pills.length; i++) {
+        var t = (pills[i].textContent || '').trim().toLowerCase();
+        if (t === 'daftar komik' || t === 'hasil pencarian') return false;
+      }
+    } catch (e) {}
+
+    try {
+      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
+      if (typeof S !== 'undefined' && S && S.q) return false;
+      var pills = document.querySelectorAll('#app .sec .pill, #app .pill');
+      for (var i = 0; i < pills.length; i++) {
+        var t = (pills[i].textContent || '').trim().toLowerCase();
+        if (t === 'daftar komik' || t === 'hasil pencarian') return false;
+      }
+    } catch (e) {}
+
     if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
     if (typeof S !== 'undefined' && S && S.q) return false;
     var pn = (location.pathname || '/').replace(/\/Fahmzy-manga/i, '') || '/';
@@ -4077,6 +4109,26 @@ function pageAuraBadge() {
 
   // Deteksi ketat apakah user benar-benar sedang di tab HOME (bukan tab Komik / Pustaka / Komunitas / Profil)
   function isRealHomeTab() {
+    try {
+      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
+      if (typeof S !== 'undefined' && S && S.q) return false;
+      var pills = document.querySelectorAll('#app .sec .pill, #app .pill');
+      for (var i = 0; i < pills.length; i++) {
+        var t = (pills[i].textContent || '').trim().toLowerCase();
+        if (t === 'daftar komik' || t === 'hasil pencarian') return false;
+      }
+    } catch (e) {}
+
+    try {
+      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
+      if (typeof S !== 'undefined' && S && S.q) return false;
+      var pills = document.querySelectorAll('#app .sec .pill, #app .pill');
+      for (var i = 0; i < pills.length; i++) {
+        var t = (pills[i].textContent || '').trim().toLowerCase();
+        if (t === 'daftar komik' || t === 'hasil pencarian') return false;
+      }
+    } catch (e) {}
+
     var path = (location.pathname || '/').replace(/\/Fahmzy-manga/i, '') || '/';
     if (path !== '/' && path !== '' && path !== '/index.html') return false;
 
@@ -5079,6 +5131,58 @@ function pageAuraBadge() {
     if (!Array.isArray(items) || !items.length) return;
     window.__FAHMZY_CATALOG_ITEMS = items;
     window.ALL_SERIES = items;
+    try {
+      if (typeof S !== 'undefined' && S && (!Array.isArray(S.series) || items.length > S.series.length)) {
+        S.series = items.map(function (it, idx) {
+          var chs = Array.isArray(it.chapters) ? it.chapters : [];
+          return Object.assign({}, it, {
+            id: String(it.id || it.manga_id || it.folder || it.title || idx),
+            manga_id: String(it.manga_id || it.id || ''),
+            title: String(it.title || it.judul || it.name || 'Tanpa Judul'),
+            cover: String(it.cover || it.cover_url || ''),
+            rating: it.rating || '8.5',
+            chapters: chs,
+            total_chapters: Number(it.total_chapters || chs.length || 0)
+          });
+        });
+        if (typeof render === 'function') render();
+      }
+    } catch (e) {}
+    try {
+      if (typeof S !== 'undefined' && S && (!Array.isArray(S.series) || items.length > S.series.length)) {
+        S.series = items.map(function (it, idx) {
+          var chs = Array.isArray(it.chapters) ? it.chapters : [];
+          return Object.assign({}, it, {
+            id: String(it.id || it.manga_id || it.folder || it.title || idx),
+            manga_id: String(it.manga_id || it.id || ''),
+            title: String(it.title || it.judul || it.name || 'Tanpa Judul'),
+            cover: String(it.cover || it.cover_url || ''),
+            rating: it.rating || '8.5',
+            chapters: chs,
+            total_chapters: Number(it.total_chapters || chs.length || 0)
+          });
+        });
+        if (typeof render === 'function') render();
+      }
+    } catch (e) {}
+    try {
+      if (typeof S !== 'undefined' && S && (!Array.isArray(S.series) || items.length > S.series.length)) {
+        S.series = items.map(function (it, idx) {
+          var chs = Array.isArray(it.chapters) ? it.chapters : [];
+          return Object.assign({}, it, {
+            id: String(it.id || it.manga_id || it.folder || it.title || idx),
+            manga_id: String(it.manga_id || it.id || ''),
+            title: String(it.title || it.judul || it.name || 'Tanpa Judul'),
+            cover: String(it.cover || it.cover_url || ''),
+            rating: it.rating || '8.5',
+            chapters: chs,
+            total_chapters: Number(it.total_chapters || chs.length || 0)
+          });
+        });
+        if (typeof render === 'function') render();
+      }
+    } catch (e) {}
+
     if (!Array.isArray(window.comicsData) || items.length > window.comicsData.length) {
       window.comicsData = items;
     }
@@ -5247,4 +5351,40 @@ function pageAuraBadge() {
   if (document.documentElement) {
     obs.observe(document.documentElement, { childList: true, subtree: true });
   }
+})();
+
+;(function () {
+  if (window.__FZ_KOMIK_CLEANUP_INSTALLED) return;
+  window.__FZ_KOMIK_CLEANUP_INSTALLED = true;
+
+  function cleanNonHomeExtras() {
+    var root = document.getElementById('app');
+    if (!root) return;
+    var notHome = false;
+    try {
+      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') notHome = true;
+      if (typeof S !== 'undefined' && S && S.q) notHome = true;
+    } catch (e) {}
+    if (!notHome) {
+      var pills = root.querySelectorAll('.sec .pill, .pill');
+      for (var i = 0; i < pills.length; i++) {
+        var txt = (pills[i].textContent || '').trim().toLowerCase();
+        if (txt === 'daftar komik' || txt === 'hasil pencarian') {
+          notHome = true;
+          break;
+        }
+      }
+    }
+    if (notHome) {
+      root.querySelectorAll('.fz-home-extra, .fz-upd-sec').forEach(function (el) {
+        el.remove();
+      });
+    }
+  }
+
+  setInterval(cleanNonHomeExtras, 250);
+  document.addEventListener('click', function () {
+    setTimeout(cleanNonHomeExtras, 30);
+    setTimeout(cleanNonHomeExtras, 150);
+  }, true);
 })();
