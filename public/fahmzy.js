@@ -5582,6 +5582,11 @@ function pageAuraBadge() {
       var gBtn = document.getElementById("fzGoogleRealBtn");
       var gWrap = document.getElementById("fzGoogleRealWrap");
       if (gBtn && !gBtn.dataset.bound) {
+        if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+          gBtn.dataset.bound = "1";
+          gBtn.onclick = function () { window.__fzAuthError("Login Google belum bisa di APK. Pakai email, atau buka lewat browser."); };
+          return;
+        }
         var cid = String(cfg.googleClientId || "").trim();
         if (cid && !(window.google && window.google.accounts && window.google.accounts.id)) return;
         gBtn.dataset.bound = "1";

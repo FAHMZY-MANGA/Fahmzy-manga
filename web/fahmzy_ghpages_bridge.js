@@ -342,21 +342,39 @@
         var sisa = Math.ceil((60000 - (now - prevOtp.sentAt)) / 1000);
         return jsonResponse({ ok: false, error: "Tunggu " + sisa + " detik sebelum kirim ulang kode OTP." }, 429);
       }
-      var code6 = String(Math.floor(100000 + Math.random() * 900000));
-      sessionStorage.setItem(otpStateKey, JSON.stringify({
+      var code6 = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+      var pending = JSON.stringify({
         email: email, username: uname, password: pass,
         code: code6, sentAt: now, expiresAt: now + 300000, tries: 0
-      }));
-      if (window.FAHMZY_OTP_WEBHOOK) {
+      });
+      var mail = (window.FAHMZY_AUTH_CONFIG || {}).emailjs || {};
+      if (mail.serviceId && mail.templateId && mail.publicKey) {
+        var quotes = [
+          "Satu chapter hari ini, satu semangat baru besok. Tetap jaga waktu istirahat ya.",
+          "Seperti tokoh utama favoritmu, kamu juga boleh gagal lalu bangkit lagi.",
+          "Hargai karya orang lain, dan jangan ragu mulai membuat karyamu sendiri.",
+          "Komunitas yang baik dimulai dari satu komentar yang sopan."
+        ];
         try {
-          await origFetch(window.FAHMZY_OTP_WEBHOOK, {
+          var res = await origFetch("https://api.emailjs.com/api/v1.0/email/send", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: email, username: uname, code: code6, cf_token: cfToken })
+            body: JSON.stringify({
+              service_id: mail.serviceId, template_id: mail.templateId, user_id: mail.publicKey,
+              template_params: { to_email: email, username: uname, otp_code: code6, pesan: quotes[Math.floor(Math.random() * quotes.length)] }
+            })
           });
-          return jsonResponse({ ok: true, msg: "Kode OTP 6-digit terkirim ke " + email + ". Cek kotak masuk/spam." });
-        } catch (e) {}
+          if (!res.ok) {
+            console.warn("EmailJS", res.status, await res.text());
+            return jsonResponse({ ok: false, error: "Email gagal dikirim (kode " + res.status + "). Coba lagi nanti." }, 502);
+          }
+        } catch (e) {
+          return jsonResponse({ ok: false, error: "Tidak bisa menghubungi server email. Cek internet kamu." }, 502);
+        }
+        sessionStorage.setItem(otpStateKey, pending);
+        return jsonResponse({ ok: true, msg: "Kode OTP terkirim ke " + email + ". Cek kotak masuk atau spam." });
       }
+      sessionStorage.setItem(otpStateKey, pending);
       return jsonResponse({
         ok: true,
         msg: "Mode uji: pengiriman email belum tersambung. Kode kamu: " + code6 + " (berlaku 5 menit)."
