@@ -2862,7 +2862,7 @@ function pageAuraBadge() {
       if (S.nav === 'pustaka') return done(pagePustaka());
       if (S.nav === 'komunitas') return done(pageKomunitas());
       if (S.nav === 'profil') return done(pageProfil());
-      return done(pageHome());
+      return done(pageList());
     });
   }
   function go(u) {

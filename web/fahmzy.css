@@ -1661,3 +1661,5 @@ a.fz-card,.fz-card{display:flex;gap:11px;align-items:flex-start;background:var(-
 .fz-skel-t2{width:56%;height:10px}
 .fz-skel-nav{position:fixed;left:0;right:0;bottom:0;height:60px;background:#0f131b;border-top:1px solid #1d2432;display:flex;align-items:center;justify-content:space-around;padding:0 12px}
 .fz-skel-nav div{width:42px;height:28px;border-radius:8px}
+
+.spin,.boot{display:none!important}
