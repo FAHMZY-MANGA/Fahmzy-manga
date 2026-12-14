@@ -1119,6 +1119,18 @@ function card(s, i) {
         });
       }
     }
+    var srt = (typeof FZ_UI !== "undefined" && FZ_UI && FZ_UI.sort) || "update";
+    if (srt === "az") l.sort(function (a, b) { return String(a.title || "").localeCompare(String(b.title || "")); });
+    else if (srt === "pop") l.sort(function (a, b) { return (Number(b.views || b.rating) || 0) - (Number(a.views || a.rating) || 0); });
+    else if (srt === "new") l.sort(function (a, b) { return fzChTotal(b) - fzChTotal(a); });
+    return l;
+    }
+
+    function pageSeries() {
+    var l = filtered();
+    var title = S.nav === 'komik' ? 'Daftar komik' : (S.nav === 'populer' ? 'Populer' : 'Update terbaru');
+    var h = topBar() + '<div class="wrap page-anim">' +
+      '<div class="sec" style="margin-top:0"><h2>' + title + '</h2></div>';
     if (S.nav === 'komik') {
       var kl = l.filter(function(item){
         if (!item) return false;
