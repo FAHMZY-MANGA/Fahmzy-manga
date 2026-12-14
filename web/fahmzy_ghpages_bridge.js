@@ -593,7 +593,7 @@
     var idx = 0;
     function step() {
       if (idx >= catalogUrls.length) {
-        if (best.length) applyCatalogItems(best);
+        if (best.length) applyCatalogItems(best); try { window.dispatchEvent(new PopStateEvent('popstate')); } catch (_) {}
         return;
       }
       var u = catalogUrls[idx++];
@@ -603,7 +603,7 @@
           var arr = extractItems(d);
           if (arr.length > best.length) {
             best = arr;
-            applyCatalogItems(best);
+            applyCatalogItems(best); try { window.dispatchEvent(new PopStateEvent('popstate')); } catch (_) {}
           }
           step();
         })

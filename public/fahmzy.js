@@ -1126,53 +1126,69 @@ function card(s, i) {
     return l;
     }
 
-    function pageList() {
-    var l = filtered();
-    var title = S.nav === 'komik' ? 'Daftar komik' : (S.nav === 'populer' ? 'Populer' : 'Update terbaru');
-    var h = topBar() + '<div class="wrap page-anim">' +
-      '<div class="sec" style="margin-top:0"><h2>' + title + '</h2></div>';
-    if (S.nav === 'komik') {
-      var kl = l.filter(function(item){
-        if (!item) return false;
-        var stt = String(item.status || '').toLowerCase();
-        var fmt = String(item.type || item.tipe || item.format || item.country || item.lang || '').toLowerCase();
-        if (FZ_UI.status && FZ_UI.status !== 'Semua') {
-          var sw = FZ_UI.status.toLowerCase();
-          if (sw === 'ongoing' && !(stt.indexOf('on') >= 0 || stt.indexOf('jalan') >= 0 || stt.indexOf('pub') >= 0)) return false;
-          if (sw === 'completed' && !(stt.indexOf('comp') >= 0 || stt.indexOf('tamat') >= 0 || stt.indexOf('end') >= 0)) return false;
+    function pageHome() {
+      try {
+        var _extList = window.__FAHMZY_CATALOG_ITEMS || window.ALL_SERIES;
+        if (Array.isArray(_extList) && _extList.length > (S.series || []).length) {
+          S.series = _extList.map(norm).filter(function (x) { return x && x.title && !/shinigami\s*rank/i.test(x.title); });
         }
-        if (FZ_UI.format && FZ_UI.format !== 'Semua') {
-          var fw = FZ_UI.format.toLowerCase();
-          if (fw === 'manhwa' && !(fmt.indexOf('manhwa') >= 0 || fmt === 'kr' || fmt.indexOf('korea') >= 0)) return false;
-          if (fw === 'manga' && !(fmt.indexOf('manga') >= 0 || fmt === 'jp' || fmt.indexOf('japan') >= 0)) return false;
-          if (fw === 'manhua' && !(fmt.indexOf('manhua') >= 0 || fmt === 'cn' || fmt.indexOf('china') >= 0)) return false;
-        }
-        if (Number(FZ_UI.minCh) > 0 && fzChTotal(item) < Number(FZ_UI.minCh)) return false;
-        if (FZ_UI.genre) {
-          var rawG = item.genres || item.genre || item.tags || [];
-          var arrG = Array.isArray(rawG) ? rawG : (typeof rawG === 'string' ? rawG.split(',') : []);
-          var hitG = arrG.some(function(g){
-            var gn = (g && typeof g === 'object') ? (g.name || g.title || '') : g;
-            return String(gn || '').trim().toLowerCase() === FZ_UI.genre.toLowerCase();
-          });
-          if (!hitG) return false;
-        }
-        return true;
-      }).sort(function(a, b){
-        var ta = String(a.title || a.name || a.folder || '');
-        var tb = String(b.title || b.name || b.folder || '');
-        if (FZ_UI.sort === 'az') return ta.localeCompare(tb);
-        if (FZ_UI.sort === 'new') return fzChTotal(b) - fzChTotal(a);
-        if (FZ_UI.sort === 'pop') return (Number(b.views || b.rating || fzChTotal(b)) - Number(a.views || a.rating || fzChTotal(a)));
-        return 0;
-      });
-      h += fzRenderKomikFilterBar(kl.length);
-      h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.map(fzLeftCard).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
-    } else {
-      h += l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
+      } catch (e) {}
+      var tabs = [
+        ['rec', 'Rekomendasi', '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>'],
+        ['day', 'Rank Harian', '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'],
+        ['week', 'Rank Mingguan', '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'],
+        ['alltime', 'Rank All Time', '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>']
+      ];
+      var l = filtered(), top = S.series.slice(0, 6), h = topBar() + '<div class="wrap page-anim">';
+      if (S.nav === 'home' && !S.q && top.length) {
+        h += renderStage(top) + '<div class="tabs">' + tabs.map(function (t) {
+          return '<button class="tab ' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-v="' + t[0] + '">' + t[2] + '<span>' + t[1] + '</span></button>';
+        }).join('') + '</div>';
+      } else {
+        h += '<div class="sec"><span class="pill">' + (S.nav === 'komik' ? 'Daftar komik' : 'Hasil pencarian') + '</span><span class="mute">' + l.length + ' judul</span></div>';
+      }
+      if (S.nav === 'komik') {
+        var kl = l.filter(function (item) {
+          if (!item) return false;
+          var stt = String(item.status || '').toLowerCase();
+          var fmt = String(item.type || item.tipe || item.format || item.country || item.lang || '').toLowerCase();
+          if (FZ_UI.status && FZ_UI.status !== 'Semua') {
+            var sw = FZ_UI.status.toLowerCase();
+            if (sw === 'ongoing' && !(stt.indexOf('on') >= 0 || stt.indexOf('jalan') >= 0 || stt.indexOf('pub') >= 0)) return false;
+            if (sw === 'completed' && !(stt.indexOf('comp') >= 0 || stt.indexOf('tamat') >= 0 || stt.indexOf('end') >= 0)) return false;
+          }
+          if (FZ_UI.format && FZ_UI.format !== 'Semua') {
+            var fw = FZ_UI.format.toLowerCase();
+            if (fw === 'manhwa' && !(fmt.indexOf('manhwa') >= 0 || fmt === 'kr' || fmt.indexOf('korea') >= 0)) return false;
+            if (fw === 'manga' && !(fmt.indexOf('manga') >= 0 || fmt === 'jp' || fmt.indexOf('japan') >= 0)) return false;
+            if (fw === 'manhua' && !(fmt.indexOf('manhua') >= 0 || fmt === 'cn' || fmt.indexOf('china') >= 0)) return false;
+          }
+          if (Number(FZ_UI.minCh) > 0 && fzChTotal(item) < Number(FZ_UI.minCh)) return false;
+          if (FZ_UI.genre) {
+            var rawG = item.genres || item.genre || item.tags || [];
+            var arrG = Array.isArray(rawG) ? rawG : (typeof rawG === 'string' ? rawG.split(',') : []);
+            var hitG = arrG.some(function (g) {
+              var gn = (g && typeof g === 'object') ? (g.name || g.title || '') : g;
+              return String(gn || '').trim().toLowerCase() === FZ_UI.genre.toLowerCase();
+            });
+            if (!hitG) return false;
+          }
+          return true;
+        }).sort(function (a, b) {
+          var ta = String(a.title || a.name || a.folder || '');
+          var tb = String(b.title || b.name || b.folder || '');
+          if (FZ_UI.sort === 'az') return ta.localeCompare(tb);
+          if (FZ_UI.sort === 'new') return fzChTotal(b) - fzChTotal(a);
+          if (FZ_UI.sort === 'pop') return (Number(b.views || b.rating || fzChTotal(b)) - Number(a.views || a.rating || fzChTotal(a)));
+          return 0;
+        });
+        h += fzRenderKomikFilterBar(kl.length);
+        h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.map(fzLeftCard).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
+      } else {
+        h += l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
+      }
+      return h + '</div>' + bottomNav();
     }
-    return h + '</div>' + bottomNav();
-  }
 
   function pageAuraBadge() {
     var au = userAura();
@@ -2862,7 +2878,7 @@ function pageAuraBadge() {
       if (S.nav === 'pustaka') return done(pagePustaka());
       if (S.nav === 'komunitas') return done(pageKomunitas());
       if (S.nav === 'profil') return done(pageProfil());
-      return done(pageList());
+      return done(pageHome());
     });
   }
   function go(u) {
