@@ -584,7 +584,7 @@ function fzRenderFrameOverlay(container, frameObj) {
       else if (kl.indexOf('manga') >= 0) reg = 'JP';
       else if (kl.indexOf('manhwa') >= 0) reg = 'KR';
     }
-    var _out = { id: id, folder: folder, total_chapters: totalCh, isNew: Boolean(s.is_new || s.isNew), title: String(pick(s, 'title', 'judul', 'name') || folder), cover: pick(s, 'cover', 'cover_image_url', 'thumb', 'image', 'poster'), region: reg.toLowerCase(), kind: knd, status: String(pick(s, 'status')), rating: pick(s, 'rating', 'user_rate', 'score'), views: pick(s, 'views', 'view'), marks: pick(s, 'bookmarks', 'bookmark_count'), rank: pick(s, 'rank'), synopsis: String(pick(s, 'synopsis', 'sinopsis', 'description', 'deskripsi')), chapters: chArr }; return _out;
+    var _out = { id: id, folder: folder, total_chapters: totalCh, isNew: Boolean(s.is_new || s.isNew), title: String(pick(s, 'title', 'judul', 'name') || folder), cover: pick(s, 'cover', 'cover_image_url', 'thumb', 'image', 'poster'), region: reg.toLowerCase(), kind: knd, status: String(pick(s, 'status')), rating: pick(s, 'rating', 'user_rate', 'score'), views: pick(s, 'views', 'view'), marks: pick(s, 'bookmarks', 'bookmark_count'), rank: pick(s, 'rank'), synopsis: String(pick(s, 'synopsis', 'sinopsis', 'description', 'deskripsi')), genres: s.genres || s.genre || [], themes: s.themes || s.tema || [], chapters: chArr }; return _out;
   }
   function markNewReleases(seriesList) {
     var snapKey = 'fahmzy_github_snapshot_v1';
@@ -911,9 +911,8 @@ var FZ_UI = {
   status: 'Semua',
   format: 'Semua',
   minCh: 0,
-  genre: '',
-  qGenre: '',
-  moreGen: false,
+  openSort: false,
+  f: { type: 'Semua', format: 'Semua', status: 'Semua', minCh: 0, minRate: 0, genres: [], themes: [] },
   pStatus: 'Semua',
   pSort: 'rilis'
 };
@@ -979,7 +978,7 @@ function fzLeftCard(s, i) {
 
   return '<a class="fz-card" href="/series/' + sid + '" data-go="/series/' + sid + '">'
     + '<div class="fz-img-box">'
-    + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" src="' + esc(cov) + '" alt="' + title + '">' : '')
+    + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" loading="lazy" decoding="async" src="' + esc(cov) + '" alt="' + title + '">' : '')
     + badge
     + '</div>'
     + '<div class="fz-body">'
@@ -989,92 +988,148 @@ function fzLeftCard(s, i) {
     + '</div></a>';
 }
 
-function fzRenderKomikFilterBar(count) {
-  var gSet = {};
-  (S.series || []).forEach(function (it) {
-    var rawG = (it && (it.genres || it.genre || (it.taxonomy && it.taxonomy.Genre))) || [];
-    var arrG = Array.isArray(rawG) ? rawG : (typeof rawG === "string" ? rawG.split(",") : []);
-    arrG.forEach(function (g) {
-      var nm = String((g && typeof g === "object") ? (g.name || g.title || "") : g).trim();
-      if (nm && nm.length < 32) gSet[nm] = true;
-    });
-  });
-  var genres = Object.keys(gSet).sort();
-  if (!genres.length) genres = ["Action","Adventure","Comedy","Drama","Fantasy","Isekai","Martial Arts","Mystery","Romance","School Life","Sci-Fi","Slice of Life","Supernatural"];
-  var qg = String(FZ_UI.qGenre || "").trim().toLowerCase();
-  var filteredGenres = qg ? genres.filter(function (g) { return g.toLowerCase().indexOf(qg) >= 0; }) : genres;
-  var shownG = (FZ_UI.moreGen || qg) ? filteredGenres : filteredGenres.slice(0, 10);
-  var activeCnt = (FZ_UI.format !== "Semua" ? 1 : 0) + (FZ_UI.status !== "Semua" ? 1 : 0) + (Number(FZ_UI.minCh) > 0 ? 1 : 0) + (FZ_UI.genre ? 1 : 0);
-  var sortLabels = { update: "Update terbaru", new: "Seri terbaru", pop: "Paling populer", az: "A - Z" };
-  var curSortLabel = sortLabels[FZ_UI.sort] || "Update terbaru";
+/* ===== Filter Komik: sheet di luar #app supaya halaman tidak digambar ulang saat memilih ===== */
+var FZ_DEF = { type: 'Semua', format: 'Semua', status: 'Semua', minCh: 0, minRate: 0, genres: [], themes: [] };
 
-  var h = '<div class="fz-bar" style="position:relative">'
-    + '<button type="button" class="fz-btn ' + (FZ_UI.openFilter || activeCnt ? 'on' : '') + '" id="fzToggleF">'
-    + '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>'
-    + 'Filter' + (activeCnt ? ' <span class="fz-cnt-pill">' + activeCnt + '</span>' : '') + '</button>'
-    + '<div class="fz-dd-wrap">'
-    + '<button type="button" class="fz-btn fz-dd-btn" id="fzSortBtn"><span>' + esc(curSortLabel) + '</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>'
-    + (FZ_UI.openSort ? '<div class="fz-dd-menu" id="fzSortMenu">'
-      + Object.keys(sortLabels).map(function (k) {
-          return '<button type="button" class="fz-dd-opt ' + (FZ_UI.sort === k ? 'on' : '') + '" data-fzsort="' + k + '">'
-            + '<span>' + esc(sortLabels[k]) + '</span>' + (FZ_UI.sort === k ? '<span>&#10003;</span>' : '') + '</button>';
-        }).join('')
-      + '</div>' : '')
-    + '</div>'
-    + '<span class="fz-tampil-badge">' + count + ' tampil</span>'
-    + '</div>';
-
-  if (FZ_UI.openFilter) {
-    h += '<div class="fz-sheet">'
-      + '<div class="fz-sheet-top"><span class="fz-sheet-t">Filter Komik</span><button type="button" class="fz-btn fz-btn-sm" id="fzResetF">Hapus semua</button></div>'
-      + '<div class="fz-grp"><div class="fz-lbl">Format</div><div class="fz-chips">'
-      + ['Semua','Manhwa','Manga','Manhua'].map(function(v){ return '<button type="button" class="fz-ch ' + (FZ_UI.format===v?'on':'') + '" data-fzformat="' + esc(v) + '">' + esc(v) + '</button>'; }).join('')
-      + '</div></div>'
-      + '<div class="fz-grp"><div class="fz-lbl">Status</div><div class="fz-chips">'
-      + ['Semua','Ongoing','Completed'].map(function(v){ return '<button type="button" class="fz-ch ' + (FZ_UI.status===v?'on':'') + '" data-fzstatus="' + esc(v) + '">' + esc(v) + '</button>'; }).join('')
-      + '</div></div>'
-      + '<div class="fz-grp"><div class="fz-lbl">Minimal Chapter</div><div class="fz-chips">'
-      + [0,10,50,100,200].map(function(n){ return '<button type="button" class="fz-ch ' + (Number(FZ_UI.minCh)===n?'on':'') + '" data-fzminch="' + n + '">' + (n===0?'Semua':n+'+') + '</button>'; }).join('')
-      + '</div></div>'
-      + '<div class="fz-grp"><div class="fz-lbl">Genre</div>'
-      + '<input type="text" class="fz-inp-search" id="fzGenreQ" placeholder="Cari genre..." value="' + esc(FZ_UI.qGenre || '') + '">'
-      + '<div class="fz-chips" id="fzGenreChips">'
-      + shownG.map(function(g){ return '<button type="button" class="fz-ch ' + (FZ_UI.genre===g?'on':'') + '" data-fzgenre="' + esc(g) + '">' + esc(g) + '</button>'; }).join('')
-      + (!qg && filteredGenres.length > 10 ? '<button type="button" class="fz-ch fz-ch-more" id="fzMoreG">' + (FZ_UI.moreGen ? 'Sembunyikan' : ('+' + (filteredGenres.length - 10) + ' lainnya')) + '</button>' : '')
-      + '</div></div>'
-      + '<div class="fz-grp" style="margin-bottom:0"><button type="button" class="fz-btn fz-ac" style="width:100%" id="fzApplyF">Tampilkan hasil (' + count + ')</button></div>'
-      + '</div>';
-  }
-  return h;
+function fzNames(raw) {
+  var a = Array.isArray(raw) ? raw : (typeof raw === 'string' ? raw.split(',') : []);
+  return a.map(function (g) {
+    var n = String((g && typeof g === 'object') ? (g.name || g.title || '') : g).trim();
+    return n.replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+  }).filter(Boolean);
 }
-
-function fzBindKomikEvents() {
-  var tf = document.getElementById('fzToggleF');
-  if (tf) tf.onclick = function(e){ e.stopPropagation(); FZ_UI.openFilter = !FZ_UI.openFilter; FZ_UI.openSort = false; render(); };
-  var sb = document.getElementById('fzSortBtn');
-  if (sb) sb.onclick = function(e){ e.stopPropagation(); FZ_UI.openSort = !FZ_UI.openSort; FZ_UI.openFilter = false; render(); };
-  document.querySelectorAll('[data-fzsort]').forEach(function(b){
-    b.onclick = function(e){ e.stopPropagation(); FZ_UI.sort = b.getAttribute('data-fzsort'); FZ_UI.openSort = false; render(); };
+function fzFormatOf(s) {
+  var r = String(s.region || s.country_id || '').toLowerCase(), k = String(s.kind || s.type || '').toLowerCase();
+  if (k.indexOf('manhua') >= 0 || r === 'cn') return 'Manhua';
+  if (k.indexOf('manhwa') >= 0 || r === 'kr') return 'Manhwa';
+  if (k.indexOf('manga') >= 0 || r === 'jp') return 'Manga';
+  return '';
+}
+function fzStatusOf(s) {
+  var t = String(s.status || '').toLowerCase();
+  if (/hiat/.test(t)) return 'Hiatus';
+  if (/comp|tamat|end|finish/.test(t)) return 'Tamat';
+  if (/on|jalan|publish/.test(t)) return 'Ongoing';
+  return '';
+}
+function fzApply(list, f, sort) {
+  var out = list.filter(function (s) {
+    if (!s) return false;
+    if (f.format !== 'Semua' && fzFormatOf(s) !== f.format) return false;
+    if (f.status !== 'Semua' && fzStatusOf(s) !== f.status) return false;
+    if (f.minCh && fzChTotal(s) < f.minCh) return false;
+    if (f.minRate && !(Number(s.rating) >= f.minRate)) return false;
+    var g = fzNames(s.genres), t = fzNames(s.themes);
+    return f.genres.every(function (x) { return g.indexOf(x) >= 0; }) &&
+           f.themes.every(function (x) { return t.indexOf(x) >= 0; });
   });
-  var rf = document.getElementById('fzResetF');
-  if (rf) rf.onclick = function(){ FZ_UI.type='Semua'; FZ_UI.status='Semua'; FZ_UI.format='Semua'; FZ_UI.minCh=0; FZ_UI.genre=''; FZ_UI.qGenre=''; render(); };
-  var gq = document.getElementById('fzGenreQ');
-  if (gq) gq.oninput = function(){
-    FZ_UI.qGenre = gq.value;
-    var qv = gq.value.trim().toLowerCase();
-    document.querySelectorAll('[data-fzgenre]').forEach(function(el){
-      el.style.display = (!qv || el.textContent.toLowerCase().indexOf(qv) >= 0) ? '' : 'none';
-    });
+  var name = function (s) { return String(s.title || ''); };
+  if (sort === 'az') out.sort(function (a, b) { return name(a).localeCompare(name(b)); });
+  else if (sort === 'new') out.sort(function (a, b) { return fzChTotal(b) - fzChTotal(a); });
+  else if (sort === 'pop') out.sort(function (a, b) { return (Number(b.views || b.rating) || 0) - (Number(a.views || a.rating) || 0); });
+  return out;
+}
+function fzActive(f) {
+  var a = [];
+  if (f.format !== 'Semua') a.push(['format', f.format]);
+  if (f.status !== 'Semua') a.push(['status', f.status]);
+  if (f.minCh) a.push(['minCh', f.minCh + '+ chapter']);
+  if (f.minRate) a.push(['minRate', 'Rating ' + f.minRate + '+']);
+  f.genres.forEach(function (g) { a.push(['genres', g]); });
+  f.themes.forEach(function (g) { a.push(['themes', g]); });
+  return a;
+}
+function fzCopy(f) { var c = Object.assign({}, f); c.genres = f.genres.slice(); c.themes = f.themes.slice(); return c; }
+
+function fzOpenFilter() {
+  if (document.getElementById('fzfs')) return;
+  var d = fzCopy(FZ_UI.f), all = S.series || [];
+  var uniq = function (fn) { var m = {}; all.forEach(function (s) { [].concat(fn(s)).forEach(function (v) { if (v) m[v] = 1; }); }); return Object.keys(m).sort(); };
+  var chip = function (k, v, label) { return '<button type="button" class="fzfs-chip" data-k="' + k + '" data-v="' + esc(String(v)) + '">' + esc(String(label)) + '</button>'; };
+  var group = function (title, chips, empty) {
+    return '<div class="fzfs-grp"><div class="fzfs-lbl">' + title + '</div>' + (chips ? '<div class="fzfs-chips">' + chips + '</div>' : '<div class="fzfs-empty">' + empty + '</div>') + '</div>';
   };
-  document.querySelectorAll('[data-fzformat]').forEach(function(b){ b.onclick = function(){ FZ_UI.format = b.getAttribute('data-fzformat'); render(); }; });
-  document.querySelectorAll('[data-fzstatus]').forEach(function(b){ b.onclick = function(){ FZ_UI.status = b.getAttribute('data-fzstatus'); render(); }; });
-  document.querySelectorAll('[data-fzminch]').forEach(function(b){ b.onclick = function(){ FZ_UI.minCh = parseInt(b.getAttribute('data-fzminch'), 10) || 0; render(); }; });
-  document.querySelectorAll('[data-fzgenre]').forEach(function(b){ var v = b.getAttribute('data-fzgenre'); b.onclick = function(){ FZ_UI.genre = (FZ_UI.genre === v ? '' : v); render(); }; });
-  var mg = document.getElementById('fzMoreG');
-  if (mg) mg.onclick = function(){ FZ_UI.moreGen = !FZ_UI.moreGen; render(); };
-  var af = document.getElementById('fzApplyF');
-  if (af) af.onclick = function(){ FZ_UI.openFilter = false; render(); };
+  var one = function (k, arr) { return arr.map(function (p) { return chip(k, p[0], p[1]); }).join(''); };
+  var opt = function (k, vals) { return vals.length ? one(k, [['Semua', 'Semua']].concat(vals.map(function (v) { return [v, v]; }))) : ''; };
+  var wrap = document.createElement('div');
+  wrap.id = 'fzfs';
+  wrap.innerHTML = '<div class="fzfs-bg"></div><div class="fzfs-panel" role="dialog" aria-label="Filter">' +
+    '<div class="fzfs-handle"></div><div class="fzfs-head"><b>Filter</b><button type="button" class="fzfs-clear">Hapus semua</button></div>' +
+    '<input class="fzfs-q" type="search" placeholder="Cari genre atau tema">' +
+    '<div class="fzfs-body">' +
+    group('Format', opt('format', uniq(fzFormatOf)), 'Belum ada data format.') +
+    group('Status', opt('status', uniq(fzStatusOf)), 'Katalog belum menyimpan data status.') +
+    group('Minimal chapter', one('minCh', [[0, 'Semua'], [10, '10'], [50, '50'], [100, '100'], [200, '200']])) +
+    group('Rating', one('minRate', [[0, 'Semua'], [7, '7+'], [8, '8+'], [8.5, '8.5+']])) +
+    group('Genre', uniq(function (s) { return fzNames(s.genres); }).map(function (g) { return chip('genres', g, g); }).join(''), 'Katalog belum menyimpan data genre.') +
+    group('Tema', uniq(function (s) { return fzNames(s.themes); }).map(function (g) { return chip('themes', g, g); }).join(''), 'Katalog belum menyimpan data tema.') +
+    '</div><button type="button" class="fzfs-apply"></button></div>';
+  document.body.appendChild(wrap);
+  document.documentElement.style.overflow = 'hidden';
+  var apply = wrap.querySelector('.fzfs-apply');
+  var paint = function () {
+    wrap.querySelectorAll('.fzfs-chip').forEach(function (c) {
+      var k = c.dataset.k, v = c.dataset.v;
+      c.classList.toggle('on', Array.isArray(d[k]) ? d[k].indexOf(v) >= 0 : String(d[k]) === v);
+    });
+    apply.textContent = 'Tampilkan hasil (' + fzApply(all, d, 'update').length + ')';
+  };
+  var close = function () {
+    wrap.classList.remove('in');
+    document.documentElement.style.overflow = '';
+    setTimeout(function () { wrap.remove(); }, 300);
+  };
+  wrap.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var c = e.target.closest('.fzfs-chip');
+    if (c) {
+      var k = c.dataset.k, v = c.dataset.v;
+      if (Array.isArray(d[k])) { var i = d[k].indexOf(v); if (i >= 0) d[k].splice(i, 1); else d[k].push(v); }
+      else d[k] = (k === 'minCh' || k === 'minRate') ? Number(v) : v;
+      return paint();
+    }
+    if (e.target.closest('.fzfs-clear')) { d = fzCopy(FZ_DEF); return paint(); }
+    if (e.target.closest('.fzfs-apply')) { FZ_UI.f = d; close(); return window.__fzRender(); }
+    if (e.target.classList.contains('fzfs-bg') || e.target.classList.contains('fzfs-handle')) close();
+  });
+  wrap.querySelector('.fzfs-q').addEventListener('input', function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    wrap.querySelectorAll('[data-k="genres"],[data-k="themes"]').forEach(function (c) { c.hidden = !!q && c.textContent.toLowerCase().indexOf(q) < 0; });
+  });
+  paint();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add('in'); }); });
 }
+
+function fzRenderKomikFilterBar(count) {
+  var act = fzActive(FZ_UI.f);
+  var labels = { update: 'Update terbaru', new: 'Chapter terbanyak', pop: 'Paling populer', az: 'A - Z' };
+  return '<div class="fz-bar" style="position:relative">' +
+    '<button type="button" class="fz-btn ' + (act.length ? 'on' : '') + '" id="fzToggleF">Filter' + (act.length ? ' <span class="fz-cnt-pill">' + act.length + '</span>' : '') + '</button>' +
+    '<div class="fz-dd-wrap"><button type="button" class="fz-btn fz-dd-btn" id="fzSortBtn"><span>' + labels[FZ_UI.sort] + '</span> &#9662;</button>' +
+    (FZ_UI.openSort ? '<div class="fz-dd-menu">' + Object.keys(labels).map(function (k) {
+      return '<button type="button" class="fz-dd-opt ' + (FZ_UI.sort === k ? 'on' : '') + '" data-fzsort="' + k + '">' + labels[k] + '</button>';
+    }).join('') + '</div>' : '') +
+    '</div><span class="fz-tampil-badge">' + count + ' tampil</span></div>' +
+    (act.length ? '<div class="fzfs-active">' + act.map(function (a) {
+      return '<button type="button" class="fzfs-chip on" data-fzdrop="' + a[0] + '" data-v="' + esc(String(a[1])) + '">' + esc(String(a[1])) + ' &times;</button>';
+    }).join('') + '</div>' : '');
+}
+
+/* Satu pendengar untuk semua tombol filter, tidak perlu dipasang ulang tiap render */
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('#fzToggleF,#fzSortBtn,[data-fzsort],[data-fzdrop]');
+  if (!t) return;
+  if (t.id === 'fzToggleF') { FZ_UI.openSort = false; return fzOpenFilter(); }
+  if (t.id === 'fzSortBtn') FZ_UI.openSort = !FZ_UI.openSort;
+  else if (t.dataset.fzsort) { FZ_UI.sort = t.dataset.fzsort; FZ_UI.openSort = false; }
+  else {
+    var k = t.dataset.fzdrop;
+    if (Array.isArray(FZ_UI.f[k])) FZ_UI.f[k] = FZ_UI.f[k].filter(function (x) { return x !== t.dataset.v; });
+    else FZ_UI.f[k] = FZ_DEF[k];
+  }
+  window.__fzRender();
+});
+function fzBindKomikEvents() {}
 
 function card(s, i) {
     var chCount = s.chapters.length || s.total_chapters || 0;
@@ -1088,41 +1143,6 @@ function card(s, i) {
     var l = S.series.slice();
     var q = S.q.trim().toLowerCase();
     if (q) l = l.filter(function (s) { return String(s.title || "").toLowerCase().indexOf(q) >= 0; });
-    if (typeof FZ_UI !== "undefined" && FZ_UI) {
-      if (FZ_UI.format && FZ_UI.format !== "Semua") {
-        var fWant = String(FZ_UI.format).toLowerCase();
-        l = l.filter(function (s) {
-          var rawTp = s.type || s.format || s.country || (s.taxonomy && s.taxonomy.Format && s.taxonomy.Format[0] && s.taxonomy.Format[0].name) || "";
-          var tp = String(typeof rawTp === "object" ? (rawTp.name || rawTp.title || "") : rawTp).toLowerCase();
-          if (fWant === "manhwa") return tp.indexOf("manhwa") >= 0 || tp === "kr" || tp === "korea";
-          if (fWant === "manga") return tp.indexOf("manga") >= 0 || tp === "jp" || tp === "japan";
-          if (fWant === "manhua") return tp.indexOf("manhua") >= 0 || tp === "cn" || tp === "china";
-          return tp.indexOf(fWant) >= 0;
-        });
-      }
-      if (FZ_UI.minCh && Number(FZ_UI.minCh) > 0) {
-        var mc = Number(FZ_UI.minCh);
-        l = l.filter(function (s) {
-          var cnt = (Array.isArray(s.chapters) && s.chapters.length) || Number(s.total_chapters) || 0;
-          return cnt >= mc;
-        });
-      }
-      if (FZ_UI.genre) {
-        var gWant = String(FZ_UI.genre).trim().toLowerCase();
-        l = l.filter(function (s) {
-          var rawG = s.genres || s.genre || (s.taxonomy && s.taxonomy.Genre) || [];
-          var arrG = Array.isArray(rawG) ? rawG : (typeof rawG === "string" ? rawG.split(",") : []);
-          return arrG.some(function (g) {
-            var gn = (g && typeof g === "object") ? (g.name || g.title || g.slug || "") : g;
-            return String(gn || "").trim().toLowerCase() === gWant;
-          });
-        });
-      }
-    }
-    var srt = (typeof FZ_UI !== "undefined" && FZ_UI && FZ_UI.sort) || "update";
-    if (srt === "az") l.sort(function (a, b) { return String(a.title || "").localeCompare(String(b.title || "")); });
-    else if (srt === "pop") l.sort(function (a, b) { return (Number(b.views || b.rating) || 0) - (Number(a.views || a.rating) || 0); });
-    else if (srt === "new") l.sort(function (a, b) { return fzChTotal(b) - fzChTotal(a); });
     return l;
     }
 
@@ -1148,40 +1168,7 @@ function card(s, i) {
         h += '<div class="sec"><span class="pill">' + (S.nav === 'komik' ? 'Daftar komik' : 'Hasil pencarian') + '</span><span class="mute">' + l.length + ' judul</span></div>';
       }
       if (S.nav === 'komik') {
-        var kl = l.filter(function (item) {
-          if (!item) return false;
-          var stt = String(item.status || '').toLowerCase();
-          var fmt = String(item.type || item.tipe || item.format || item.country || item.lang || '').toLowerCase();
-          if (FZ_UI.status && FZ_UI.status !== 'Semua') {
-            var sw = FZ_UI.status.toLowerCase();
-            if (sw === 'ongoing' && !(stt.indexOf('on') >= 0 || stt.indexOf('jalan') >= 0 || stt.indexOf('pub') >= 0)) return false;
-            if (sw === 'completed' && !(stt.indexOf('comp') >= 0 || stt.indexOf('tamat') >= 0 || stt.indexOf('end') >= 0)) return false;
-          }
-          if (FZ_UI.format && FZ_UI.format !== 'Semua') {
-            var fw = FZ_UI.format.toLowerCase();
-            if (fw === 'manhwa' && !(fmt.indexOf('manhwa') >= 0 || fmt === 'kr' || fmt.indexOf('korea') >= 0)) return false;
-            if (fw === 'manga' && !(fmt.indexOf('manga') >= 0 || fmt === 'jp' || fmt.indexOf('japan') >= 0)) return false;
-            if (fw === 'manhua' && !(fmt.indexOf('manhua') >= 0 || fmt === 'cn' || fmt.indexOf('china') >= 0)) return false;
-          }
-          if (Number(FZ_UI.minCh) > 0 && fzChTotal(item) < Number(FZ_UI.minCh)) return false;
-          if (FZ_UI.genre) {
-            var rawG = item.genres || item.genre || item.tags || [];
-            var arrG = Array.isArray(rawG) ? rawG : (typeof rawG === 'string' ? rawG.split(',') : []);
-            var hitG = arrG.some(function (g) {
-              var gn = (g && typeof g === 'object') ? (g.name || g.title || '') : g;
-              return String(gn || '').trim().toLowerCase() === FZ_UI.genre.toLowerCase();
-            });
-            if (!hitG) return false;
-          }
-          return true;
-        }).sort(function (a, b) {
-          var ta = String(a.title || a.name || a.folder || '');
-          var tb = String(b.title || b.name || b.folder || '');
-          if (FZ_UI.sort === 'az') return ta.localeCompare(tb);
-          if (FZ_UI.sort === 'new') return fzChTotal(b) - fzChTotal(a);
-          if (FZ_UI.sort === 'pop') return (Number(b.views || b.rating || fzChTotal(b)) - Number(a.views || a.rating || fzChTotal(a)));
-          return 0;
-        });
+        var kl = fzApply(l, FZ_UI.f, FZ_UI.sort);
         h += fzRenderKomikFilterBar(kl.length);
         h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.map(fzLeftCard).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
       } else {
@@ -1408,7 +1395,9 @@ function card(s, i) {
       h += '<label class="otp-lbl">Email</label>' +
         '<input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail || S.loginIdent) + '" placeholder="nama@gmail.com">' +
         '<label class="otp-lbl">Username</label>' +
-        '<input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmzy">';
+        '<input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmzy">' +
+        '<label class="otp-lbl">Password</label>' +
+        '<input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Minimal 6 karakter">';
       if (S.otpSent) {
         h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label>' +
           '<input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
@@ -1424,7 +1413,8 @@ function card(s, i) {
     } else {
       h += '<label class="otp-lbl">Email</label>' +
         '<input class="otp-inp" id="loginIdent" type="email" value="' + esc(S.loginIdent) + '" placeholder="nama@gmail.com">' +
-        '<div id="fzTurnstileMount" style="margin:10px 0;min-height:66px;display:flex;justify-content:center"></div>' +
+        '<label class="otp-lbl">Password</label>' +
+        '<input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Password akun">' +
         '<button class="btn-sketch" style="width:100%;margin-top:2px" data-act="do-login">Lanjutkan dengan email</button>' +
         '<div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:#64748b;font-size:11px;font-weight:700;letter-spacing:.8px">' +
           '<span style="flex:1;height:1px;background:#232b3a"></span><span>ATAU</span><span style="flex:1;height:1px;background:#232b3a"></span>' +
@@ -1680,28 +1670,6 @@ function pageAuraBadge() {
     return h + footerBlock() + '</div>' + bottomNav();
   }
 
-  function renderAuthBox() {
-    var h = '<div class="auth-box"><div class="auth-tabs">' +
-      '<button class="auth-tab ' + (S.authMode === 'login' ? 'on' : '') + '" data-act="amode" data-v="login">Masuk Akun</button>' +
-      '<button class="auth-tab ' + (S.authMode === 'register' ? 'on' : '') + '" data-act="amode" data-v="register">Daftar (OTP Gmail)</button></div>';
-    if (S.authMode === 'login') {
-      h += '<label class="otp-lbl">Username atau Gmail</label><input class="otp-inp" id="loginIdent" value="' + esc(S.loginIdent) + '" placeholder="contoh: fahmiakbar097">' +
-        '<label class="otp-lbl">Password</label><input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Masukkan password">' +
-        '<button class="btn-sketch" style="width:100%" data-act="do-login">Masuk Sekarang</button>';
-    } else {
-      h += '<label class="otp-lbl">Username</label><input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmiakbar097">' +
-        '<label class="otp-lbl">Password</label><input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Buat password akun">' +
-        '<label class="otp-lbl">Alamat Gmail (untuk kirim OTP)</label><input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail) + '" placeholder="contoh: fahmiakbar08@gmail.com">';
-      if (S.otpSent) {
-        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label><input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
-          '<div class="row2" style="margin-bottom:0"><button class="btn-sketch" data-act="otp-verify">Verifikasi &amp; Simpan</button><button class="btn-sketch dark" data-act="otp-send">Kirim Ulang</button></div>';
-      } else {
-        h += '<button class="btn-sketch" style="width:100%" data-act="otp-send">Kirim Kode OTP ke Gmail</button>';
-      }
-    }
-    if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '">' + esc(S.authMsg) + '</div>';
-    return h + '</div>';
-  }
 
   function renderOnboarding() {
     var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
@@ -1942,28 +1910,6 @@ function pageAuraBadge() {
     return h + footerBlock() + '</div>' + bottomNav();
   }
 
-  function renderAuthBox() {
-    var h = '<div class="auth-box"><div class="auth-tabs">' +
-      '<button class="auth-tab ' + (S.authMode === 'login' ? 'on' : '') + '" data-act="amode" data-v="login">Masuk Akun</button>' +
-      '<button class="auth-tab ' + (S.authMode === 'register' ? 'on' : '') + '" data-act="amode" data-v="register">Daftar (OTP Gmail)</button></div>';
-    if (S.authMode === 'login') {
-      h += '<label class="otp-lbl">Username atau Gmail</label><input class="otp-inp" id="loginIdent" value="' + esc(S.loginIdent) + '" placeholder="contoh: fahmiakbar097">' +
-        '<label class="otp-lbl">Password</label><input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Masukkan password">' +
-        '<button class="btn-sketch" style="width:100%" data-act="do-login">Masuk Sekarang</button>';
-    } else {
-      h += '<label class="otp-lbl">Username</label><input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmiakbar097">' +
-        '<label class="otp-lbl">Password</label><input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Buat password akun">' +
-        '<label class="otp-lbl">Alamat Gmail (untuk kirim OTP)</label><input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail) + '" placeholder="contoh: fahmiakbar08@gmail.com">';
-      if (S.otpSent) {
-        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label><input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
-          '<div class="row2" style="margin-bottom:0"><button class="btn-sketch" data-act="otp-verify">Verifikasi &amp; Simpan</button><button class="btn-sketch dark" data-act="otp-send">Kirim Ulang</button></div>';
-      } else {
-        h += '<button class="btn-sketch" style="width:100%" data-act="otp-send">Kirim Kode OTP ke Gmail</button>';
-      }
-    }
-    if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '">' + esc(S.authMsg) + '</div>';
-    return h + '</div>';
-  }
 
   function renderOnboarding() {
     var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
@@ -2204,28 +2150,6 @@ function pageAuraBadge() {
     return h + footerBlock() + '</div>' + bottomNav();
   }
 
-  function renderAuthBox() {
-    var h = '<div class="auth-box"><div class="auth-tabs">' +
-      '<button class="auth-tab ' + (S.authMode === 'login' ? 'on' : '') + '" data-act="amode" data-v="login">Masuk Akun</button>' +
-      '<button class="auth-tab ' + (S.authMode === 'register' ? 'on' : '') + '" data-act="amode" data-v="register">Daftar (OTP Gmail)</button></div>';
-    if (S.authMode === 'login') {
-      h += '<label class="otp-lbl">Username atau Gmail</label><input class="otp-inp" id="loginIdent" value="' + esc(S.loginIdent) + '" placeholder="contoh: fahmiakbar097">' +
-        '<label class="otp-lbl">Password</label><input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Masukkan password">' +
-        '<button class="btn-sketch" style="width:100%" data-act="do-login">Masuk Sekarang</button>';
-    } else {
-      h += '<label class="otp-lbl">Username</label><input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmiakbar097">' +
-        '<label class="otp-lbl">Password</label><input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Buat password akun">' +
-        '<label class="otp-lbl">Alamat Gmail (untuk kirim OTP)</label><input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail) + '" placeholder="contoh: fahmiakbar08@gmail.com">';
-      if (S.otpSent) {
-        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label><input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
-          '<div class="row2" style="margin-bottom:0"><button class="btn-sketch" data-act="otp-verify">Verifikasi &amp; Simpan</button><button class="btn-sketch dark" data-act="otp-send">Kirim Ulang</button></div>';
-      } else {
-        h += '<button class="btn-sketch" style="width:100%" data-act="otp-send">Kirim Kode OTP ke Gmail</button>';
-      }
-    }
-    if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '">' + esc(S.authMsg) + '</div>';
-    return h + '</div>';
-  }
 
   function renderOnboarding() {
     var step = S.obStep || 1, u = S.user || {}, ava = S.obAvatar || u.avatar || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
@@ -2811,7 +2735,7 @@ function pageAuraBadge() {
           var totCp = fzChTotal(s);
           var chLine = totCp > 0 ? ('Belum dibaca · ' + totCp + ' chapter') : 'Belum dibaca';
           return '<a class="fz-card" href="' + href + '" data-go="' + href + '">' +
-            '<div class="fz-img-box">' + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" src="' + esc(cov) + '" alt="' + title + '">' : '') + '</div>' +
+            '<div class="fz-img-box">' + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" loading="lazy" decoding="async" src="' + esc(cov) + '" alt="' + title + '">' : '') + '</div>' +
             '<div class="fz-body">' +
             '<div class="fz-title">' + (i + 1) + '. ' + title + '</div>' +
             '<div class="fz-p-sub">' + esc(chLine) + '</div>' +
@@ -2845,7 +2769,7 @@ function pageAuraBadge() {
           var chPart = String(x.c || x.ch || '').trim();
           var chUrl = chPart ? ('/chapter/' + encodeURIComponent(resolvedS) + '/' + encodeURIComponent(chPart)) : ('/series/' + encodeURIComponent(resolvedS));
           return '<div class="fz-card">' +
-            '<div class="fz-img-box">' + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" src="' + esc(cov) + '" alt="' + tLabel + '">' : '') + '</div>' +
+            '<div class="fz-img-box">' + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" loading="lazy" decoding="async" src="' + esc(cov) + '" alt="' + tLabel + '">' : '') + '</div>' +
             '<div class="fz-body"><div class="fz-title">' + (i + 1) + '. ' + tLabel + '</div>' +
             '<div class="fz-p-sub">' + esc(x.ct || 'Chapter') + '</div>' +
             '<div class="fz-p-ago">Riwayat baca</div></div>' +
@@ -2871,7 +2795,7 @@ function pageAuraBadge() {
           var chStr = esc(fzChLabel(s));
           var desc = esc(fzDescText(s));
           return '<a class="fz-card" href="' + href + '" data-go="' + href + '">' +
-            '<div class="fz-img-box">' + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" src="' + esc(cov) + '" alt="' + title + '">' : '') + '</div>' +
+            '<div class="fz-img-box">' + (cov ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="fz-img" loading="lazy" decoding="async" src="' + esc(cov) + '" alt="' + title + '">' : '') + '</div>' +
             '<div class="fz-body"><div class="fz-title">' + (i + 1) + '. ' + title + '</div>' +
             '<div class="fz-chline">' + chStr + '</div>' +
             '<div class="fz-desc">' + desc + '</div>' +
@@ -2885,10 +2809,117 @@ function pageAuraBadge() {
     return h + '</div>' + bottomNav();
   }
 
+  function renderStage(top) {
+    var n = top.length;
+    if (!n) return '';
+    var c = ((S.slide % n) + n) % n;
+    var activeCover = top[c] && top[c].cover ? img(top[c].cover, top[c]) : '';
+    var cards = top.map(function (s, idx) {
+      return '<a class="st-item" data-idx="' + idx + '" href="/series/' + encodeURIComponent(s.id) + '" data-go="/series/' + encodeURIComponent(s.id) + '">' +
+        cover(s) + (s.isNew ? '<span class="st-badge-new">BARU</span>' : '') +
+        (s.rating !== '' ? '<span class="st-badge-rate">&#9733; ' + esc(s.rating) + '</span>' : '') +
+        '<div class="st-cap"><div class="t">' + esc(s.title) + '</div>' +
+        (s.total_chapters ? '<div class="s">Ch. ' + s.total_chapters + ' &bull; FAHMZY</div>' : '') + '</div></a>';
+    }).join('');
+    var dots = top.map(function (_, idx) { return '<button class="st-dot ' + (idx === c ? 'on' : '') + '" data-act="slide" data-v="' + idx + '"></button>'; }).join('');
+    return '<div class="stage-box" id="stage"><div class="stage-glow" id="stageGlow" style="' + (activeCover ? 'background-image:url(\'' + esc(activeCover) + '\')' : '') + '"></div>' +
+      '<div class="stage-viewport" id="stageTrack">' + cards + '</div><div class="st-dots" id="stageDots">' + dots + '</div></div>';
+  }
+
+  function updateStagePhysics(dragPx, dragging) {
+    var track = document.getElementById('stageTrack');
+    if (!track) return;
+    var items = track.querySelectorAll('.st-item');
+    var n = items.length;
+    if (!n) return;
+    var c = ((S.slide % n) + n) % n;
+    var shift = (dragPx || 0) / 145;
+    for (var i = 0; i < n; i++) {
+      var el = items[i], d = i - c;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      var pos = d + shift, abs = Math.abs(pos);
+      el.classList.toggle('dragging', !!dragging);
+      if (abs > 2.3) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.style.transform = 'translate3d(' + (pos * 128) + 'px, 0, 0) scale(0.68)'; continue; }
+      el.style.transform = 'translate3d(' + (pos * 124).toFixed(1) + 'px, 0, 0) scale(' + Math.max(0.74, 1 - abs * 0.16).toFixed(3) + ')';
+      el.style.opacity = Math.max(0.32, 1 - abs * 0.34).toFixed(2);
+      el.style.zIndex = String(20 - Math.round(abs * 5));
+      el.style.pointerEvents = abs < 1.35 ? 'auto' : 'none';
+      var badge = el.querySelector('.st-badge-new');
+      if (badge) badge.style.display = abs < 0.45 ? 'inline-block' : 'none';
+    }
+    var glow = document.getElementById('stageGlow'), activeImg = items[c] && items[c].querySelector('img');
+    if (glow && activeImg && activeImg.src) glow.style.backgroundImage = 'url("' + activeImg.src + '")';
+    var dots = document.querySelectorAll('#stageDots .st-dot');
+    for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('on', j === c);
+  }
+
+  function openAvatarModal() {
+    if (!S.user) return;
+    var ava = S.draftAva || curAvatarUrl();
+    var fr = S.draftFrame || curFrameCls();
+    var frObj = FRAMES.filter(function (x) { return x.id === fr; })[0] || FRAMES[0];
+
+    var h = '<div class="box"><div class="sec"><span class="pill">Ubah avatar</span><button class="pf-link" style="width:auto" data-act="close-sheet">Tutup</button></div>' +
+      '<p class="mute" style="margin-top:0">Pilih foto dan bingkai. Pratinjaunya langsung kelihatan. Semua bingkai terbuka gratis.</p>' +
+      '<div style="display:flex;align-items:center;gap:14px">' + renderAvaWithFrame(ava, fr, 64) +
+      '<div><div class="set-t">' + esc(S.user.name) + '</div><div class="set-s">Foto kamu &bull; ' + esc(frObj.name) + '</div></div></div>';
+
+    h += '<div class="live-preview-box">' + renderAvaWithFrame(ava, fr, 38) +
+      '<div><div class="msg-user">' + esc(S.user.name) + userMiniBadges() + '</div>' +
+      '<div class="msg-body" style="font-size:13.5px">Twist chapter ini nggak ketebak sama sekali.</div></div></div>';
+
+    h += '<div class="seg-switch" style="margin-bottom:10px">' +
+      '<button class="seg-btn ' + (S.avaModalTab === 'photo' ? 'on' : '') + '" data-act="avam-tab" data-v="photo"><span>Foto profil</span></button>' +
+      '<button class="seg-btn ' + (S.avaModalTab === 'frame' ? 'on' : '') + '" data-act="avam-tab" data-v="frame"><span>Bingkai (' + FRAMES.length + ')</span></button></div>';
+
+    if (S.avaModalTab === 'photo') {
+      h += '<div class="frame-grid">' +
+        '<label class="fr-card" style="cursor:pointer"><div class="ava-preset" style="background:#1c222d;color:var(--ac)">+</div><div class="fr-lbl">Upload Foto</div><input type="file" id="avaPick" accept="image/*" hidden></label>' +
+        PRESET_AVAS.map(function (pa) {
+          var svgData = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#18222a"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#64d8cb" font-family="sans-serif" font-size="54" font-weight="bold">' + pa.ch + '</text></svg>');
+          return '<button class="fr-card ' + (ava === svgData ? 'on' : '') + '" data-act="pick-preset" data-v="' + esc(svgData) + '">' +
+            '<div class="ava-preset" style="background:' + pa.bg + '">' + pa.ch + '</div><div class="fr-lbl">' + pa.name + '</div></button>';
+        }).join('') + '</div>';
+    } else {
+      h += '<div class="frame-grid">' + FRAMES.map(function (f) {
+        return '<button class="fr-card ' + (fr === f.id ? 'on' : '') + '" data-act="pick-frame" data-v="' + f.id + '">' +
+          renderAvaWithFrame(ava, f.id, 48) +
+          '<div class="fr-lbl">' + esc(f.name) + '</div></button>';
+      }).join('') + '</div>';
+    }
+
+    h += '<div class="row2" style="margin-top:12px;margin-bottom:0">' +
+      '<button class="btn" data-act="close-sheet">Batal</button>' +
+      '<button class="btn-sketch" data-act="save-avatar-frame">Pakai</button></div></div>';
+    sheet.innerHTML = h;
+    sheet.hidden = false;
+  }
+
+  function openBannerModal() {
+    if (!S.user) return;
+    var bn = S.draftBanner || S.user.banner || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
+    var h = '<div class="box"><div class="sec"><span class="pill">Atur banner profil</span><button class="pf-link" style="width:auto" data-act="close-sheet">Tutup</button></div>' +
+      '<p class="mute" style="margin-top:0">Pakai slider buat zoom dan atur posisi vertikal banner profil kamu.</p>' +
+      '<div class="crop-box"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" id="bnImg" src="' + esc(bn) + '" style="transform:scale(' + S.bannerZoom + ');object-position:50% ' + S.bannerY + '%" alt=""></div>' +
+      '<div class="zoom-row"><span class="mute">Zoom</span><input type="range" id="bnZoom" min="1" max="2.4" step="0.05" value="' + S.bannerZoom + '"><b style="font-family:var(--head)">' + Number(S.bannerZoom).toFixed(1) + 'x</b></div>' +
+      '<div class="zoom-row"><span class="mute">Posisi</span><input type="range" id="bnPosY" min="0" max="100" step="1" value="' + S.bannerY + '"><b style="font-family:var(--head)">' + S.bannerY + '%</b></div>' +
+      '<div class="row2" style="margin-bottom:0">' +
+      '<label class="btn-sketch dark" style="text-align:center">Pilih gambar lain<input type="file" id="bnPick" accept="image/*" hidden></label>' +
+      '<button class="btn-sketch" data-act="save-banner">Simpan</button></div></div>';
+    sheet.innerHTML = h;
+    sheet.hidden = false;
+  }
+
+  var lastViewKey = '';
+  window.__fzRender = function () { render(); };
+  window.__fzSetUser = function (u) { S.user = u; store.set('fm_user', u); S.showAuth = false; S.authMsg = ''; render(); };
+  window.__fzAuthError = function (m) { S.authErr = true; S.authMsg = m; render(); };
   function render() {
     var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/', m;
     stopAuto();
-    var done = function (html) { app.innerHTML = html; sheet.hidden = true; updateStagePhysics(0, false); if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
+    var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
+    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; sheet.hidden = true; updateStagePhysics(0, false); if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
@@ -4578,7 +4609,7 @@ function pageAuraBadge() {
   var AD_WORDS = /gaza88|indo666|pentaslot|bisnis4d|ratu89|kaya303|bandito|arab777|bandarxl|388hero|baik777|emas5000|qosawer|7kucing|series\.top|home\.rec|728\s*x\s*90|slot|gacor|togel|scatter|wede/i;
   function purgeAds() {
     document.querySelectorAll('a, img, div, section, banner').forEach(function (el) {
-      if (el.id === 'app' || el.closest('#app > .wrap') === el) return;
+      if (el.id === 'app' || el.childElementCount > 4 || el.closest('.gi,.fz-card,#fzfs')) return;
       var txt = (el.textContent || '') + ' ' + (el.getAttribute('alt') || '') + ' ' + (el.getAttribute('src') || '') + ' ' + (el.getAttribute('href') || '');
       if (txt.length < 220 && AD_WORDS.test(txt)) {
         el.remove();
@@ -4594,7 +4625,7 @@ function pageAuraBadge() {
       }
     });
   }
-  setInterval(purgeAds, 800);
+  setInterval(purgeAds, 3000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', purgeAds);
   else purgeAds();
 })();
@@ -5423,7 +5454,7 @@ function pageAuraBadge() {
     }
   }
 
-  setInterval(cleanNonHomeExtras, 250);
+  setInterval(cleanNonHomeExtras, 1500);
   document.addEventListener('click', function () {
     setTimeout(cleanNonHomeExtras, 30);
     setTimeout(cleanNonHomeExtras, 150);
@@ -5518,41 +5549,6 @@ function pageAuraBadge() {
 
   setInterval(function () {
     if (typeof fzBindKomikEvents === "function") fzBindKomikEvents();
-    var sendBtn = document.querySelector('[data-act="otp-send"]');
-    if (sendBtn && !document.getElementById("fzCfBox")) {
-      var cfBox = document.createElement("div");
-      cfBox.id = "fzCfBox"; cfBox.className = "fz-cf-box";
-      var siteKey = window.FAHMZY_TURNSTILE_SITEKEY || "";
-      if (siteKey) {
-        cfBox.innerHTML = '<div class="cf-turnstile" data-sitekey="' + esc(siteKey) + '" data-theme="dark" data-callback="onFzTurnstileOk"></div>';
-        window.onFzTurnstileOk = function (tok) { window.__FZ_CF_TOKEN__ = tok; };
-        if (!document.getElementById("cfTurnstileScript")) {
-          var sc = document.createElement("script"); sc.id = "cfTurnstileScript"; sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; sc.async = true; document.head.appendChild(sc);
-        }
-      } else {
-        cfBox.innerHTML = '<label class="fz-cf-check"><input type="checkbox" id="fzCfCheckInp"><span>Verifikasi keamanan Cloudflare (Anti-Spam Bot)</span><span class="fz-cf-badge">Cloudflare</span></label>';
-        setTimeout(function () {
-          var chk = document.getElementById("fzCfCheckInp");
-          if (chk) { chk.checked = Boolean(window.__FZ_CF_TOKEN__); chk.onchange = function () { window.__FZ_CF_TOKEN__ = chk.checked ? ("cf-verified-" + Date.now()) : ""; }; }
-        }, 20);
-      }
-      sendBtn.parentNode.insertBefore(cfBox, sendBtn);
-    }
-    var authCard = document.querySelector('[data-act="do-login"], [data-act="otp-send"]');
-    if (authCard && authCard.parentNode && !document.getElementById("fzGoogleLoginBtn")) {
-      var gWrap = document.createElement("div"); gWrap.style.marginTop = "10px";
-      gWrap.innerHTML = '<button type="button" class="fz-google-btn" id="fzGoogleLoginBtn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Lanjutkan dengan Google</span></button>';
-      authCard.parentNode.appendChild(gWrap);
-      document.getElementById("fzGoogleLoginBtn").onclick = function () {
-        var gMail = prompt("Masukkan email akun Google kamu (@gmail.com):");
-        if (!gMail) return;
-        fetch("/auth/google", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: gMail.trim(), name: gMail.trim().split("@")[0] }) })
-          .then(function (r) { return r.json(); }).then(function (d) {
-            if (d && d.ok && d.user) { S.user = d.user; store.set("fm_user", d.user); S.showAuth = false; S.authMsg = ""; render(); }
-            else alert((d && d.error) || "Gagal masuk dengan Google.");
-          });
-      };
-    }
   }, 300);
 
 
@@ -5586,17 +5582,16 @@ function pageAuraBadge() {
       var gBtn = document.getElementById("fzGoogleRealBtn");
       var gWrap = document.getElementById("fzGoogleRealWrap");
       if (gBtn && !gBtn.dataset.bound) {
-        gBtn.dataset.bound = "1";
         var cid = String(cfg.googleClientId || "").trim();
+        if (cid && !(window.google && window.google.accounts && window.google.accounts.id)) return;
+        gBtn.dataset.bound = "1";
         if (cid && window.google && window.google.accounts && window.google.accounts.id) {
           window.google.accounts.id.initialize({
             client_id: cid,
             callback: function (resp) {
               var info = decodeJwtPayload(resp && resp.credential);
               if (!info || !info.email) {
-                S.authErr = true;
-                S.authMsg = "Gagal membaca kredensial Google.";
-                render();
+                window.__fzAuthError("Gagal membaca kredensial Google.");
                 return;
               }
               fetch("/auth/google", {
@@ -5610,15 +5605,9 @@ function pageAuraBadge() {
                 })
               }).then(function (r) { return r.json(); }).then(function (d) {
                 if (d && d.ok && d.user) {
-                  S.user = d.user;
-                  store.set("fm_user", d.user);
-                  S.showAuth = false;
-                  S.authMsg = "";
-                  render();
+                  window.__fzSetUser(d.user);
                 } else {
-                  S.authErr = true;
-                  S.authMsg = (d && d.error) || "Login Google ditolak.";
-                  render();
+                  window.__fzAuthError((d && d.error) || "Login Google ditolak.");
                 }
               });
             }
@@ -5635,9 +5624,7 @@ function pageAuraBadge() {
           }
         } else {
           gBtn.onclick = function () {
-            S.authErr = true;
-            S.authMsg = "Isi googleClientId (OAuth Web Client ID dari Google Cloud Console) di FAHMZY_AUTH_CONFIG agar pemilih akun Google aktif.";
-            render();
+            window.__fzAuthError("Isi googleClientId (OAuth Web Client ID dari Google Cloud Console) di FAHMZY_AUTH_CONFIG agar pemilih akun Google aktif.");
           };
         }
       }

@@ -359,7 +359,7 @@
       }
       return jsonResponse({
         ok: true,
-        msg: "Kode OTP terkirim ke " + email + " (Kode verifikasi aktif: " + code6 + " — berlaku 5 menit)."
+        msg: "Mode uji: pengiriman email belum tersambung. Kode kamu: " + code6 + " (berlaku 5 menit)."
       });
     }
     if (pathOnly === "/auth/otp-verify") {
@@ -407,7 +407,7 @@
       var gUser = {
         id: "google-" + Date.now(),
         username: gName.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 18) || "Reader",
-        name: gName, email: gEmail, avatar: String(gBody.picture || ""),
+        name: gName, email: gEmail, avatar: String(gBody.picture || gBody.avatar || ""),
         role: "Member", provider: "google", verified: true
       };
       localStorage.setItem(userKey, JSON.stringify(gUser));
