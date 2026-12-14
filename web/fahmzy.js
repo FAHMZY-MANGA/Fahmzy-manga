@@ -753,33 +753,6 @@ function fzRenderFrameOverlay(container, frameObj) {
         return loadFromShinigami();
       });
     }
-    function tryBase(idx) {
-      if (idx >= bases.length) return Promise.resolve([]);
-      return fetch(bases[idx] + '/chapter/detail/' + encodeURIComponent(String(cid)))
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (res) {
-          var d = (res && res.data) ? res.data : (res || {});
-          var ch = (d && d.chapter && typeof d.chapter === 'object') ? d.chapter : d;
-          var base = String(d.base_url || ch.base_url || 'https://delivery.shngm.id').replace(/\/+$/, '');
-          var pth = String(ch.path || '').replace(/^\/+|\/+$/g, '');
-          var list = (ch.data && ch.data.length) ? ch.data : ((ch.images && ch.images.length) ? ch.images : raw);
-          c.base_url = base;
-          c.path = pth;
-          var out = (list || []).map(function (fn) {
-            var fstr = String((fn && typeof fn === 'object') ? (fn.url || fn.image || fn.src || fn.file || fn.filename || '') : (fn || '')).trim();
-            if (!fstr) return '';
-            var fullU = /^https?:\/\//i.test(fstr) ? fstr : (pth ? (base + '/' + pth + '/' + encodeURIComponent(fstr.replace(/^\/+/, ''))) : '');
-            if (!fullU) return '';
-            return isLocal ? ('/shngm-img/' + encodeURIComponent(fullU)) : fullU;
-          }).filter(Boolean);
-          if (!out.length) return tryBase(idx + 1);
-          c.pages = out;
-          return out;
-        })
-        .catch(function () { return tryBase(idx + 1); });
-    }
-    return tryBase(0);
-  }
 
   function userAura() { return S.user ? Number(S.user.aura || 120) : 0; }
   function addAura(pts) { if (!S.user) return; S.user.aura = Number(S.user.aura || 120) + pts; store.set('fm_user', S.user); }
