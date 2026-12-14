@@ -1643,3 +1643,21 @@ a.fz-card,.fz-card{display:flex;gap:11px;align-items:flex-start;background:var(-
 .fz-cf-check input{width:18px;height:18px;accent-color:#5ce6d0}
 .fz-cf-badge{margin-left:auto;font-size:11px;font-weight:700;color:#f6821f;background:rgba(246,130,31,.14);padding:2px 8px;border-radius:6px}
 .fz-google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffffff;color:#1f2329;border:1px solid #dadce0;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer}
+
+
+/* === FULL PAGE SKELETON LOADER === */
+@keyframes fzShimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.fz-skel-page{min-height:100vh;background:#0b0e14;padding:12px 14px 78px;box-sizing:border-box}
+.fz-skel-top{display:flex;align-items:center;justify-content:space-between;height:46px;margin-bottom:14px}
+.fz-skel-logo,.fz-skel-pill,.fz-skel-hero,.fz-skel-sec,.fz-skel-img,.fz-skel-t1,.fz-skel-t2,.fz-skel-nav div{background:linear-gradient(90deg,#141923 25%,#1e2636 50%,#141923 75%);background-size:200% 100%;animation:fzShimmer 1.35s infinite linear;border-radius:10px}
+.fz-skel-logo{width:132px;height:28px}
+.fz-skel-pill{width:76px;height:30px;border-radius:999px}
+.fz-skel-hero{width:100%;height:165px;border-radius:16px;margin-bottom:18px}
+.fz-skel-sec{width:150px;height:20px;margin-bottom:12px}
+.fz-skel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fz-skel-card{display:flex;flex-direction:column;gap:7px}
+.fz-skel-img{width:100%;aspect-ratio:3/4;border-radius:12px}
+.fz-skel-t1{width:88%;height:12px}
+.fz-skel-t2{width:56%;height:10px}
+.fz-skel-nav{position:fixed;left:0;right:0;bottom:0;height:60px;background:#0f131b;border-top:1px solid #1d2432;display:flex;align-items:center;justify-content:space-around;padding:0 12px}
+.fz-skel-nav div{width:42px;height:28px;border-radius:8px}

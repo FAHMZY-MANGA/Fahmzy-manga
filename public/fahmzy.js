@@ -1126,7 +1126,7 @@ function card(s, i) {
     return l;
     }
 
-    function pageSeries() {
+    function pageList() {
     var l = filtered();
     var title = S.nav === 'komik' ? 'Daftar komik' : (S.nav === 'populer' ? 'Populer' : 'Update terbaru');
     var h = topBar() + '<div class="wrap page-anim">' +
