@@ -791,7 +791,7 @@
     if (txt === 'Lanjutkan dengan Google' || btn.id === 'btnGoogleLogin' || btn.classList.contains('fz-google-btn')) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      var webLoginUrl = 'https://fahmzy-manga.github.io/?apk_login=1';
+      var webLoginUrl = 'https://fahmzy-manga.github.io/Fahmzy-manga/?apk_login=1';
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
         window.Capacitor.Plugins.Browser.open({ url: webLoginUrl });
       } else {
