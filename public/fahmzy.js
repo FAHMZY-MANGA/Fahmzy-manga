@@ -37,7 +37,7 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
 (function () {
   if (window.__fzGhPagesShim) return;
   window.__fzGhPagesShim = true;
-  var isGhPages = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0;
+  var isGhPages = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0 || location.protocol === "capacitor:" || location.hostname === "localhost";
   if (!isGhPages) return;
   window.__FZ_BASE_PATH = "/Fahmzy-manga";
   var rawApiBase = "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api";
@@ -530,7 +530,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     var s = String(u).trim();
     if (!s) return '';
     if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0) return s;
-    var isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0;
+    var isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0 || location.protocol === 'capacitor:' || location.hostname === 'localhost';
     if (!isGh && s.indexOf('/repo-api/') === 0) return s;
     var rel = s.replace(/^\/repo-api\//, '').replace(/^\/?api\//, '').replace(/^\.\//, '');
     if (sCtx && rel.indexOf('komik/') !== 0 && rel.indexOf('img/') !== 0) {
@@ -5398,4 +5398,11 @@ function pageAuraBadge() {
       window.history.back();
     }
   }, false);
+})();
+
+;(function () {
+  setTimeout(function () {
+    var bk = document.getElementById('fzBk3d');
+    if (bk) bk.remove();
+  }, 1800);
 })();

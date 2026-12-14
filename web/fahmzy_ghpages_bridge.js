@@ -437,40 +437,6 @@
     if (!Array.isArray(items) || !items.length) return;
     window.__FAHMZY_CATALOG_ITEMS = items;
     window.ALL_SERIES = items;
-    try {
-      if (typeof S !== 'undefined' && S && (!Array.isArray(S.series) || items.length > S.series.length)) {
-        S.series = items.map(function (it, idx) {
-          var chs = Array.isArray(it.chapters) ? it.chapters : [];
-          return Object.assign({}, it, {
-            id: String(it.id || it.manga_id || it.folder || it.title || idx),
-            manga_id: String(it.manga_id || it.id || ''),
-            title: String(it.title || it.judul || it.name || 'Tanpa Judul'),
-            cover: String(it.cover || it.cover_url || ''),
-            rating: it.rating || '8.5',
-            chapters: chs,
-            total_chapters: Number(it.total_chapters || chs.length || 0)
-          });
-        });
-        if (typeof render === 'function') render();
-      }
-    } catch (e) {}
-    try {
-      if (typeof S !== 'undefined' && S && (!Array.isArray(S.series) || items.length > S.series.length)) {
-        S.series = items.map(function (it, idx) {
-          var chs = Array.isArray(it.chapters) ? it.chapters : [];
-          return Object.assign({}, it, {
-            id: String(it.id || it.manga_id || it.folder || it.title || idx),
-            manga_id: String(it.manga_id || it.id || ''),
-            title: String(it.title || it.judul || it.name || 'Tanpa Judul'),
-            cover: String(it.cover || it.cover_url || ''),
-            rating: it.rating || '8.5',
-            chapters: chs,
-            total_chapters: Number(it.total_chapters || chs.length || 0)
-          });
-        });
-        if (typeof render === 'function') render();
-      }
-    } catch (e) {}
     if (!Array.isArray(window.comicsData) || items.length > window.comicsData.length) {
       window.comicsData = items;
     }
@@ -513,40 +479,4 @@
   } else {
     loadCatalogOnce();
   }
-})();
-
-;(function () {
-  if (window.__FZ_KOMIK_CLEANUP_INSTALLED) return;
-  window.__FZ_KOMIK_CLEANUP_INSTALLED = true;
-
-  function cleanNonHomeExtras() {
-    var root = document.getElementById('app');
-    if (!root) return;
-    var notHome = false;
-    try {
-      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') notHome = true;
-      if (typeof S !== 'undefined' && S && S.q) notHome = true;
-    } catch (e) {}
-    if (!notHome) {
-      var pills = root.querySelectorAll('.sec .pill, .pill');
-      for (var i = 0; i < pills.length; i++) {
-        var txt = (pills[i].textContent || '').trim().toLowerCase();
-        if (txt === 'daftar komik' || txt === 'hasil pencarian') {
-          notHome = true;
-          break;
-        }
-      }
-    }
-    if (notHome) {
-      root.querySelectorAll('.fz-home-extra, .fz-upd-sec').forEach(function (el) {
-        el.remove();
-      });
-    }
-  }
-
-  setInterval(cleanNonHomeExtras, 250);
-  document.addEventListener('click', function () {
-    setTimeout(cleanNonHomeExtras, 30);
-    setTimeout(cleanNonHomeExtras, 150);
-  }, true);
 })();

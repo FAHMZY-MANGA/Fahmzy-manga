@@ -4,6 +4,10 @@
   "webDir": "web",
   "bundledWebRuntime": false,
   "backgroundColor": "#0b0e14",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
   "android": {
     "allowMixedContent": true,
     "backgroundColor": "#0b0e14"

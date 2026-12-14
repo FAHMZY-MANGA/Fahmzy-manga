@@ -1,34 +1,4 @@
 
-window.__FAHMZY_COV_CACHE__ = window.__FAHMZY_COV_CACHE__ || {};
-window.__FAHMZY_FIX_COVER__ = function (imgEl, mid) {
-  if (!imgEl || !mid) return;
-  var apiBase = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname) ? '/shngm-api' : 'https://api.shinigami.io/v1';
-  if (window.__FAHMZY_COV_CACHE__[mid]) {
-    if (window.__FAHMZY_COV_CACHE__[mid] !== 'ERR') {
-      imgEl.style.display = '';
-      imgEl.src = window.__FAHMZY_COV_CACHE__[mid];
-    }
-    return;
-  }
-  if (imgEl.dataset.covFetching) return;
-  imgEl.dataset.covFetching = '1';
-  fetch(apiBase + '/manga/detail/' + encodeURIComponent(mid))
-    .then(function (r) { return r.json(); })
-    .then(function (res) {
-      var d = (res && res.data) ? res.data : (res || {});
-      var cov = d.cover_image_url || d.cover_portrait_url || '';
-      if (cov) {
-        window.__FAHMZY_COV_CACHE__[mid] = cov;
-        imgEl.style.display = '';
-        imgEl.src = cov;
-      } else {
-        window.__FAHMZY_COV_CACHE__[mid] = 'ERR';
-      }
-    })
-    .catch(function () {});
-};
-
-
 window.__FAHMZY_CLEAN_PAGES__ = window.__FAHMZY_CLEAN_PAGES__ || function (list) {
   if (!Array.isArray(list)) return [];
   var junkRe = /(?:page-\d+-999-|page-0001-000-|(?:^|[/_-])(?:banner|promo|iklan|ads?|judol|slot|gacor|maxwin|zeus|togel|casino|poker|rtp|judi|credit(?:s)?|donate|donasi|telegram|discord|whatsapp|wa)(?:[._-]|$))/i;
@@ -46,25 +16,9 @@ window.__FAHMZY_IMG_LOAD__ = window.__FAHMZY_IMG_LOAD__ || function () {};
 
 
 window.__FAHMZY_IMG_ERR__ = function (img) {
-  if (!img) return;
-  var src = decodeURIComponent(img.getAttribute('src') || '');
-  var m = src.match(/komik\/([^\/]+)\/Label\//i);
-  if (m && typeof S !== 'undefined' && Array.isArray(S.series)) {
-    var fld = m[1].toLowerCase();
-    var found = S.series.find(function (x) {
-      return String(x.folder || x.title || '').toLowerCase() === fld && (x.manga_id || x.id);
-    });
-    if (found) {
-      var mid = found.manga_id || found.id;
-      if (/^[0-9a-f-]{16,}$/i.test(String(mid))) {
-        window.__FAHMZY_FIX_COVER__(img, String(mid));
-        return;
-      }
-    }
-  }
-  if (img.dataset.fhErr) return;
-  img.dataset.fhErr = '1';
-  img.style.display = 'none';
+  if (!img || img.dataset.fhErr) return;
+  img.dataset.fhErr = "1";
+  img.style.display = "none";
 };
 
 
@@ -83,7 +37,7 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
 (function () {
   if (window.__fzGhPagesShim) return;
   window.__fzGhPagesShim = true;
-  var isGhPages = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0;
+  var isGhPages = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0 || location.protocol === "capacitor:" || location.hostname === "localhost";
   if (!isGhPages) return;
   window.__FZ_BASE_PATH = "/Fahmzy-manga";
   var rawApiBase = "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api";
@@ -572,24 +526,27 @@ function fzRenderFrameOverlay(container, frameObj) {
   function fj(path) { return fetch('/repo-api/' + path, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
 
   function img(u, sCtx, cCtx) {
-  if (!u) return '';
-  var s = String(u).trim();
-  if (!s) return '';
-  if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0) return s;
-  var clean = s.replace(/^\/+/, '');
-  if (cCtx) {
-    var base = String(cCtx.base_url || 'https://delivery.shngm.id').replace(/\/+$/, '');
-    var cpath = String(cCtx.path || cCtx.cdn_path || '').replace(/^\/+|\/+$/g, '');
-    if (cpath) {
-      return base + '/' + cpath + '/' + encodeURIComponent(clean);
+    if (!u) return '';
+    var s = String(u).trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0) return s;
+    var isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0 || location.protocol === 'capacitor:' || location.hostname === 'localhost';
+    if (!isGh && s.indexOf('/repo-api/') === 0) return s;
+    var rel = s.replace(/^\/repo-api\//, '').replace(/^\/?api\//, '').replace(/^\.\//, '');
+    if (sCtx && rel.indexOf('komik/') !== 0 && rel.indexOf('img/') !== 0) {
+      var fld = sCtx.folder || sCtx.title || '';
+      var cp = (cCtx && (cCtx.folder || cCtx.id)) ? (cCtx.folder || cCtx.id) : '';
+      if (rel.indexOf('Chapter/') === 0 || rel.indexOf('Label/') === 0) rel = 'komik/' + fld + '/' + rel;
+      else if (cp && rel.indexOf(cp + '/') === 0) rel = 'komik/' + fld + '/Chapter/' + rel;
+      else if (cp) rel = 'komik/' + fld + '/Chapter/' + cp + '/' + rel;
+      else rel = 'komik/' + fld + '/' + rel;
     }
+    var encPath = rel.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    if (isGh) {
+      return 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/' + encPath;
+    }
+    return '/repo-api/' + encPath;
   }
-  if (s.indexOf('/repo-api/') === 0) {
-    return 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/' + s.slice('/repo-api/'.length);
-  }
-  var rel = s.replace(/^\/?api\//, '').replace(/^\.\//, '');
-  return 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/' + rel;
-}
 
   function normCh(c, i) {
     if (typeof c !== 'object' || !c) c = { title: String(c) };
@@ -646,26 +603,10 @@ function fzRenderFrameOverlay(container, frameObj) {
         if (!s.folder) return false;
         if (!s || !s.id || !s.title || !s.folder) return false;
         var cov = String(s.cover || '');
-        if (/^ranking$/i.test(String(s.folder || s.title).trim())) return false;
+        // allow all valid covers (434 titles)
         return true;
       });
-      var seenMap = {};
-    var deduped = [];
-    S.series.forEach(function (it) {
-      var k = String(it.manga_id || it.title || '').toLowerCase().trim();
-      if (!k) return;
-      if (!seenMap[k]) {
-        seenMap[k] = it;
-        deduped.push(it);
-      } else if (Number(it.total_chapters || 0) >= Number(seenMap[k].total_chapters || 0)) {
-        if (!it.cover && seenMap[k].cover) it.cover = seenMap[k].cover;
-        var idxOld = deduped.indexOf(seenMap[k]);
-        if (idxOld !== -1) deduped[idxOld] = it;
-        seenMap[k] = it;
-      }
-    });
-    S.series = deduped;
-    try {
+      try {
         var _ext530 = window.__FAHMZY_CATALOG_ITEMS || window.ALL_SERIES;
         if (Array.isArray(_ext530) && _ext530.length > S.series.length) {
           S.series = _ext530.map(norm).filter(function (x) { return x && x.title && !/shinigami\s*rank/i.test(x.title); });
@@ -739,40 +680,47 @@ function fzRenderFrameOverlay(container, frameObj) {
     return a;
   }
   function pagesOf(s, c, fallbackCid) {
-  var raw = (c && Array.isArray(c.pages) && c.pages.length) ? c.pages : ((c && Array.isArray(c.images)) ? c.images : []);
-  var cpath = String((c && (c.path || c.cdn_path)) || '').replace(/^\/+|\/+$/g, '');
-  if (raw.length && (cpath || /^https?:\/\//i.test(String(raw[0] || '')))) {
-    var resolved = raw.map(function (p) {
-      var v = (p && typeof p === 'object') ? (p.url || p.image || p.src || p.file || p.filename || p.id) : p;
-      return img(v, s, c);
-    }).filter(Boolean);
-    c.pages = resolved;
-    return Promise.resolve(resolved);
-  }
-  var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
-  if (!cid) return Promise.resolve([]);
-  var apiBase = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname) ? '/shngm-api' : 'https://api.shinigami.io/v1';
-  return fetch(apiBase + '/chapter/detail/' + encodeURIComponent(String(cid)))
-    .then(function (r) { return r.json(); })
-    .then(function (res) {
-      var d = (res && res.data) ? res.data : (res || {});
-      var ch = (d && d.chapter && typeof d.chapter === 'object') ? d.chapter : d;
-      var base = String(d.base_url || ch.base_url || 'https://delivery.shngm.id').replace(/\/+$/, '');
-      var pth = String(ch.path || '').replace(/^\/+|\/+$/g, '');
-      var list = (ch.data && ch.data.length) ? ch.data : raw;
-      c.base_url = base;
-      c.path = pth;
-      var out = (list || []).map(function (fn) {
-        var fstr = String(fn || '').trim();
-        if (!fstr) return '';
-        if (/^https?:\/\//i.test(fstr)) return fstr;
-        return pth ? (base + '/' + pth + '/' + encodeURIComponent(fstr.replace(/^\/+/, ''))) : '';
+    var raw = (c && Array.isArray(c.pages) && c.pages.length) ? c.pages : ((c && Array.isArray(c.images)) ? c.images : []);
+    var cpath = String((c && (c.path || c.cdn_path)) || '').replace(/^\/+|\/+$/g, '');
+    if (raw.length && (cpath || /^https?:\/\//i.test(String(raw[0] || '')))) {
+      var resolved = raw.map(function (p) {
+        var v = (p && typeof p === 'object') ? (p.url || p.image || p.src || p.file || p.filename || p.id) : p;
+        return img(v, s, c);
       }).filter(Boolean);
-      c.pages = out;
-      return out;
-    })
-    .catch(function () { return []; });
-}
+      c.pages = resolved;
+      return Promise.resolve(resolved);
+    }
+    var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
+    if (!cid) return Promise.resolve([]);
+    var isLocal = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
+    var bases = isLocal ? ['/shngm-api', 'https://api.shinigami.io/v1', 'https://api.shinigami.io/v1'] : ['https://api.shinigami.io/v1', 'https://api.shinigami.io/v1'];
+    function tryBase(idx) {
+      if (idx >= bases.length) return Promise.resolve([]);
+      return fetch(bases[idx] + '/chapter/detail/' + encodeURIComponent(String(cid)))
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (res) {
+          var d = (res && res.data) ? res.data : (res || {});
+          var ch = (d && d.chapter && typeof d.chapter === 'object') ? d.chapter : d;
+          var base = String(d.base_url || ch.base_url || 'https://delivery.shngm.id').replace(/\/+$/, '');
+          var pth = String(ch.path || '').replace(/^\/+|\/+$/g, '');
+          var list = (ch.data && ch.data.length) ? ch.data : ((ch.images && ch.images.length) ? ch.images : raw);
+          c.base_url = base;
+          c.path = pth;
+          var out = (list || []).map(function (fn) {
+            var fstr = String((fn && typeof fn === 'object') ? (fn.url || fn.image || fn.src || fn.file || fn.filename || '') : (fn || '')).trim();
+            if (!fstr) return '';
+            var fullU = /^https?:\/\//i.test(fstr) ? fstr : (pth ? (base + '/' + pth + '/' + encodeURIComponent(fstr.replace(/^\/+/, ''))) : '');
+            if (!fullU) return '';
+            return isLocal ? ('/shngm-img/' + encodeURIComponent(fullU)) : fullU;
+          }).filter(Boolean);
+          if (!out.length) return tryBase(idx + 1);
+          c.pages = out;
+          return out;
+        })
+        .catch(function () { return tryBase(idx + 1); });
+    }
+    return tryBase(0);
+  }
 
   function userAura() { return S.user ? Number(S.user.aura || 120) : 0; }
   function addAura(pts) { if (!S.user) return; S.user.aura = Number(S.user.aura || 120) + pts; store.set('fm_user', S.user); }
@@ -5450,4 +5398,11 @@ function pageAuraBadge() {
       window.history.back();
     }
   }, false);
+})();
+
+;(function () {
+  setTimeout(function () {
+    var bk = document.getElementById('fzBk3d');
+    if (bk) bk.remove();
+  }, 1800);
 })();
