@@ -23,9 +23,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Capacitor & Generate Android Project
         env:
           CI: true
@@ -34,7 +31,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Apply Custom Logo to All Android Mipmap Icons
+      - name: Apply Custom Logo 215680.png to All Mipmap Icons
         run: |
           python3 -m pip install --quiet pillow
           python3 - << 'PY'
@@ -42,25 +39,22 @@ jobs:
           from PIL import Image
 
           src = "web/icon.png"
-          if os.path.exists(src):
-              img = Image.open(src).convert("RGBA")
-              sizes = {
-                  "mipmap-mdpi": 48,
-                  "mipmap-hdpi": 72,
-                  "mipmap-xhdpi": 96,
-                  "mipmap-xxhdpi": 144,
-                  "mipmap-xxxhdpi": 192,
-              }
-              for folder, px in sizes.items():
-                  out_dir = f"android/app/src/main/res/{folder}"
-                  os.makedirs(out_dir, exist_ok=True)
-                  resized = img.resize((px, px), Image.LANCZOS)
-                  resized.save(f"{out_dir}/ic_launcher.png")
-                  resized.save(f"{out_dir}/ic_launcher_round.png")
-                  resized.save(f"{out_dir}/ic_launcher_foreground.png")
-              print("Custom icon applied:", src)
-          else:
-              raise FileNotFoundError("web/icon.png tidak ditemukan!")
+          img = Image.open(src).convert("RGBA")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, px in sizes.items():
+              out_dir = f"android/app/src/main/res/{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              resized = img.resize((px, px), Image.LANCZOS)
+              resized.save(f"{out_dir}/ic_launcher.png")
+              resized.save(f"{out_dir}/ic_launcher_round.png")
+              resized.save(f"{out_dir}/ic_launcher_foreground.png")
+          print("Custom icon applied:", src)
           PY
 
       - name: Enable Cleartext Traffic in AndroidManifest
