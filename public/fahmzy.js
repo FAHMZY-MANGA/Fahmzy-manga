@@ -1398,23 +1398,44 @@ function card(s, i) {
   }
 
   function renderAuthBox() {
-    var h = '<div class="auth-box"><div class="auth-tabs">' +
-      '<button class="auth-tab ' + (S.authMode === 'login' ? 'on' : '') + '" data-act="amode" data-v="login">Masuk Akun</button>' +
-      '<button class="auth-tab ' + (S.authMode === 'register' ? 'on' : '') + '" data-act="amode" data-v="register">Daftar (OTP Gmail)</button></div>';
-    if (S.authMode === 'login') {
-      h += '<label class="otp-lbl">Username atau Gmail</label><input class="otp-inp" id="loginIdent" value="' + esc(S.loginIdent) + '" placeholder="contoh: fahmiakbar097">' +
-        '<label class="otp-lbl">Password</label><input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Masukkan password">' +
-        '<button class="btn-sketch" style="width:100%" data-act="do-login">Masuk Sekarang</button>';
-    } else {
-      h += '<label class="otp-lbl">Username</label><input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmiakbar097">' +
-        '<label class="otp-lbl">Password</label><input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Buat password akun">' +
-        '<label class="otp-lbl">Alamat Gmail (untuk kirim OTP)</label><input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail) + '" placeholder="contoh: fahmiakbar08@gmail.com">';
+    var h = '<div class="auth-box" style="padding:18px;border-radius:18px;background:#12161f;border:1px solid #242d3d">' +
+      '<div style="text-align:center;margin-bottom:14px">' +
+        '<div style="font-family:var(--head);font-size:21px;font-weight:800;color:#fff">Masuk ke FAHMZY</div>' +
+        '<div style="font-size:12.5px;color:#8fa1b8;margin-top:4px">Simpan riwayat baca, bookmark, dan level Aura akunmu</div>' +
+      '</div>';
+
+    if (S.authMode === 'register' || S.otpSent) {
+      h += '<label class="otp-lbl">Email</label>' +
+        '<input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail || S.loginIdent) + '" placeholder="nama@gmail.com">' +
+        '<label class="otp-lbl">Username</label>' +
+        '<input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmzy">';
       if (S.otpSent) {
-        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label><input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
-          '<div class="row2" style="margin-bottom:0"><button class="btn-sketch" data-act="otp-verify">Verifikasi &amp; Simpan</button><button class="btn-sketch dark" data-act="otp-send">Kirim Ulang</button></div>';
+        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label>' +
+          '<input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
+          '<div class="row2" style="margin-bottom:0">' +
+            '<button class="btn-sketch" data-act="otp-verify">Verifikasi &amp; Masuk</button>' +
+            '<button class="btn-sketch dark" data-act="otp-send">Kirim Ulang</button>' +
+          '</div>';
       } else {
-        h += '<button class="btn-sketch" style="width:100%" data-act="otp-send">Kirim Kode OTP ke Gmail</button>';
+        h += '<div id="fzTurnstileMount" style="margin:10px 0;min-height:66px;display:flex;justify-content:center"></div>' +
+          '<button class="btn-sketch" style="width:100%" data-act="otp-send">Kirim Kode OTP ke Email</button>';
       }
+      h += '<div style="text-align:center;margin-top:10px"><button type="button" style="background:none;border:0;color:#5ce6d0;font-size:12.5px;cursor:pointer" data-act="amode" data-v="login">Sudah punya akun? Masuk</button></div>';
+    } else {
+      h += '<label class="otp-lbl">Email</label>' +
+        '<input class="otp-inp" id="loginIdent" type="email" value="' + esc(S.loginIdent) + '" placeholder="nama@gmail.com">' +
+        '<div id="fzTurnstileMount" style="margin:10px 0;min-height:66px;display:flex;justify-content:center"></div>' +
+        '<button class="btn-sketch" style="width:100%;margin-top:2px" data-act="do-login">Lanjutkan dengan email</button>' +
+        '<div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:#64748b;font-size:11px;font-weight:700;letter-spacing:.8px">' +
+          '<span style="flex:1;height:1px;background:#232b3a"></span><span>ATAU</span><span style="flex:1;height:1px;background:#232b3a"></span>' +
+        '</div>' +
+        '<div id="fzGoogleRealWrap" style="display:flex;flex-direction:column;align-items:center;gap:8px">' +
+          '<button type="button" class="fz-google-btn" id="fzGoogleRealBtn">' +
+            '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' +
+            '<span>Lanjutkan dengan Google</span>' +
+          '</button>' +
+        '</div>' +
+        '<div style="text-align:center;margin-top:12px"><button type="button" style="background:none;border:0;color:#8fa1b8;font-size:12px;cursor:pointer" data-act="amode" data-v="register">Daftar akun baru dengan OTP Email</button></div>';
     }
     if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '">' + esc(S.authMsg) + '</div>';
     return h + '</div>';
@@ -5533,5 +5554,96 @@ function pageAuraBadge() {
       };
     }
   }, 300);
+
+
+  (function initRealCloudflareAndGoogleAuth() {
+    function decodeJwtPayload(jwt) {
+      try {
+        var part = String(jwt || "").split(".")[1];
+        if (!part) return null;
+        var b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+        var json = decodeURIComponent(atob(b64).split("").map(function (c) {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(""));
+        return JSON.parse(json);
+      } catch (e) { return null; }
+    }
+
+    function mountWidgets() {
+      var cfg = window.FAHMZY_AUTH_CONFIG || {};
+      var tsMount = document.getElementById("fzTurnstileMount");
+      if (tsMount && !tsMount.dataset.mounted && window.turnstile && typeof window.turnstile.render === "function") {
+        tsMount.dataset.mounted = "1";
+        window.__FZ_CF_TOKEN__ = "";
+        window.turnstile.render(tsMount, {
+          sitekey: cfg.turnstileSiteKey || "1x00000000000000000000AA",
+          theme: "dark",
+          callback: function (tok) { window.__FZ_CF_TOKEN__ = tok; },
+          "expired-callback": function () { window.__FZ_CF_TOKEN__ = ""; }
+        });
+      }
+
+      var gBtn = document.getElementById("fzGoogleRealBtn");
+      var gWrap = document.getElementById("fzGoogleRealWrap");
+      if (gBtn && !gBtn.dataset.bound) {
+        gBtn.dataset.bound = "1";
+        var cid = String(cfg.googleClientId || "").trim();
+        if (cid && window.google && window.google.accounts && window.google.accounts.id) {
+          window.google.accounts.id.initialize({
+            client_id: cid,
+            callback: function (resp) {
+              var info = decodeJwtPayload(resp && resp.credential);
+              if (!info || !info.email) {
+                S.authErr = true;
+                S.authMsg = "Gagal membaca kredensial Google.";
+                render();
+                return;
+              }
+              fetch("/auth/google", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  credential: resp.credential,
+                  email: info.email,
+                  name: info.name || info.email.split("@")[0],
+                  avatar: info.picture || ""
+                })
+              }).then(function (r) { return r.json(); }).then(function (d) {
+                if (d && d.ok && d.user) {
+                  S.user = d.user;
+                  store.set("fm_user", d.user);
+                  S.showAuth = false;
+                  S.authMsg = "";
+                  render();
+                } else {
+                  S.authErr = true;
+                  S.authMsg = (d && d.error) || "Login Google ditolak.";
+                  render();
+                }
+              });
+            }
+          });
+          if (gWrap) {
+            gWrap.innerHTML = "";
+            window.google.accounts.id.renderButton(gWrap, {
+              theme: "outline",
+              size: "large",
+              shape: "pill",
+              text: "continue_with",
+              width: 280
+            });
+          }
+        } else {
+          gBtn.onclick = function () {
+            S.authErr = true;
+            S.authMsg = "Isi googleClientId (OAuth Web Client ID dari Google Cloud Console) di FAHMZY_AUTH_CONFIG agar pemilih akun Google aktif.";
+            render();
+          };
+        }
+      }
+    }
+
+    setInterval(mountWidgets, 350);
+  })();
 
 })();
