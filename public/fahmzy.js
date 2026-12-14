@@ -679,21 +679,80 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (a.length && a.every(function (c) { return c.no != null; })) a.sort(function (x, y) { return y.no - x.no; });
     return a;
   }
-  function pagesOf(s, c, fallbackCid) {
-    var raw = (c && Array.isArray(c.pages) && c.pages.length) ? c.pages : ((c && Array.isArray(c.images)) ? c.images : []);
-    var cpath = String((c && (c.path || c.cdn_path)) || '').replace(/^\/+|\/+$/g, '');
-    if (raw.length && (cpath || /^https?:\/\//i.test(String(raw[0] || '')))) {
-      var resolved = raw.map(function (p) {
-        var v = (p && typeof p === 'object') ? (p.url || p.image || p.src || p.file || p.filename || p.id) : p;
-        return img(v, s, c);
-      }).filter(Boolean);
-      c.pages = resolved;
-      return Promise.resolve(resolved);
+    function pagesOf(s, c, fallbackCid) {
+      var raw = (c && Array.isArray(c.pages) && c.pages.length) ? c.pages : ((c && Array.isArray(c.images)) ? c.images : []);
+      var cpath = String((c && (c.path || c.cdn_path)) || '').replace(/^\/+|\/+$/g, '');
+      if (raw.length && (cpath || /^https?:\/\//i.test(String(raw[0] || '')))) {
+        var resolved = raw.map(function (p) {
+          var v = (p && typeof p === 'object') ? (p.url || p.image || p.src || p.file || p.filename || p.id) : p;
+          return img(v, s, c);
+        }).filter(Boolean);
+        c.pages = resolved;
+        return Promise.resolve(resolved);
+      }
+
+      var isApk = (location.protocol === 'capacitor:' || (location.hostname === 'localhost' && !location.port));
+      var isLocal = !isApk && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
+
+      function loadFromGithubJson() {
+        var fld = encodeURIComponent(String((s && (s.folder || s.title)) || '').trim());
+        var cpFolder = String((c && (c.folder || c.folder_chapter)) || '').trim();
+        if (!cpFolder) {
+          var n = (c && c.no != null) ? c.no : 1;
+          cpFolder = 'cp' + n;
+        }
+        if (!fld) return Promise.resolve([]);
+        return fj('komik/' + fld + '/kode/' + encodeURIComponent(cpFolder) + '.json')
+          .then(function (d) {
+            if (!d || typeof d !== 'object') return [];
+            var arr = Array.isArray(d) ? d : (d.pages || d.images || d.data || []);
+            var out = (arr || []).map(function (p) {
+              var v = (p && typeof p === 'object') ? (p.url || p.image || p.src || p.file || p.filename || p.id) : p;
+              return img(v, s, Object.assign({}, c, { folder: cpFolder }));
+            }).filter(Boolean);
+            if (out.length) c.pages = out;
+            return out;
+          })
+          .catch(function () { return []; });
+      }
+
+      function loadFromShinigami() {
+        var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
+        if (!cid) return Promise.resolve([]);
+        var bases = isLocal ? ['/shngm-api', 'https://api.shinigami.io/v1'] : ['https://api.shinigami.io/v1'];
+        function tryBase(idx) {
+          if (idx >= bases.length) return Promise.resolve([]);
+          return fetch(bases[idx] + '/chapter/detail/' + encodeURIComponent(String(cid)))
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (res) {
+              var d = (res && res.data) ? res.data : (res || {});
+              var ch = (d && d.chapter && typeof d.chapter === 'object') ? d.chapter : d;
+              var base = String(d.base_url || ch.base_url || 'https://delivery.shngm.id').replace(/\/+$/, '');
+              var pth = String(ch.path || '').replace(/^\/+|\/+$/g, '');
+              var list = (ch.data && ch.data.length) ? ch.data : ((ch.images && ch.images.length) ? ch.images : raw);
+              c.base_url = base;
+              c.path = pth;
+              var out = (list || []).map(function (fn) {
+                var fstr = String((fn && typeof fn === 'object') ? (fn.url || fn.image || fn.src || fn.file || fn.filename || '') : (fn || '')).trim();
+                if (!fstr) return '';
+                var fullU = /^https?:\/\//i.test(fstr) ? fstr : (pth ? (base + '/' + pth + '/' + encodeURIComponent(fstr.replace(/^\/+/, ''))) : '');
+                if (!fullU) return '';
+                return isLocal ? ('/shngm-img/' + encodeURIComponent(fullU)) : fullU;
+              }).filter(Boolean);
+              if (!out.length) return tryBase(idx + 1);
+              c.pages = out;
+              return out;
+            })
+            .catch(function () { return tryBase(idx + 1); });
+        }
+        return tryBase(0);
+      }
+
+      return loadFromGithubJson().then(function (ghPages) {
+        if (ghPages && ghPages.length) return ghPages;
+        return loadFromShinigami();
+      });
     }
-    var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
-    if (!cid) return Promise.resolve([]);
-    var isLocal = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
-    var bases = isLocal ? ['/shngm-api', 'https://api.shinigami.io/v1', 'https://api.shinigami.io/v1'] : ['https://api.shinigami.io/v1', 'https://api.shinigami.io/v1'];
     function tryBase(idx) {
       if (idx >= bases.length) return Promise.resolve([]);
       return fetch(bases[idx] + '/chapter/detail/' + encodeURIComponent(String(cid)))
