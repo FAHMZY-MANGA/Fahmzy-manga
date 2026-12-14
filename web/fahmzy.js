@@ -17,14 +17,15 @@ window.__FAHMZY_IMG_LOAD__ = function (img, isEdge) {
   var w = img.naturalWidth, h = img.naturalHeight;
   var ratio = h / w;
   var src = String(img.currentSrc || img.src || "").toLowerCase();
-  // Sembunyikan banner judol/iklan horizontal pendek atau file GIF
-  if (/\.gif(?:\?|$)/.test(src) || (ratio < 0.32 && h < 420) || (w >= 600 && h <= 280)) {
+  // 1. Blokir file GIF animasi atau banner judol horizontal pendek
+  if (/\.gif(?:\?|$)|brio4d|bonus|deposit|gacor|judol|slot|maxwin|togel|adeb47/.test(src) || (ratio < 0.35 && h < 480) || (w >= 600 && h <= 300)) {
     img.style.display = "none";
     img.remove();
     return;
   }
-  // Sembunyikan halaman credit grup scanlation di awal/akhir chapter (biasanya persegi/pendek < 1.15 rasio tinggi/lebar)
-  if (isEdge && ratio < 1.12 && h < 1100) {
+  // 2. Blokir halaman credit grup scanlation (seperti NGOMIK.IN) & banner judol vertikal di awal/akhir chapter
+  // Panel komik manhwa/webtoon umumnya tinggi memanjang (ratio >= 1.35), sedangkan banner promo/credit berbentuk persegi/poster (ratio 0.65 - 1.32)
+  if (isEdge && ratio < 1.32) {
     img.style.display = "none";
     img.remove();
   }
@@ -1059,20 +1060,12 @@ function card(s, i) {
       if (FZ_UI.format && FZ_UI.format !== "Semua") {
         var fWant = String(FZ_UI.format).toLowerCase();
         l = l.filter(function (s) {
-          var tp = String(s.type || s.format || s.country || "").toLowerCase();
+          var rawTp = s.type || s.format || s.country || (s.taxonomy && s.taxonomy.Format && s.taxonomy.Format[0] && s.taxonomy.Format[0].name) || "";
+          var tp = String(typeof rawTp === "object" ? (rawTp.name || rawTp.title || "") : rawTp).toLowerCase();
           if (fWant === "manhwa") return tp.indexOf("manhwa") >= 0 || tp === "kr" || tp === "korea";
           if (fWant === "manga") return tp.indexOf("manga") >= 0 || tp === "jp" || tp === "japan";
           if (fWant === "manhua") return tp.indexOf("manhua") >= 0 || tp === "cn" || tp === "china";
           return tp.indexOf(fWant) >= 0;
-        });
-      }
-      if (FZ_UI.status && FZ_UI.status !== "Semua") {
-        var stWant = String(FZ_UI.status).toLowerCase();
-        l = l.filter(function (s) {
-          var st = String(s.status || "").toLowerCase();
-          if (stWant === "ongoing" || stWant === "berjalan") return st.indexOf("on") >= 0 || st.indexOf("jalan") >= 0 || st.indexOf("pub") >= 0;
-          if (stWant === "completed" || stWant === "tamat") return st.indexOf("comp") >= 0 || st.indexOf("tamat") >= 0 || st.indexOf("end") >= 0;
-          return st.indexOf(stWant) >= 0;
         });
       }
       if (FZ_UI.minCh && Number(FZ_UI.minCh) > 0) {
@@ -1083,10 +1076,14 @@ function card(s, i) {
         });
       }
       if (FZ_UI.genre) {
-        var gWant = String(FZ_UI.genre).toLowerCase();
+        var gWant = String(FZ_UI.genre).trim().toLowerCase();
         l = l.filter(function (s) {
-          var gs = Array.isArray(s.genres) ? s.genres : (typeof s.genres === "string" ? s.genres.split(",") : []);
-          return gs.some(function (g) { return String(g || "").trim().toLowerCase() === gWant; });
+          var rawG = s.genres || s.genre || (s.taxonomy && s.taxonomy.Genre) || [];
+          var arrG = Array.isArray(rawG) ? rawG : (typeof rawG === "string" ? rawG.split(",") : []);
+          return arrG.some(function (g) {
+            var gn = (g && typeof g === "object") ? (g.name || g.title || g.slug || "") : g;
+            return String(gn || "").trim().toLowerCase() === gWant;
+          });
         });
       }
     }
@@ -5495,4 +5492,23 @@ function pageAuraBadge() {
     var bk = document.getElementById('fzBk3d');
     if (bk) bk.remove();
   }, 1800);
+
+  setInterval(function () {
+    if (document.getElementById("fzToggleF") && !document.getElementById("fzToggleF").dataset.bound) {
+      document.getElementById("fzToggleF").dataset.bound = "1";
+      if (typeof fzBindKomikEvents === "function") fzBindKomikEvents();
+    }
+    var pBox = document.getElementById("pages");
+    if (pBox) {
+      var imgs = pBox.querySelectorAll("img");
+      imgs.forEach(function (im, idx) {
+        if (im.complete && im.naturalWidth && !im.dataset.fzChecked) {
+          im.dataset.fzChecked = "1";
+          var isEdge = (idx === 0 || idx === imgs.length - 1) ? 1 : 0;
+          if (typeof window.__FAHMZY_IMG_LOAD__ === "function") window.__FAHMZY_IMG_LOAD__(im, isEdge);
+        }
+      });
+    }
+  }, 350);
+
 })();
