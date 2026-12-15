@@ -5,8 +5,14 @@
   "bundledWebRuntime": false,
   "backgroundColor": "#0b0e14",
   "server": {
-    "androidScheme": "https",
-    "cleartext": true
+    "url": "https://fahmzy-manga.github.io/Fahmzy-manga/",
+    "cleartext": true,
+    "allowNavigation": [
+      "fahmzy-manga.github.io",
+      "*.github.io",
+      "*.supabase.co",
+      "raw.githubusercontent.com"
+    ]
   },
   "android": {
     "allowMixedContent": true,

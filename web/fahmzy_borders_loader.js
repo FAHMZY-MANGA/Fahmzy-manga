@@ -2,7 +2,7 @@
   if (window.__FAHMZY_BORDER_V23__) return;
   window.__FAHMZY_BORDER_V23__ = true;
 
-  const API_URL = "/api/border/borders.json";
+  const API_URL = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/border/borders.json";
   const STORE_KEY = "fahmzy_github_border_v23";
 
   let catalog = [];
@@ -40,10 +40,7 @@
     if (!u) return "";
     const fname = u.split("/").pop().split("?")[0];
     if (!fname) return u;
-    const isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0;
-    return isGh
-      ? "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/border/" + fname
-      : "/api/border/" + fname;
+    return "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/border/" + fname;
   }
 
   async function fetchCatalog() {
