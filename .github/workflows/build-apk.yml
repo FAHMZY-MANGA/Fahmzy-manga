@@ -26,39 +26,74 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Inject latest web & OTA into APK (preserving original logo)
+      - name: Setup Gradle 8.10
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10'
+
+      - name: Preserve original logo from base APK
         run: |
           python3 - << 'PY'
           import zipfile
           from pathlib import Path
 
           base_apk = Path("apk-base/fahmzy_base_with_logo.apk")
-          out_unsigned = Path("fahmzy_unsigned.apk")
-          pub_dir = Path("public")
+          res_nodpi = Path("apk-base/app/src/main/res/drawable-nodpi")
+          fallback_xml = Path("apk-base/app/src/main/res/drawable/ic_app_icon.xml")
 
-          with zipfile.ZipFile(base_apk, "r") as zin, zipfile.ZipFile(out_unsigned, "w", compression=zipfile.ZIP_DEFLATED) as zout:
-              for item in zin.infolist():
-                  if item.filename.startswith("assets/public/") or item.filename.startswith("META-INF/"):
-                      continue
-                  zout.writestr(item, zin.read(item.filename))
-              for f in pub_dir.rglob("*"):
-                  if f.is_file():
-                      arcname = "assets/public/" + f.relative_to(pub_dir).as_posix()
-                      zout.write(f, arcname)
+          if base_apk.exists():
+              with zipfile.ZipFile(base_apk, "r") as z:
+                  candidates = [
+                      n for n in z.namelist()
+                      if ("ic_launcher" in n) and (n.endswith(".png") or n.endswith(".webp"))
+                      and "round" not in n and "background" not in n
+                  ]
+                  order = ["xxxhdpi", "xxhdpi", "xhdpi", "hdpi", "mdpi"]
+                  def score(name):
+                      s = 0 if "foreground" not in name else 10
+                      for idx, d in enumerate(order):
+                          if d in name:
+                              return s + idx
+                      return s + 9
+                  candidates.sort(key=score)
+                  for c in candidates:
+                      data = z.read(c)
+                      if data.startswith(b"\x89PNG"):
+                          ext = "png"
+                      elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+                          ext = "webp"
+                      else:
+                          continue
+                      res_nodpi.mkdir(parents=True, exist_ok=True)
+                      (res_nodpi / f"ic_app_icon.{ext}").write_bytes(data)
+                      if fallback_xml.exists():
+                          fallback_xml.unlink()
+                      print(f"Logo asli diekstrak dari {c} -> ic_app_icon.{ext}")
+                      break
           PY
+
+      - name: Build Release APK
+        working-directory: apk-base
+        run: gradle assembleRelease --no-daemon
 
       - name: Sign APK with Android build-tools
         run: |
           BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
-          "$BUILD_TOOLS/zipalign" -v -p 4 fahmzy_unsigned.apk fahmzy_aligned.apk
-          keytool -genkey -v -keystore fahmzy.keystore -alias fahmzy             -keyalg RSA -keysize 2048 -validity 10000             -storepass fahmzy123 -keypass fahmzy123             -dname "CN=Fahmzy,O=Fahmzy,C=ID"
-          "$BUILD_TOOLS/apksigner" sign --ks fahmzy.keystore             --ks-pass pass:fahmzy123             --out FAHMZY-Manga-Latest.apk fahmzy_aligned.apk
+          UNSIGNED="apk-base/app/build/outputs/apk/release/app-release-unsigned.apk"
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED" fahmzy_aligned.apk
+          keytool -genkey -v -keystore fahmzy.keystore -alias fahmzy \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass fahmzy123 -keypass fahmzy123 \
+            -dname "CN=Fahmzy,O=Fahmzy,C=ID"
+          "$BUILD_TOOLS/apksigner" sign --ks fahmzy.keystore \
+            --ks-pass pass:fahmzy123 \
+            --out FAHMZY-Manga-Latest.apk fahmzy_aligned.apk
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0-latest
           name: "FAHMZY Manga APK (Auto-Update)"
-          body: "Build otomatis terbaru lengkap dengan logo asli, 1.632+ katalog komik, chat komunitas, dan login Google."
+          body: "Build otomatis terbaru dengan engine Chrome-grade (tanpa ubah web), lengkap dengan logo asli, katalog komik, chat komunitas, dan login Google."
           files: FAHMZY-Manga-Latest.apk
           overwrite: true
