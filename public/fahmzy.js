@@ -3,7 +3,15 @@ window.store = window.store || {
   set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 var store = window.store;
-
+var esc = window.esc || function (s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+};
+window.esc = esc;
+var render = window.render || function () {
+  if (typeof window.__fzRender === "function") return window.__fzRender();
+};
 
 window.__FAHMZY_CLEAN_PAGES__ = function (list) {
   if (!Array.isArray(list)) return [];
