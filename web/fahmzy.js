@@ -60,6 +60,7 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   if (origFetch) {
     window.fetch = function (input, init) {
       var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+      if (url.indexOf(".supabase.co") !== -1) { return origFetch(input, init); }
       if (window.__fzGhBridgeActive && /^(\/Fahmzy-manga)?\/repo-api\/index\.json(\?|$)/.test(url)) {
         /* daftar komik ditangani bridge: indeks statis + komik baru dari folder api/komik */
       } else if (url.indexOf("/repo-api/") === 0) {

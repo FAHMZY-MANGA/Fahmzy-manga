@@ -43,7 +43,7 @@
   function friendly(e) {
     if (!e) return 'Gagal.';
     if (e.status === 404 || e.code === '42P01' || e.code === 'PGRST205') return 'Database chat belum disiapkan. Jalankan supabase/chat.sql di Supabase.';
-    if (e.name === 'TypeError') return 'Tidak ada koneksi internet.';
+    if (e.name === 'TypeError') return 'Gagal terhubung ke server chat (' + (BASE || 'URL Supabase kosong') + '). Cek Brave Shields atau status project Supabase.';
     return String(e.message || 'Gagal.').replace(/^.*?(Kanal|Nama|Terlalu|Sesi)/, '$1');
   }
 
