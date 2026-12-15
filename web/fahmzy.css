@@ -1740,3 +1740,21 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
 .fzc-send{background:var(--ac);color:#111;border:0;border-radius:50%;width:38px;height:38px;font-size:16px}
 .fzc-send:disabled{opacity:.5}
 .fzc-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;z-index:60;max-width:88%}
+
+
+/* === FAHMZY BK3D: warna biru + gaya gambar tangan === */
+.bk3d{--bk-ink:#0d1b3a;--bk-cover:#2f6fdb;--bk-cover-d:#1c3f86;--bk-page:#eaf2ff;--bk-accent:#4ea1ff;--bk-bg:#07101f;background:var(--bk-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--bk-accent)}
+.bk3d .cv{background:var(--bk-cover-d);border:3px solid var(--bk-ink);border-radius:5px 10px 6px 11px/10px 5px 11px 6px}
+.bk3d .f,.bk3d .k{background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(46,98,190,.08) 22px 23px),var(--bk-page);border:3px solid var(--bk-ink);border-radius:4px 10px 5px 11px/11px 5px 10px 4px;padding:8px;gap:6px}
+.bk3d .g i{border:3px solid var(--bk-ink);background:radial-gradient(ellipse 24% 17% at var(--bx,28%) var(--by,26%),#fff 96%,transparent 100%),linear-gradient(165deg,hsl(calc(205 + var(--o,0) * .18) 75% 80%),hsl(calc(216 + var(--o,0) * .18) 62% 57%));box-shadow:2px 2px 0 rgba(13,27,58,.55)}
+.bk3d .g i:nth-child(1){border-radius:3px 9px 4px 8px/8px 3px 9px 4px;transform:rotate(-.6deg)}
+.bk3d .g i:nth-child(2){border-radius:8px 3px 9px 4px/4px 9px 3px 8px;transform:rotate(.5deg)}
+.bk3d .g i:nth-child(3){border-radius:4px 9px 3px 8px/9px 4px 8px 3px;transform:rotate(.7deg)}
+.bk3d .g i:nth-child(4){border-radius:9px 4px 8px 3px/3px 8px 4px 9px;transform:rotate(-.5deg)}
+.bk3d .cov .f{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpath d=%22M50 13c21-1 37 15 36 37s-16 38-37 37S12 71 13 49 30 14 50 13z%22 fill=%22none%22 stroke=%22%23eaf2ff%22 stroke-width=%223.5%22 stroke-linecap=%22round%22 stroke-dasharray=%22120 6%22/%3E%3Cpath d=%22M50 30l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z%22 fill=%22%23ffd86b%22 stroke=%22%230d1b3a%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center 66%/46% no-repeat,linear-gradient(150deg,var(--bk-cover),var(--bk-cover-d))}
+.bk3d .cov .f::before{font:700 calc(var(--w)*.2)/1 Caveat,"Patrick Hand",cursive;letter-spacing:1px;color:var(--bk-page);transform:rotate(-2deg);text-shadow:2px 2px 0 var(--bk-ink);top:16px}
+.bk3d .cov .f::after{content:"";position:absolute;left:18%;right:18%;top:calc(var(--w)*.34);height:12px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 14%22%3E%3Cpath d=%22M4 8q9-9 18 0t18 0 18 0 18 0 18 0 18 0%22 fill=%22none%22 stroke=%22%239fd0ff%22 stroke-width=%223.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:1;transition:none;background-color:transparent}
+.bk3d .cov .k{background:repeating-linear-gradient(45deg,#cfe0ff 0 6px,#bcd3fb 6px 12px)}
+.bk3d .bar{border:3px solid var(--bk-accent)!important;border-radius:12px 8px 11px 9px/9px 11px 8px 12px!important;background:rgba(78,161,255,.12)!important;box-shadow:0 0 14px rgba(78,161,255,.25)!important}
+.bk3d .bar > i,.bk3d #bkf{background:linear-gradient(90deg,#1c3f86 0%,#4ea1ff 70%,#9fd0ff 100%)!important;box-shadow:0 0 10px rgba(78,161,255,.6)!important;border-radius:8px 6px 7px 6px/6px 7px 6px 8px!important}
+.bk3d .lbl{color:#cfe0ff;font:700 15px "Patrick Hand",ui-monospace,Menlo,monospace}

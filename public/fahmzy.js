@@ -185,6 +185,8 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
     function isHomeFullyRendered() {
       var app = document.getElementById("app") || document.body;
       if (!app) return true;
+      // Selama masih tampil kotak abu-abu (skeleton), halaman belum benar-benar siap
+      if (app.querySelector && app.querySelector(".fz-skel-page")) return false;
       if (activeFetches > 0 && (app.querySelectorAll("img").length < 2)) return false;
       var imgs = Array.prototype.slice.call(app.querySelectorAll("img"));
       if (imgs.length === 0) return true;
@@ -220,6 +222,8 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
       var startedAt = Date.now();
       pollTimer = setInterval(function () {
         if ((Date.now() - startedAt) < 1200) return;
+        // Biarkan animasi buku selesai membuka semua halaman dulu (sampai tahap "Merender halaman")
+        if (s <= n + 1) return;
         if (isHomeFullyRendered()) {
           window.fzHideLoading();
         }
@@ -227,7 +231,7 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
 
       maxTimer = setTimeout(function () {
         window.fzHideLoading();
-      }, 10000);
+      }, 15000);
     }
   }
 
