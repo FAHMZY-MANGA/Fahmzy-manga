@@ -106,7 +106,7 @@
       var t = String(it.folder || "").trim();
       if (!t || /^ranking$/i.test(t)) return false;
       var cov = String(it.cover || "");
-      if (cov && cov.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1 && cov.indexOf("storage.shngm.id") === -1 && cov.indexOf("shngm.") === -1) return false;
+      if (cov && cov.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 && cov.indexOf("storage.shngm.id") === -1 && cov.indexOf("shngm.") === -1) return false;
       return Boolean(cov) || (it.chapters && it.chapters.length > 0);
     });
   }
@@ -160,7 +160,7 @@
     var rawCov = String((data && (data.cover_image_url || data.cover_portrait_url || data.cover_url || data.thumbnail || data.cover)) || "").trim();
     if (/^https?:\/\//i.test(rawCov)) return rawCov;
     if (rawCov && rawCov.indexOf("api/") === 0) {
-      return "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/" + rawCov;
+      return "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/" + rawCov;
     }
     return "";
   }
@@ -349,8 +349,16 @@
       var folderSet = {};
       if (Object.keys(folderSet).length === 0) {
         try {
-          var rCdn = await origFetch("https://data.jsdelivr.com/v1/packages/gh/" + REPO_OWNER + "/" + REPO_NAME + "@" + BRANCH + "?structure=flat&limit=1", { cache: "no-store" });
-          void rCdn;
+          var rCdn = await origFetch("https://data.jsdelivr.com/v1/packages/gh/" + REPO_OWNER + "/" + REPO_NAME + "@" + BRANCH + "?structure=flat", { cache: "no-store" });
+          if (rCdn.ok) {
+            var cdnData = await rCdn.json();
+            var files = (cdnData && cdnData.files) || [];
+            for (var ci = 0; ci < files.length; ci++) {
+              var fn = files[ci] && files[ci].name;
+              var cm = fn && fn.match(/^\/api\/komik\/([^/]+)\/kode\/info\.json$/i);
+              if (cm && cm[1] && !/^ranking$/i.test(cm[1])) folderSet[cm[1]] = true;
+            }
+          }
         } catch (e) {}
       }
 
@@ -772,8 +780,8 @@
 
     if (/^https?:\/\//i.test(rawUrl) &&
         rawUrl.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
-        rawUrl.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1 &&
-        rawUrl.indexOf("api.github.com/repos/storefahmzy7-os/fahmzy-manga-api") === -1 &&
+        rawUrl.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
+        rawUrl.indexOf("api.github.com/repos/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("api.shinigami.io") === -1 &&
         !(SB_CFG.url && rawUrl.indexOf(String(SB_CFG.url).replace(/\/+$/, "")) === 0) &&
         rawUrl.indexOf(location.origin) !== 0) {
