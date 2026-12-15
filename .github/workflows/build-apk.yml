@@ -1,9 +1,17 @@
-name: Build Android APK
+name: Build & Release FAHMZY APK
 
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'public/**'
+      - 'web/**'
+      - 'apk-base/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -12,74 +20,45 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor & Generate Android Project
-        env:
-          CI: true
-        run: |
-          npm install --no-audit --no-fund
-          npx cap add android
-          npx cap sync android
-
-      - name: Apply Custom Logo 215680.png to All Mipmap Icons
-        run: |
-          python3 -m pip install --quiet --break-system-packages pillow
-          python3 - << 'PY'
-          import os
-          from PIL import Image
-
-          src = "web/icon.png"
-          img = Image.open(src).convert("RGBA")
-          sizes = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192,
-          }
-          for folder, px in sizes.items():
-              out_dir = f"android/app/src/main/res/{folder}"
-              os.makedirs(out_dir, exist_ok=True)
-              resized = img.resize((px, px), Image.LANCZOS)
-              resized.save(f"{out_dir}/ic_launcher.png")
-              resized.save(f"{out_dir}/ic_launcher_round.png")
-              full = px * 108 // 48
-              inner = full * 66 // 108
-              canvas = Image.new("RGBA", (full, full), (0, 0, 0, 0))
-              canvas.paste(img.resize((inner, inner), Image.LANCZOS), ((full - inner) // 2,) * 2)
-              canvas.save(f"{out_dir}/ic_launcher_foreground.png")
-          print("Custom icon applied:", src)
-          PY
-
-      - name: Enable Cleartext Traffic in AndroidManifest
+      - name: Inject latest web & OTA into APK (preserving original logo)
         run: |
           python3 - << 'PY'
+          import zipfile
           from pathlib import Path
-          mf = Path("android/app/src/main/AndroidManifest.xml")
-          txt = mf.read_text(encoding="utf-8")
-          if 'usesCleartextTraffic' not in txt:
-              txt = txt.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
-          mf.write_text(txt, encoding="utf-8")
+
+          base_apk = Path("apk-base/fahmzy_base_with_logo.apk")
+          out_unsigned = Path("fahmzy_unsigned.apk")
+          pub_dir = Path("public")
+
+          with zipfile.ZipFile(base_apk, "r") as zin, zipfile.ZipFile(out_unsigned, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+              for item in zin.infolist():
+                  if item.filename.startswith("assets/public/") or item.filename.startswith("META-INF/"):
+                      continue
+                  zout.writestr(item, zin.read(item.filename))
+              for f in pub_dir.rglob("*"):
+                  if f.is_file():
+                      arcname = "assets/public/" + f.relative_to(pub_dir).as_posix()
+                      zout.write(f, arcname)
           PY
 
-      - name: Build Debug APK
+      - name: Sign APK with Android build-tools
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -v -p 4 fahmzy_unsigned.apk fahmzy_aligned.apk
+          keytool -genkey -v -keystore fahmzy.keystore -alias fahmzy             -keyalg RSA -keysize 2048 -validity 10000             -storepass fahmzy123 -keypass fahmzy123             -dname "CN=Fahmzy,O=Fahmzy,C=ID"
+          "$BUILD_TOOLS/apksigner" sign --ks fahmzy.keystore             --ks-pass pass:fahmzy123             --out FAHMZY-Manga-Latest.apk fahmzy_aligned.apk
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: FAHMZY-Manga-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: v1.0-latest
+          name: "FAHMZY Manga APK (Auto-Update)"
+          body: "Build otomatis terbaru lengkap dengan logo asli, 1.632+ katalog komik, chat komunitas, dan login Google."
+          files: FAHMZY-Manga-Latest.apk
+          overwrite: true
