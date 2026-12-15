@@ -42,7 +42,6 @@ jobs:
           mkdir -p twa
           cd twa
 
-          # Siapkan icon.png valid (512x512 PNG) jika belum ada di repo
           python3 - <<'PY'
           import os, struct, zlib
 
