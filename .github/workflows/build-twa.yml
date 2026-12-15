@@ -2,19 +2,10 @@ name: Build FAHMZY Manga TWA APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 jobs:
   build-twa:
     runs-on: ubuntu-latest
-
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-      KEYSTORE_PASS: fahmzy123456
-      KEY_ALIAS: android
 
     steps:
       - name: Checkout repository
@@ -23,72 +14,126 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: '20'
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
-          java-version: "17"
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
 
-      - name: Prepare Android SDK & Accept All Licenses
+      - name: Accept All SDK Licenses & Build TWA APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          KEYSTORE_PASS: android123
+          KEY_ALIAS: android
         run: |
-          mkdir -p "$ANDROID_HOME/cmdline-tools"
-          if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
-            curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
-            unzip -q cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools/tmp"
-            mv "$ANDROID_HOME/cmdline-tools/tmp/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
-            rm -rf cmdline-tools.zip "$ANDROID_HOME/cmdline-tools/tmp"
-          fi
+          set -e
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > /dev/null
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;36.1.0"
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > /dev/null
 
-      - name: Prepare Keystore Non-Interactively
-        run: |
-          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
-            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > ./android.keystore
-          elif [ ! -f ./android.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore ./android.keystore \
-              -alias "$KEY_ALIAS" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass "$KEYSTORE_PASS" \
-              -keypass "$KEYSTORE_PASS" \
-              -dname "CN=FAHMZY Manga, OU=App, O=FAHMZY, L=Jakarta, S=Jakarta, C=ID"
-          fi
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;36.1.0" > /dev/null || true
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
 
-      - name: Build TWA APK
-        run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          if [ -f ./twa-manifest.json ]; then
-            bubblewrap update --skipPwaValidation || true
-            printf "%s\n%s\n" "$KEYSTORE_PASS" "$KEYSTORE_PASS" | bubblewrap build --skipPwaValidation
-          else
-            printf "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n" \
-              "https://fahmzy.store" \
-              "FAHMZY Manga" \
-              "FAHMZY Manga" \
-              "com.fahmzy.manga" \
-              "/" \
-              "#0b1020" \
-              "#0b1020" \
-              "standalone" | bubblewrap init --manifest=https://fahmzy.store/manifest.json || true
-            printf "%s\n%s\n" "$KEYSTORE_PASS" "$KEYSTORE_PASS" | bubblewrap build --skipPwaValidation
-          fi
+          mkdir -p twa
+          cd twa
+
+          # Siapkan icon.png valid (512x512 PNG) jika belum ada di repo
+          python3 - <<'PY'
+          import os, struct, zlib
+
+          out_path = "icon.png"
+          found = None
+          for root, _, files in os.walk(".."):
+              if "/.git" in root or "/twa" in root:
+                  continue
+              for f in files:
+                  if f.lower().endswith(".png") and ("icon" in f.lower() or "logo" in f.lower() or "512" in f.lower()):
+                      found = os.path.join(root, f)
+                      break
+              if found:
+                  break
+
+          if found and os.path.getsize(found) > 0:
+              with open(found, "rb") as src, open(out_path, "wb") as dst:
+                  dst.write(src.read())
+          else:
+              w, h = 512, 512
+              raw = bytearray()
+              for _ in range(h):
+                  raw.append(0)
+                  for _ in range(w):
+                      raw.extend((11, 14, 20, 255))
+              def chunk(tag, data):
+                  return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+              ihdr = struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
+              with open(out_path, "wb") as dst:
+                  dst.write(png)
+          PY
+
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/http_twa.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          sleep 2
+
+          cat <<'JSON' > twa-manifest.json
+          {
+            "packageId": "store.fahmzy.manga.twa",
+            "host": "fahmzy-manga.github.io",
+            "name": "FAHMZY Manga",
+            "launcherName": "FAHMZY Manga",
+            "display": "standalone",
+            "themeColor": "#0b0e14",
+            "navigationColor": "#0b0e14",
+            "backgroundColor": "#0b0e14",
+            "enableNotifications": false,
+            "startUrl": "/Fahmzy-manga/",
+            "iconUrl": "http://127.0.0.1:8765/icon.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "./android.keystore",
+              "alias": "android"
+            },
+            "appVersionCode": 1,
+            "appVersionName": "1.0.0",
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://fahmzy-manga.github.io/Fahmzy-manga/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://fahmzy-manga.github.io/Fahmzy-manga/",
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": []
+          }
+          JSON
+
+          keytool -genkeypair -v \
+            -keystore android.keystore \
+            -alias "$KEY_ALIAS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "$KEYSTORE_PASS" \
+            -keypass "$KEYSTORE_PASS" \
+            -dname "CN=FAHMZY Manga, OU=App, O=FAHMZY, L=Jakarta, S=Jakarta, C=ID"
+
+          yes | bubblewrap update --skipPwaValidation
+          printf "%s\n%s\n" "$KEYSTORE_PASS" "$KEYSTORE_PASS" | bubblewrap build --skipPwaValidation
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: fahmzy-manga-twa-apk
-          path: |
-            ./app-release-signed.apk
-            ./app-release-unsigned.apk
-            ./**/*.apk
-          if-no-files-found: error
+          name: FAHMZY-Manga-TWA-APK
+          path: twa/app-release-signed.apk
