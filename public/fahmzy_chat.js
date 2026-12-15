@@ -25,7 +25,8 @@
     return Object.assign({ apikey: KEY, Authorization: 'Bearer ' + KEY }, extra || {});
   }
   async function rest(path, opts) {
-    var res = await fetch(BASE + '/rest/v1/' + path, Object.assign({}, opts || {}, { headers: hdr(Object.assign({ 'Content-Type': 'application/json' }, (opts && opts.headers) || {})) }));
+    var _f = window.__FZ_RAW_FETCH__ || window.fetch;
+    var res = await _f(BASE + '/rest/v1/' + path, Object.assign({}, opts || {}, { headers: hdr(Object.assign({ 'Content-Type': 'application/json' }, (opts && opts.headers) || {})) }));
     var txt = await res.text(), data = null;
     try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
     if (!res.ok) {
@@ -173,7 +174,8 @@
   }
   async function upload(blob) {
     var name = 'u/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + '.jpg';
-    var res = await fetch(BASE + '/storage/v1/object/fahmzy-chat/' + name, { method: 'POST', headers: hdr({ 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }), body: blob });
+    var _f2 = window.__FZ_RAW_FETCH__ || window.fetch;
+    var res = await _f2(BASE + '/storage/v1/object/fahmzy-chat/' + name, { method: 'POST', headers: hdr({ 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }), body: blob });
     if (!res.ok) throw new Error(res.status === 404 || res.status === 400 ? 'Penyimpanan gambar belum disiapkan (jalankan supabase/chat.sql).' : 'Gagal mengunggah gambar.');
     return BASE + '/storage/v1/object/public/fahmzy-chat/' + name;
   }
