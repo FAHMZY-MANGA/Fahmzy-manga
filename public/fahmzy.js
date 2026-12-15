@@ -1,3 +1,9 @@
+window.store = window.store || {
+  get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+var store = window.store;
+
 
 window.__FAHMZY_CLEAN_PAGES__ = function (list) {
   if (!Array.isArray(list)) return [];
@@ -3798,10 +3804,6 @@ function pageAuraBadge() {
     setTimeout(applySeriesAnimations, 30);
   });
 
-var store = window.store || {
-  get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-};
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', watchSeries);
   } else {
