@@ -1,13 +1,20 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
+<script>
+(function(){
+  if ((location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:") && navigator.onLine !== false) {
+    location.replace("https://fahmzy-manga.github.io/Fahmzy-manga/" + (location.search || "") + (location.hash || ""));
+  }
+})();
+</script>
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <title>FAHMZY MANGA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./fahmzy.css?v=gh141">
+  <link rel="stylesheet" href="./fahmzy.css?v=gh142">
 <style>html,body{background:#0d0e11;color:#f2efe8;margin:0}</style>
 <script>
 window.addEventListener('error', function(e){
@@ -28,11 +35,12 @@ window.addEventListener('error', function(e){
   <div id="app"><div class="fz-skel-page"><div class="fz-skel-top"><div class="fz-skel-logo"></div><div class="fz-skel-pill"></div></div><div class="fz-skel-hero"></div><div class="fz-skel-sec"></div><div class="fz-skel-grid"><div class="fz-skel-card"><div class="fz-skel-img"></div><div class="fz-skel-t1"></div><div class="fz-skel-t2"></div></div><div class="fz-skel-card"><div class="fz-skel-img"></div><div class="fz-skel-t1"></div><div class="fz-skel-t2"></div></div><div class="fz-skel-card"><div class="fz-skel-img"></div><div class="fz-skel-t1"></div><div class="fz-skel-t2"></div></div><div class="fz-skel-card"><div class="fz-skel-img"></div><div class="fz-skel-t1"></div><div class="fz-skel-t2"></div></div><div class="fz-skel-card"><div class="fz-skel-img"></div><div class="fz-skel-t1"></div><div class="fz-skel-t2"></div></div><div class="fz-skel-card"><div class="fz-skel-img"></div><div class="fz-skel-t1"></div><div class="fz-skel-t2"></div></div></div><div class="fz-skel-nav"><div></div><div></div><div></div><div></div><div></div></div></div></div>
   <div class="sheet" id="sheet" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="./fahmzy_config.js?v=gh141"></script>
-  <script src="./fahmzy_ghpages_bridge.js?v=gh141"></script>
-  <script src="./fahmzy_chat.js?v=gh141"></script>
-  <script src="./fahmzy.js?v=gh141"></script>
-  <script src="./fahmzy_borders_loader.js?v=gh141" defer></script>
-  <script src="./fahmzy_filter.js?v=gh141" defer></script>
+  <script src="./fahmzy_config.js?v=gh142"></script>
+  <script src="./fahmzy_ghpages_bridge.js?v=gh142"></script>
+  <script src="./fahmzy_chat.js?v=gh142"></script>
+  <script src="./fahmzy.js?v=gh142"></script>
+  <script src="./fahmzy_borders_loader.js?v=gh142" defer></script>
+<style>
+
 </body>
 </html>
