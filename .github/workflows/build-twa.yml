@@ -16,9 +16,10 @@ jobs:
           java-version: '17'
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
-      - name: Accept Android SDK Licenses & Build TWA APK
+      - name: Accept All SDK Licenses & Build TWA APK
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          # Terima semua lisensi Android SDK secara otomatis
+          yes | sdkmanager --licenses > /dev/null || true
 
           mkdir -p twa && cd twa
           python3 -c "import os, shutil, struct, zlib; found = next((os.path.join(r, f) for r, _, fs in os.walk('../web') for f in fs if f.lower().endswith('.png') and ('icon' in f.lower() or 'logo' in f.lower())), None); shutil.copy(found, 'icon.png') if found else open('icon.png', 'wb').write(b'\x89PNG\r\n\x1a\n' + (lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff))(b'IHDR', struct.pack('>IIBBBBB', 512, 512, 8, 6, 0, 0, 0)) + (lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff))(b'IDAT', zlib.compress(b''.join(b'\x00' + b'\x0b\x0e\x14\xff'*512 for _ in range(512)))) + (lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff))(b'IEND', b''))"
@@ -60,8 +61,8 @@ jobs:
           JSON
 
           keytool -genkey -v -keystore android.keystore -storepass android123 -alias android -keypass android123 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=FAHMZY,O=FAHMZY,C=ID"
-          yes y | bubblewrap update --skipPwaValidation
-          bubblewrap build --skipPwaValidation --password=android123 --keyPassword=android123
+          yes | bubblewrap update --skipPwaValidation
+          printf "android123\nandroid123\n" | bubblewrap build --skipPwaValidation
           kill $SERVER_PID || true
       - name: Upload APK
         uses: actions/upload-artifact@v4
