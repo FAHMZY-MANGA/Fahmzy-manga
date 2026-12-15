@@ -18,7 +18,10 @@
   var BRANCH = "main";
   var RAW_API = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/" + BRANCH + "/api";
   var KOMIK_TREE_API = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + ":api/komik";
+<<<<<<< ours
   var RAW_ROOT = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/" + BRANCH + "/";
+=======
+>>>>>>> theirs
   var TREE_API = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + "?recursive=1";
 
   function encodeRelPath(rel) {
@@ -106,7 +109,7 @@
   function absCover(it) {
     var c = String((it && it.cover) || "");
     if (c && /^\/?api\//.test(c)) it.cover = RAW_ROOT + encodeRelPath(c.replace(/^\//, ""));
-    else if (c && c.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") !== -1) {
+    else if (c && c.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") !== -1) {
       it.cover = c.replace("/storefahmzy7-os/", "/" + REPO_OWNER + "/");
     }
     return it;
@@ -368,6 +371,7 @@
     }
 
     cachedIndexPromise = (async function () {
+<<<<<<< ours
       // 1. Jika ada cache localStorage, LANGSUNG tampilkan dalam 0.05 detik!
       var cached = readCatalogCache();
       if (cached && cached.items.length > 0) {
@@ -395,9 +399,64 @@
               setTimeout(function () { hydrateMissingInBackground(baseList); }, 400);
             }
             return { ok: true, items: baseList, komik: baseList };
+=======
+      var folderSet = {};
+      // Daftar folder komik diambil dari tree api/komik (tidak rekursif). Tree rekursif seluruh repo
+      // dipotong GitHub (truncated) saat repo besar, sehingga komik baru tidak terbaca.
+      try {
+        var rTree = await origFetch(KOMIK_TREE_API, { cache: "no-store" });
+        if (rTree.ok) {
+          var treeData = await rTree.json();
+          var tree = (treeData && treeData.tree) || [];
+          for (var i = 0; i < tree.length; i++) {
+            var ent = tree[i];
+            if (ent && ent.type === "tree" && ent.path && !/^ranking$/i.test(ent.path)) folderSet[ent.path] = true;
+>>>>>>> theirs
           }
         }
       } catch (e) {}
+      // Jalur cepat: pakai api/index.json (statis) sebagai dasar, lalu tambahkan HANYA komik yang
+      // ada di folder api/komik tetapi belum tercatat di index (komik baru).
+      var liveCount = Object.keys(folderSet).length;
+      if (liveCount > 0) {
+        try {
+          var rIdx = await origFetch(RAW_API + "/index.json?_t=" + Date.now());
+          if (rIdx.ok) {
+            var idxData = await rIdx.json();
+            var baseList = Array.isArray(idxData) ? idxData : (idxData.komik || idxData.series || idxData.items || idxData.data || []);
+            if (Array.isArray(baseList) && baseList.length) {
+              var known = {};
+              baseList.forEach(function (it) {
+                [it && it.folder, it && it.title].forEach(function (v) { if (v) known[String(v).trim().toLowerCase()] = true; });
+              });
+              var missing = Object.keys(folderSet).filter(function (f) { return !known[f.trim().toLowerCase()]; }).sort();
+              var added = new Array(missing.length), mi = 0;
+              var mWorker = async function () {
+                while (mi < missing.length) {
+                  var q = mi++;
+                  try {
+                    var _bk = RAW_API + "/komik/" + encodeRelPath(missing[q]);
+                    var mr = await origFetch(_bk + "/Kode/info.json");
+                    if (!mr.ok) mr = await origFetch(_bk + "/kode/info.json");
+                    if (mr.ok) added[q] = hydrateSeriesFromInfo(missing[q], await mr.json());
+                  } catch (e) {}
+                }
+              };
+              await Promise.all(Array.from({ length: 16 }, mWorker));
+              var extra = cleanCatalogItems(added.filter(function (it) { return it && it.title; }));
+              var merged = baseList.concat(extra);
+              return { ok: true, items: merged, komik: merged, live_total: liveCount, added_new: extra.length };
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (Object.keys(folderSet).length === 0) {
+        try {
+          var rCdn = await origFetch("https://data.jsdelivr.com/v1/packages/gh/" + REPO_OWNER + "/" + REPO_NAME + "@" + BRANCH + "?structure=flat&limit=1", { cache: "no-store" });
+          void rCdn;
+        } catch (e) {}
+      }
 
       var folderSet = {};
       if (Object.keys(folderSet).length === 0) {
@@ -435,9 +494,13 @@
         while (nextIdx < folders.length) {
           var k = nextIdx++, fld = folders[k];
           try {
+<<<<<<< ours
             var baseF = RAW_API + "/komik/" + encodeRelPath(fld);
             var ir = await origFetch(baseF + "/Kode/info.json");
             if (!ir.ok) ir = await origFetch(baseF + "/kode/info.json");
+=======
+            var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(fld) + "/kode/info.json");
+>>>>>>> theirs
             if (ir.ok) items[k] = hydrateSeriesFromInfo(fld, await ir.json());
           } catch (e) {}
         }
@@ -833,8 +896,8 @@
 
     if (/^https?:\/\//i.test(rawUrl) &&
         rawUrl.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
-        rawUrl.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1 &&
-        rawUrl.indexOf("api.github.com/repos/storefahmzy7-os/fahmzy-manga-api") === -1 &&
+        rawUrl.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
+        rawUrl.indexOf("api.github.com/repos/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("api.shinigami.io") === -1 &&
         !(SB_CFG.url && rawUrl.indexOf(String(SB_CFG.url).replace(/\/+$/, "")) === 0) &&
         rawUrl.indexOf(location.origin) !== 0) {
