@@ -1,17 +1,3 @@
-window.store = window.store || {
-  get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-};
-var store = window.store;
-var esc = window.esc || function (s) {
-  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-  });
-};
-window.esc = esc;
-var render = window.render || function () {
-  if (typeof window.__fzRender === "function") return window.__fzRender();
-};
 
 window.__FAHMZY_CLEAN_PAGES__ = function (list) {
   if (!Array.isArray(list)) return [];
@@ -74,7 +60,6 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   if (origFetch) {
     window.fetch = function (input, init) {
       var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
-      if (url.indexOf(".supabase.co") !== -1) { return origFetch(input, init); }
       if (window.__fzGhBridgeActive && /^(\/Fahmzy-manga)?\/repo-api\/index\.json(\?|$)/.test(url)) {
         /* daftar komik ditangani bridge: indeks statis + komik baru dari folder api/komik */
       } else if (url.indexOf("/repo-api/") === 0) {
