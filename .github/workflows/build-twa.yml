@@ -16,37 +16,13 @@ jobs:
           java-version: '17'
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
-      - name: Configure Bubblewrap & Build TWA
+      - name: Build TWA APK
         run: |
-          mkdir -p ~/.bubblewrap
-          cat << JSON > ~/.bubblewrap/config.json
-          {
-            "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$ANDROID_HOME"
-          }
-          JSON
-
           mkdir -p twa && cd twa
-          # Cari ikon lokal dari repo web/ jika ada, atau buat ikon PNG 512x512 solid fallback
-          python3 -c '
-          import os, shutil, struct, zlib
-          found = None
-          for root, _, files in os.walk("../web"):
-              for f in files:
-                  if f.lower().endswith(".png") and ("icon" in f.lower() or "logo" in f.lower()):
-                      found = os.path.join(root, f)
-                      break
-              if found: break
-          if found:
-              shutil.copy(found, "icon.png")
-          else:
-              w = h = 512
-              raw = b"".join(b"\x00" + b"\x0b\x0e\x14\xff"*w for _ in range(h))
-              def chunk(t, d):
-                  return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-              open("icon.png", "wb").write(png)
-          '
+          python3 -c "import os, shutil, struct, zlib; found = next((os.path.join(r, f) for r, _, fs in os.walk('../web') for f in fs if f.lower().endswith('.png') and ('icon' in f.lower() or 'logo' in f.lower())), None); shutil.copy(found, 'icon.png') if found else open('icon.png', 'wb').write(b'\x89PNG\r\n\x1a\n' + (lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff))(b'IHDR', struct.pack('>IIBBBBB', 512, 512, 8, 6, 0, 0, 0)) + (lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff))(b'IDAT', zlib.compress(b''.join(b'\x00' + b'\x0b\x0e\x14\xff'*512 for _ in range(512)))) + (lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff))(b'IEND', b''))"
+          python3 -m http.server 8765 &
+          SERVER_PID=$!
+          sleep 2
 
           cat << 'JSON' > twa-manifest.json
           {
@@ -60,7 +36,7 @@ jobs:
             "backgroundColor": "#0b0e14",
             "enableNotifications": false,
             "startUrl": "/Fahmzy-manga/",
-            "iconUrl": "https://fahmzy-manga.github.io/Fahmzy-manga/icon.png",
+            "iconUrl": "http://127.0.0.1:8765/icon.png",
             "splashScreenFadeOutDuration": 300,
             "signingKey": { "path": "./android.keystore", "alias": "android" },
             "appVersionCode": 1,
@@ -82,9 +58,9 @@ jobs:
           JSON
 
           keytool -genkey -v -keystore android.keystore -storepass android -alias android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=FAHMZY,O=FAHMZY,C=ID"
-          keytool -list -v -keystore android.keystore -storepass android -alias android | grep SHA256
-          yes | bubblewrap update --skipPwaValidation || true
+          yes | bubblewrap update --skipPwaValidation
           bubblewrap build --skipPwaValidation
+          kill $SERVER_PID || true
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
