@@ -739,48 +739,61 @@
 (function () {
   var isApk = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
               location.protocol === 'capacitor:' || location.protocol === 'file:';
-
-  // 1. Jika dibuka di browser eksternal dengan ?apk_login=1, tunggu user login lalu lempar balik ke APK
-  if (!isApk && location.search.indexOf('apk_login=1') !== -1) {
-    var sent = false;
-    setInterval(function () {
-      if (sent) return;
-      var raw = localStorage.getItem('fahmzy_user') || localStorage.getItem('fz_current_user');
-      if (raw && raw.indexOf('@') !== -1) {
-        sent = true;
-        location.href = 'com.fahmzy.manga://login-callback?user=' + encodeURIComponent(btoa(unescape(encodeURIComponent(raw))));
-      }
-    }, 800);
-    return;
-  }
-
   if (!isApk) return;
 
-  function applyApkUser(url) {
+  var SUPA_URL = 'https://vffabxbtjaoveyrqsiio.supabase.co';
+  var SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmZmFieGJ0amFvdmV5cnFzaWlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQ3OTIxNTksImV4cCI6MjA2MDM2ODE1OX0.xH6z8g4u3Y4P9n9o6hG3N7E9g7T_q7w-r8z9P1k8_a0';
+
+  function parseParams(str) {
+    var out = {};
+    (str || '').replace(/^[#?]/, '').split('&').forEach(function (part) {
+      if (!part) return;
+      var kv = part.split('=');
+      out[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
+    });
+    return out;
+  }
+
+  function finishApkLogin(user) {
+    if (!user || !user.email) return;
+    var meta = user.user_metadata || {};
+    var userObj = {
+      id: user.id,
+      email: user.email,
+      name: meta.full_name || meta.name || user.email.split('@')[0],
+      avatar: meta.avatar_url || meta.picture || '',
+      provider: 'google'
+    };
+    localStorage.setItem('fahmzy_user', JSON.stringify(userObj));
+    localStorage.setItem('fz_current_user', JSON.stringify(userObj));
+    if (typeof window.syncUserToSupabase === 'function') {
+      window.syncUserToSupabase(userObj);
+    }
+    location.reload();
+  }
+
+  function handleDeepLink(url) {
     if (!url || url.indexOf('login-callback') === -1) return;
-    var q = url.split('?')[1] || '';
-    var params = new URLSearchParams(q);
-    var encoded = params.get('user');
-    if (!encoded) return;
-    try {
-      var raw = decodeURIComponent(escape(atob(encoded)));
-      var userObj = JSON.parse(raw);
-      if (!userObj || !userObj.email) return;
-      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
-        window.Capacitor.Plugins.Browser.close().catch(function () {});
-      }
-      localStorage.setItem('fahmzy_user', JSON.stringify(userObj));
-      localStorage.setItem('fz_current_user', JSON.stringify(userObj));
-      if (typeof window.syncUserToSupabase === 'function') {
-        window.syncUserToSupabase(userObj);
-      }
-      location.reload();
-    } catch (e) {}
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+      window.Capacitor.Plugins.Browser.close().catch(function () {});
+    }
+    var hashPart = url.split('#')[1] || '';
+    var queryPart = (url.split('?')[1] || '').split('#')[0];
+    var p = Object.assign({}, parseParams(queryPart), parseParams(hashPart));
+
+    if (p.access_token) {
+      fetch(SUPA_URL + '/auth/v1/user', {
+        headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + p.access_token }
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (u) { finishApkLogin(u); })
+      .catch(function () {});
+    }
   }
 
   if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
     window.Capacitor.Plugins.App.addListener('appUrlOpen', function (data) {
-      applyApkUser(data && data.url);
+      handleDeepLink(data && data.url);
     });
   }
 
@@ -791,11 +804,11 @@
     if (txt === 'Lanjutkan dengan Google' || btn.id === 'btnGoogleLogin' || btn.classList.contains('fz-google-btn')) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      var webLoginUrl = 'https://fahmzy-manga.github.io/Fahmzy-manga/?apk_login=1';
+      var authUrl = SUPA_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent('com.fahmzy.manga://login-callback');
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
-        window.Capacitor.Plugins.Browser.open({ url: webLoginUrl });
+        window.Capacitor.Plugins.Browser.open({ url: authUrl });
       } else {
-        window.open(webLoginUrl, '_system');
+        window.open(authUrl, '_system');
       }
     }
   }, true);
