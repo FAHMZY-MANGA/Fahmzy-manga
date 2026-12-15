@@ -5522,7 +5522,8 @@ function pageAuraBadge() {
     function closeComicSheet() { var old = document.getElementById("fzComicCtxSheet"); if (old) old.remove(); }
     function openComicSheet(seriesId, titleText) {
       closeComicSheet();
-      var sObj = (S.series || []).find(function (x) { return String(x.id || x.folder || x.slug) === String(seriesId); }) || { id: seriesId, title: titleText || "Komik" };
+      var _pool = (typeof S !== "undefined" && S && Array.isArray(S.series)) ? S.series : (window.__fzCatalog || []);
+      var sObj = _pool.find(function (x) { return String(x.id || x.folder || x.slug) === String(seriesId); }) || { id: seriesId, title: titleText || "Komik" };
       var bm = store.get("fm_bm", []), isBm = bm.some(function (x) { return String(x.id || x) === String(sObj.id); });
       var qList = store.get("fm_queue", []), isQ = qList.some(function (x) { return String(x.id || x) === String(sObj.id); });
       var wrap = document.createElement("div");
