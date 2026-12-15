@@ -230,57 +230,123 @@
 
   function buildIndexFromGitHub() {
     if (cachedIndexPromise) return cachedIndexPromise;
-    cachedIndexPromise = (async function () {
-      var folderSet = {};
-      // Daftar folder komik diambil dari tree api/komik (tidak rekursif). Tree rekursif seluruh repo
-      // dipotong GitHub (truncated) saat repo besar, sehingga komik baru tidak terbaca.
+    var CACHE_KEY = "fz_bridge_catalog_cache_v3";
+    var CACHE_TTL = 1000 * 60 * 30; // 30 menit
+
+    function readCatalogCache() {
+      try {
+        var raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        var obj = JSON.parse(raw);
+        if (obj && Array.isArray(obj.items) && obj.items.length > 0) return obj;
+      } catch (e) {}
+      return null;
+    }
+
+    function writeCatalogCache(items) {
+      try {
+        if (!Array.isArray(items) || !items.length) return;
+        // Simpan versi ringan (tanpa array chapters raksasa) agar muat di localStorage (< 2 MB)
+        var slim = items.map(function (it) {
+          var copy = Object.assign({}, it);
+          if (Array.isArray(copy.chapters) && copy.chapters.length > 3) {
+            copy.total_chapters = copy.total_chapters || copy.chapters.length;
+            copy.chapters = copy.chapters.slice(-2);
+          }
+          return copy;
+        });
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: slim }));
+      } catch (e) {}
+    }
+
+    async function hydrateMissingInBackground(baseList) {
       try {
         var rTree = await origFetch(KOMIK_TREE_API, { cache: "no-store" });
-        if (rTree.ok) {
-          var treeData = await rTree.json();
-          var tree = (treeData && treeData.tree) || [];
-          for (var i = 0; i < tree.length; i++) {
-            var ent = tree[i];
-            if (ent && ent.type === "tree" && ent.path && !/^ranking$/i.test(ent.path)) folderSet[ent.path] = true;
+        if (!rTree.ok) return;
+        var treeData = await rTree.json();
+        var tree = (treeData && treeData.tree) || [];
+        var folderSet = {};
+        for (var i = 0; i < tree.length; i++) {
+          var ent = tree[i];
+          if (ent && ent.type === "tree" && ent.path && !/^ranking$/i.test(ent.path)) {
+            folderSet[ent.path] = true;
+          }
+        }
+        var known = {};
+        baseList.forEach(function (it) {
+          [it && it.folder, it && it.title].forEach(function (v) {
+            if (v) known[String(v).trim().toLowerCase()] = true;
+          });
+        });
+        var missing = Object.keys(folderSet).filter(function (f) {
+          return !known[f.trim().toLowerCase()];
+        }).sort();
+
+        if (missing.length === 0) {
+          writeCatalogCache(baseList);
+          return;
+        }
+
+        // Ambil bertahap dalam batch 40 judul dan langsung update UI tiap selesai 1 batch
+        var merged = baseList.slice();
+        var batchSize = 40;
+        for (var start = 0; start < missing.length; start += batchSize) {
+          var slice = missing.slice(start, start + batchSize);
+          var batchRes = new Array(slice.length);
+          var bi = 0;
+          var worker = async function () {
+            while (bi < slice.length) {
+              var q = bi++;
+              var fld = slice[q];
+              try {
+                var baseK = RAW_API + "/komik/" + encodeRelPath(fld);
+                var mr = await origFetch(baseK + "/Kode/info.json");
+                if (!mr.ok) mr = await origFetch(baseK + "/kode/info.json");
+                if (mr.ok) batchRes[q] = hydrateSeriesFromInfo(fld, await mr.json());
+              } catch (e) {}
+            }
+          };
+          await Promise.all(Array.from({ length: 12 }, worker));
+          var extra = cleanCatalogItems(batchRes.filter(function (it) { return it && it.title; }));
+          if (extra.length > 0) {
+            merged = merged.concat(extra);
+            cachedIndexPromise = Promise.resolve({ ok: true, items: merged, komik: merged });
+            writeCatalogCache(merged);
+            if (typeof window.__fzRender === "function") {
+              try { window.__fzRender(); } catch (e) {}
+            }
           }
         }
       } catch (e) {}
-      // Jalur cepat: pakai api/index.json (statis) sebagai dasar, lalu tambahkan HANYA komik yang
-      // ada di folder api/komik tetapi belum tercatat di index (komik baru).
-      var liveCount = Object.keys(folderSet).length;
-      if (liveCount > 0) {
-        try {
-          var rIdx = await origFetch(RAW_API + "/index.json?_t=" + Date.now());
-          if (rIdx.ok) {
-            var idxData = await rIdx.json();
-            var baseList = Array.isArray(idxData) ? idxData : (idxData.komik || idxData.series || idxData.items || idxData.data || []);
-            if (Array.isArray(baseList) && baseList.length) {
-              var known = {};
-              baseList.forEach(function (it) {
-                [it && it.folder, it && it.title].forEach(function (v) { if (v) known[String(v).trim().toLowerCase()] = true; });
-              });
-              var missing = Object.keys(folderSet).filter(function (f) { return !known[f.trim().toLowerCase()]; }).sort();
-              var added = new Array(missing.length), mi = 0;
-              var mWorker = async function () {
-                while (mi < missing.length) {
-                  var q = mi++;
-                  try {
-                    var baseK = RAW_API + "/komik/" + encodeRelPath(missing[q]);
-                    var mr = await origFetch(baseK + "/Kode/info.json");
-                    if (!mr.ok) mr = await origFetch(baseK + "/kode/info.json");
-                    if (mr.ok) added[q] = hydrateSeriesFromInfo(missing[q], await mr.json());
-                  } catch (e) {}
-                }
-              };
-              await Promise.all(Array.from({ length: 16 }, mWorker));
-              var extra = cleanCatalogItems(added.filter(function (it) { return it && it.title; }));
-              var merged = baseList.concat(extra);
-              return { ok: true, items: merged, komik: merged, live_total: liveCount, added_new: extra.length };
-            }
-          }
-        } catch (e) {}
+    }
+
+    cachedIndexPromise = (async function () {
+      // 1. Jika ada cache localStorage, LANGSUNG tampilkan dalam 0.05 detik!
+      var cached = readCatalogCache();
+      if (cached && cached.items.length > 0) {
+        if (Date.now() - (cached.ts || 0) > CACHE_TTL) {
+          setTimeout(function () { hydrateMissingInBackground(cached.items); }, 800);
+        }
+        return { ok: true, items: cached.items, komik: cached.items };
       }
 
+      // 2. Jika belum ada cache, muat api/index.json (1 file saja -> tampil < 0.5 detik)
+      try {
+        var rIdx = await origFetch(RAW_API + "/index.json");
+        if (rIdx.ok) {
+          var idxData = await rIdx.json();
+          var baseList = Array.isArray(idxData) ? idxData : (idxData.komik || idxData.series || idxData.items || idxData.data || []);
+          baseList = cleanCatalogItems(baseList);
+          if (baseList.length > 0) {
+            writeCatalogCache(baseList);
+            // Tarik komik baru di background tanpa menahan layar skeleton!
+            setTimeout(function () { hydrateMissingInBackground(baseList); }, 400);
+            return { ok: true, items: baseList, komik: baseList };
+          }
+        }
+      } catch (e) {}
+
+      var folderSet = {};
       if (Object.keys(folderSet).length === 0) {
         try {
           var rCdn = await origFetch("https://data.jsdelivr.com/v1/packages/gh/" + REPO_OWNER + "/" + REPO_NAME + "@" + BRANCH + "?structure=flat&limit=1", { cache: "no-store" });
