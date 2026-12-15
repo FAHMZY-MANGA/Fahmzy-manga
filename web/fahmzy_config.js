@@ -1,5 +1,6 @@
 /* Konfigurasi autentikasi & cloud database FAHMZY MANGA */
 window.FAHMZY_AUTH_CONFIG = {
+  adminEmail: "fahmiakbar097@gmail.com",
   turnstileSiteKey: "1x00000000000000000000AA",
   googleClientId: "758958046036-fkggq0iui8er27tr0khjlp6cu4ov5oc3.apps.googleusercontent.com",
   emailjs: {

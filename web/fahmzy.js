@@ -60,7 +60,9 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   if (origFetch) {
     window.fetch = function (input, init) {
       var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
-      if (url.indexOf("/repo-api/") === 0) {
+      if (window.__fzGhBridgeActive && /^(\/Fahmzy-manga)?\/repo-api\/index\.json(\?|$)/.test(url)) {
+        /* daftar komik ditangani bridge: indeks statis + komik baru dari folder api/komik */
+      } else if (url.indexOf("/repo-api/") === 0) {
         url = rawApiBase + url.slice("/repo-api".length);
         input = url;
       } else if (url.indexOf("/Fahmzy-manga/repo-api/") === 0) {
@@ -2236,29 +2238,17 @@ function pageAuraBadge() {
   ];
 
   function pageKomunitas() {
-    var h = topBar() + '<div class="wrap page-anim">';
     if (S.croom) {
       var roomObj = null;
       COMM_GROUPS.forEach(function (g) { g.items.forEach(function (it) { if (it.id === S.croom) roomObj = it; }); });
       FORUM_CATS.forEach(function (fc) { if (fc.id === S.croom) roomObj = { name: fc.title, sub: fc.cnt }; });
       var rTitle = roomObj ? roomObj.name : S.croom;
-      var msgs = store.get('fm_chat_' + S.croom, [{ u: 'Admin FAHMZY', t: 'Baru saja', m: 'Selamat datang di ruang ' + rTitle + '. Silakan berdiskusi dengan sopan.' }]);
-      h += '<div class="room-head"><button class="ib" data-act="cback" aria-label="Kembali">' + ic('back') + '</button>' +
+      return '<div class="fzc-page"><div class="room-head"><button class="ib" data-act="cback" aria-label="Kembali">' + ic('back') + '</button>' +
         '<div style="min-width:0;flex:1"><div class="ch-name">' + (roomObj && roomObj.hash ? '# ' : '') + esc(rTitle) + '</div>' +
-        '<div class="ch-sub">' + esc(roomObj ? roomObj.sub : 'Ruang diskusi') + '</div></div></div>';
-      h += '<div class="room-feed">' + msgs.map(function (m) {
-        return '<div class="msg-card"><div class="msg-top"><span class="msg-user">' + esc(m.u) + userMiniBadges() + '</span><span class="msg-time">' + esc(m.t) + '</span></div><div class="msg-body">' + esc(m.m) + '</div></div>';
-      }).join('') + '</div>';
-      if (!S.user) {
-        h += '<div class="gate-box" style="padding:18px"><div class="gate-title" style="font-size:21px">Login dulu untuk mengirim pesan</div>' +
-          '<div class="gate-sub" style="margin-bottom:12px">Daftar pakai OTP Gmail agar akun kamu terverifikasi dan bisa ikut chat di semua kanal.</div>' +
-          '<button class="btn-sketch" data-act="go-otp">Masuk / Daftar OTP</button></div>';
-      } else {
-        h += '<form class="chat-form" id="cform"><input id="cmsg" placeholder="Kirim pesan sebagai @' + esc(S.user.username) + '..." autocomplete="off">' +
-          '<button type="submit" class="btn-sketch">' + cic('send') + '<span>Kirim</span></button></form>';
-      }
-      return h + '</div>' + bottomNav();
+        '<div class="ch-sub">' + esc(roomObj ? roomObj.sub : 'Ruang diskusi') + '</div></div></div>' +
+        '<div class="fzc-feed" id="fzcFeed" aria-live="polite"></div><div class="fzc-composer" id="fzcComposer"></div></div>';
     }
+    var h = topBar() + '<div class="wrap page-anim">';
 
     h += '<div class="seg-switch"><button class="seg-btn ' + (S.ctab === 'chat' ? 'on' : '') + '" data-act="ctab" data-v="chat">' + cic('chat') + '<span>Chat</span></button>' +
       '<button class="seg-btn ' + (S.ctab === 'forum' ? 'on' : '') + '" data-act="ctab" data-v="forum">' + cic('layers') + '<span>Forum</span></button></div>';
@@ -2933,13 +2923,15 @@ function pageAuraBadge() {
 
   var lastViewKey = '';
   window.__fzRender = function () { render(); };
+  window.__fzNav = function () { return { nav: S.nav, q: S.q }; };
+  window.__fzOnChatSent = function () { addAura(5); };
   window.__fzSetUser = function (u) { S.user = u; store.set('fm_user', u); S.showAuth = false; S.authMsg = ''; render(); };
   window.__fzAuthError = function (m) { S.authErr = true; S.authMsg = m; render(); };
   function render() {
     var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/', m;
     stopAuto();
     var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
-    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; sheet.hidden = true; updateStagePhysics(0, false); if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
+    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; sheet.hidden = true; updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
@@ -3284,20 +3276,6 @@ function pageAuraBadge() {
   });
 
   document.addEventListener('submit', function (e) {
-    if (e.target && e.target.id === 'cform') {
-      e.preventDefault();
-      if (!S.user) return;
-      var inp = document.getElementById('cmsg');
-      if (!inp || !inp.value.trim() || !S.croom) return;
-      var key = 'fm_chat_' + S.croom;
-      var msgs = store.get(key, []);
-      var now = new Date();
-      var jam = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-      msgs.push({ u: S.user.name + ' (@' + S.user.username + ')', t: jam, m: inp.value.trim() });
-      store.set(key, msgs.slice(-60));
-      addAura(5);
-      render();
-    }
     if (e.target && e.target.id === 'sform') {
       e.preventDefault();
       if (!S.user) return;
@@ -3889,8 +3867,8 @@ function pageAuraBadge() {
   // Deteksi ketat apakah user benar-benar sedang di tab HOME (bukan tab Komik / Pustaka / Komunitas / Profil)
   function isRealHomeTab() {
     try {
-      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
-      if (typeof S !== 'undefined' && S && S.q) return false;
+      if (window.__fzNav && window.__fzNav().nav && window.__fzNav().nav !== 'home') return false;
+      if (window.__fzNav && window.__fzNav().q) return false;
       var pills = document.querySelectorAll('#app .sec .pill, #app .pill');
       for (var i = 0; i < pills.length; i++) {
         var t = (pills[i].textContent || '').trim().toLowerCase();
@@ -3899,8 +3877,8 @@ function pageAuraBadge() {
     } catch (e) {}
 
     try {
-      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
-      if (typeof S !== 'undefined' && S && S.q) return false;
+      if (window.__fzNav && window.__fzNav().nav && window.__fzNav().nav !== 'home') return false;
+      if (window.__fzNav && window.__fzNav().q) return false;
       var pills = document.querySelectorAll('#app .sec .pill, #app .pill');
       for (var i = 0; i < pills.length; i++) {
         var t = (pills[i].textContent || '').trim().toLowerCase();
@@ -3908,8 +3886,8 @@ function pageAuraBadge() {
       }
     } catch (e) {}
 
-    if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
-    if (typeof S !== 'undefined' && S && S.q) return false;
+    if (window.__fzNav && window.__fzNav().nav && window.__fzNav().nav !== 'home') return false;
+    if (window.__fzNav && window.__fzNav().q) return false;
     var pn = (location.pathname || '/').replace(/\/Fahmzy-manga/i, '') || '/';
     return pn === '/' || pn === '/index.html' || pn === '/home';
   }
@@ -4221,8 +4199,8 @@ function pageAuraBadge() {
   // Deteksi ketat apakah user benar-benar sedang di tab HOME (bukan tab Komik / Pustaka / Komunitas / Profil)
   function isRealHomeTab() {
     try {
-      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
-      if (typeof S !== 'undefined' && S && S.q) return false;
+      if (window.__fzNav && window.__fzNav().nav && window.__fzNav().nav !== 'home') return false;
+      if (window.__fzNav && window.__fzNav().q) return false;
       var pills = document.querySelectorAll('#app .sec .pill, #app .pill');
       for (var i = 0; i < pills.length; i++) {
         var t = (pills[i].textContent || '').trim().toLowerCase();
@@ -4231,8 +4209,8 @@ function pageAuraBadge() {
     } catch (e) {}
 
     try {
-      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') return false;
-      if (typeof S !== 'undefined' && S && S.q) return false;
+      if (window.__fzNav && window.__fzNav().nav && window.__fzNav().nav !== 'home') return false;
+      if (window.__fzNav && window.__fzNav().q) return false;
       var pills = document.querySelectorAll('#app .sec .pill, #app .pill');
       for (var i = 0; i < pills.length; i++) {
         var t = (pills[i].textContent || '').trim().toLowerCase();
@@ -4253,7 +4231,7 @@ function pageAuraBadge() {
     if (/daftar komik|pustaka|bookmark|riwayat|komunitas|forum|profil/.test(txtHead)) return false;
 
     // Home selalu memiliki hero slider / tab Rekomendasi
-    var hasHeroOrRec = root.querySelector('.hero, .carousel, .slider') || /rekomendasi|rank harian/i.test(root.textContent || '');
+    var hasHeroOrRec = root.querySelector('.hero, .carousel, .slider') || /rank harian/i.test(root.textContent || '');
     return Boolean(hasHeroOrRec);
   }
 
@@ -5476,8 +5454,8 @@ function pageAuraBadge() {
     if (!root) return;
     var notHome = false;
     try {
-      if (typeof S !== 'undefined' && S && S.nav && S.nav !== 'home') notHome = true;
-      if (typeof S !== 'undefined' && S && S.q) notHome = true;
+      if (window.__fzNav && window.__fzNav().nav && window.__fzNav().nav !== 'home') notHome = true;
+      if (window.__fzNav && window.__fzNav().q) notHome = true;
     } catch (e) {}
     if (!notHome) {
       var pills = root.querySelectorAll('.sec .pill, .pill');

@@ -13,10 +13,11 @@
   if (!isGhPages) return;
 
   var BASE = (/^(127\.0\.0\.1|localhost)$/i.test(location.hostname) && location.pathname.indexOf("/Fahmzy-manga") !== 0) ? "" : "/Fahmzy-manga";
-  var REPO_OWNER = "storefahmzy7-os";
+  var REPO_OWNER = "FAHMZY-MANGA";
   var REPO_NAME = "fahmzy-manga-api";
   var BRANCH = "main";
   var RAW_API = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/" + BRANCH + "/api";
+  var KOMIK_TREE_API = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + ":api/komik";
   var TREE_API = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + "?recursive=1";
 
   function encodeRelPath(rel) {
@@ -231,21 +232,61 @@
     if (cachedIndexPromise) return cachedIndexPromise;
     cachedIndexPromise = (async function () {
       var folderSet = {};
+      // Daftar folder komik diambil dari tree api/komik (tidak rekursif). Tree rekursif seluruh repo
+      // dipotong GitHub (truncated) saat repo besar, sehingga komik baru tidak terbaca.
       try {
-        var rTree = await origFetch(TREE_API, { cache: "no-store" });
+        var rTree = await origFetch(KOMIK_TREE_API, { cache: "no-store" });
         if (rTree.ok) {
           var treeData = await rTree.json();
           var tree = (treeData && treeData.tree) || [];
           for (var i = 0; i < tree.length; i++) {
-            var p = tree[i] && tree[i].path;
-            if (!p) continue;
-            var m = p.match(/^api\/komik\/([^/]+)\/kode\/info\.json$/i);
-            if (m && m[1] && !/^ranking$/i.test(m[1])) {
-              folderSet[m[1]] = true;
-            }
+            var ent = tree[i];
+            if (ent && ent.type === "tree" && ent.path && !/^ranking$/i.test(ent.path)) folderSet[ent.path] = true;
           }
         }
       } catch (e) {}
+      // Jalur cepat: pakai api/index.json (statis) sebagai dasar, lalu tambahkan HANYA komik yang
+      // ada di folder api/komik tetapi belum tercatat di index (komik baru).
+      var liveCount = Object.keys(folderSet).length;
+      if (liveCount > 0) {
+        try {
+          var rIdx = await origFetch(RAW_API + "/index.json?_t=" + Date.now());
+          if (rIdx.ok) {
+            var idxData = await rIdx.json();
+            var baseList = Array.isArray(idxData) ? idxData : (idxData.komik || idxData.series || idxData.items || idxData.data || []);
+            if (Array.isArray(baseList) && baseList.length) {
+              var known = {};
+              baseList.forEach(function (it) {
+                [it && it.folder, it && it.title].forEach(function (v) { if (v) known[String(v).trim().toLowerCase()] = true; });
+              });
+              var missing = Object.keys(folderSet).filter(function (f) { return !known[f.trim().toLowerCase()]; }).sort();
+              var added = new Array(missing.length), mi = 0;
+              var mWorker = async function () {
+                while (mi < missing.length) {
+                  var q = mi++;
+                  try {
+                    var baseK = RAW_API + "/komik/" + encodeRelPath(missing[q]);
+                    var mr = await origFetch(baseK + "/Kode/info.json");
+                    if (!mr.ok) mr = await origFetch(baseK + "/kode/info.json");
+                    if (mr.ok) added[q] = hydrateSeriesFromInfo(missing[q], await mr.json());
+                  } catch (e) {}
+                }
+              };
+              await Promise.all(Array.from({ length: 16 }, mWorker));
+              var extra = cleanCatalogItems(added.filter(function (it) { return it && it.title; }));
+              var merged = baseList.concat(extra);
+              return { ok: true, items: merged, komik: merged, live_total: liveCount, added_new: extra.length };
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (Object.keys(folderSet).length === 0) {
+        try {
+          var rCdn = await origFetch("https://data.jsdelivr.com/v1/packages/gh/" + REPO_OWNER + "/" + REPO_NAME + "@" + BRANCH + "?structure=flat&limit=1", { cache: "no-store" });
+          void rCdn;
+        } catch (e) {}
+      }
 
       if (Object.keys(folderSet).length === 0) {
         try {
@@ -262,16 +303,19 @@
       }
 
       var folders = Object.keys(folderSet).sort();
-      var items = await Promise.all(folders.map(async function (fld) {
-        try {
-          var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(fld) + "/kode/info.json", { cache: "no-store" });
-          if (ir.ok) {
-            var infoData = await ir.json();
-            return hydrateSeriesFromInfo(fld, infoData);
-          }
-        } catch (e) {}
-        return null;
-      }));
+      var items = new Array(folders.length), nextIdx = 0;
+      async function infoWorker() {
+        while (nextIdx < folders.length) {
+          var k = nextIdx++, fld = folders[k];
+          try {
+            var baseF = RAW_API + "/komik/" + encodeRelPath(fld);
+            var ir = await origFetch(baseF + "/Kode/info.json");
+            if (!ir.ok) ir = await origFetch(baseF + "/kode/info.json");
+            if (ir.ok) items[k] = hydrateSeriesFromInfo(fld, await ir.json());
+          } catch (e) {}
+        }
+      }
+      await Promise.all(Array.from({ length: 24 }, infoWorker));
 
       var validItems = items.filter(function (it) {
         return it && it.title && !/^ranking$/i.test(it.folder || it.title);
@@ -312,6 +356,22 @@
 
 
   var SB_CFG = (window.FAHMZY_AUTH_CONFIG || {}).supabase || {};
+  var ADMIN_EMAIL = String((window.FAHMZY_AUTH_CONFIG || {}).adminEmail || "").trim().toLowerCase();
+  var ADMIN_MSG = "Email ini khusus admin. Admin masuk hanya lewat Email + Password admin, bukan OTP atau Google.";
+  function isAdminEmail(e) { return !!ADMIN_EMAIL && String(e || "").trim().toLowerCase() === ADMIN_EMAIL; }
+  function reservedName(n) { return /admin|fahmzy|moderator/i.test(String(n || "")); }
+  async function adminRpc(fn, args) {
+    try {
+      var res = await origFetch(SB_CFG.url.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, {
+        method: "POST",
+        headers: { "apikey": SB_CFG.anonKey, "Authorization": "Bearer " + SB_CFG.anonKey, "Content-Type": "application/json" },
+        body: JSON.stringify(args)
+      });
+      if (!res.ok) return { error: res.status };
+      var t = await res.text();
+      return { data: t ? JSON.parse(t) : null };
+    } catch (e) { return { error: "net" }; }
+  }
   function sbEnabled() { return Boolean(SB_CFG.url && SB_CFG.anonKey); }
   async function sbRequest(subpath, opts) {
     if (!sbEnabled()) return null;
@@ -392,7 +452,9 @@
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return jsonResponse({ ok: false, error: "Masukkan alamat Gmail/email yang valid." }, 400);
       }
+      if (isAdminEmail(email)) return jsonResponse({ ok: false, error: ADMIN_MSG }, 403);
       var isReset = sBody.purpose === "reset";
+      if (!isReset && reservedName(uname)) return jsonResponse({ ok: false, error: "Username itu dicadangkan. Pilih username lain." }, 400);
       if (isReset) {
         var acc = accounts()[email];
         if (!acc) return jsonResponse({ ok: false, error: "Email ini belum terdaftar di perangkat ini. Daftar dulu ya." }, 404);
@@ -458,6 +520,7 @@
       try { vBody = JSON.parse((init && init.body) || "{}"); } catch (e) {}
       var vEmail = String(vBody.email || "").trim().toLowerCase();
       var vCode = String(vBody.code || "").trim();
+      if (isAdminEmail(vEmail)) return jsonResponse({ ok: false, error: ADMIN_MSG }, 403);
       if (!vCode || !/^\d{6}$/.test(vCode)) {
         return jsonResponse({ ok: false, error: "Masukkan 6 digit kode OTP sebelum verifikasi." }, 400);
       }
@@ -511,6 +574,7 @@
       if (!gEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gEmail)) {
         return jsonResponse({ ok: false, error: "Masukkan email Google yang valid." }, 400);
       }
+      if (isAdminEmail(gEmail)) return jsonResponse({ ok: false, error: ADMIN_MSG }, 403);
       var gUser = {
         id: "google-" + Date.now(),
         username: gName.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 18) || "Reader",
@@ -532,6 +596,16 @@
         var ident = String(body.ident || "").trim().toLowerCase();
         var pw = String(body.password || "").trim();
         if (!ident || !pw) return jsonResponse({ ok: false, error: "Email/username dan password wajib diisi." }, 400);
+        if (isAdminEmail(ident)) {
+          if (!sbEnabled()) return jsonResponse({ ok: false, error: "Supabase belum diatur." }, 503);
+          var ar = await adminRpc("fahmzy_admin_login", { p_email: ident, p_pass: String(body.password || "") });
+          if (ar.error) return jsonResponse({ ok: false, error: "Database admin belum disiapkan atau tidak ada koneksi." }, 503);
+          if (!ar.data) return jsonResponse({ ok: false, error: "Password salah." }, 401);
+          localStorage.setItem("fz_admin_token", String(ar.data));
+          var admUser = { id: "admin", email: ident, username: "admin", name: "Admin FAHMZY", role: "Admin", isAdmin: true, verified: true, provider: "admin" };
+          localStorage.setItem(userKey, JSON.stringify(admUser));
+          return jsonResponse({ ok: true, user: admUser });
+        }
         var hit = Object.values(accounts()).find(function (x) {
           return String(x.user.email || "").toLowerCase() === ident || String(x.user.username || "").toLowerCase() === ident;
         });
@@ -547,6 +621,11 @@
       return jsonResponse({ ok: true, user: usr });
     }
     if (pathOnly === "/auth/logout") {
+      var admTok = localStorage.getItem("fz_admin_token");
+      if (admTok) {
+        localStorage.removeItem("fz_admin_token");
+        if (sbEnabled()) adminRpc("fahmzy_admin_logout", { p_token: admTok });
+      }
       localStorage.setItem(ACC_KEY, JSON.stringify(accounts()));
       localStorage.removeItem(userKey);
       return jsonResponse({ ok: true });
@@ -626,9 +705,11 @@
     }
 
     if (/^https?:\/\//i.test(rawUrl) &&
+        rawUrl.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("api.github.com/repos/storefahmzy7-os/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("api.shinigami.io") === -1 &&
+        !(SB_CFG.url && rawUrl.indexOf(String(SB_CFG.url).replace(/\/+$/, "")) === 0) &&
         rawUrl.indexOf(location.origin) !== 0) {
       return jsonResponse({ ok: false, items: [], data: [] }, 200);
     }
@@ -756,6 +837,7 @@
 
   function finishApkLogin(user) {
     if (!user || !user.email) return;
+    if (isAdminEmail(user.email)) { alert(ADMIN_MSG); return; }
     var meta = user.user_metadata || {};
     var userObj = {
       id: user.id,
