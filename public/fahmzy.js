@@ -1060,11 +1060,11 @@ function fzOpenFilter() {
     '<input class="fzfs-q" type="search" placeholder="Cari genre atau tema">' +
     '<div class="fzfs-body">' +
     group('Format', opt('format', uniq(fzFormatOf)), 'Belum ada data format.') +
-    group('Status', opt('status', uniq(fzStatusOf)), '<button type="button" class="pill" data-fstatus="Ongoing">Ongoing</button> <button type="button" class="pill" data-fstatus="Tamat">Tamat</button> <button type="button" class="pill" data-fstatus="Hiatus">Hiatus</button>') +
+    group('Status', opt('status', uniq(fzStatusOf)), 'Katalog belum menyimpan data status.') +
     group('Minimal chapter', one('minCh', [[0, 'Semua'], [10, '10'], [50, '50'], [100, '100'], [200, '200']])) +
     group('Rating', one('minRate', [[0, 'Semua'], [7, '7+'], [8, '8+'], [8.5, '8.5+']])) +
     group('Genre', uniq(function (s) { return fzNames(s.genres); }).map(function (g) { return chip('genres', g, g); }).join(''), 'Katalog belum menyimpan data genre.') +
-    group('Tema', uniq(function (s) { return fzNames(s.themes); }).map(function (g) { return chip('themes', g, g); }).join(''), '<button type="button" class="pill" data-ftema="Reincarnation">Reincarnation</button> <button type="button" class="pill" data-ftema="Regression">Regression</button> <button type="button" class="pill" data-ftema="System">System</button> <button type="button" class="pill" data-ftema="Villainess">Villainess</button> <button type="button" class="pill" data-ftema="Martial Arts">Martial Arts</button> <button type="button" class="pill" data-ftema="Isekai">Isekai</button>') +
+    group('Tema', uniq(function (s) { return fzNames(s.themes); }).map(function (g) { return chip('themes', g, g); }).join(''), 'Katalog belum menyimpan data tema.') +
     '</div><button type="button" class="fzfs-apply"></button></div>';
   document.body.appendChild(wrap);
   document.documentElement.style.overflow = 'hidden';

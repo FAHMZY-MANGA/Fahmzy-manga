@@ -255,6 +255,10 @@
       synopsis: data.description || data.synopsis || "",
       description: data.description || data.synopsis || "",
       cover: coverUrl,
+      status: data.status || 'Ongoing',
+      kind: data.kind || data.format || '',
+      genres: Array.isArray(data.genres) ? data.genres : (Array.isArray(data.genre) ? data.genre : []),
+      themes: Array.isArray(data.themes) ? data.themes : (Array.isArray(data.tema) ? data.tema : []),
       total_chapters: Number(data.total_chapters || chapters.length),
       chapters: chapters
     });
@@ -262,7 +266,7 @@
 
   function buildIndexFromGitHub() {
     if (cachedIndexPromise) return cachedIndexPromise;
-    var CACHE_KEY = "fz_bridge_catalog_cache_v5";
+    var CACHE_KEY = "fz_bridge_catalog_cache_v6";
     var CACHE_TTL = 1000 * 60 * 30; // 30 menit
 
     function readCatalogCache() {
