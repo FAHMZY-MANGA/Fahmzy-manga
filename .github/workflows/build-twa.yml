@@ -1,0 +1,60 @@
+name: Build FAHMZY Manga TWA APK
+on:
+  workflow_dispatch:
+
+jobs:
+  build-twa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+      - name: Generate & Build TWA
+        run: |
+          mkdir twa && cd twa
+          cat << 'JSON' > twa-manifest.json
+          {
+            "packageId": "store.fahmzy.manga.twa",
+            "host": "fahmzy-manga.github.io",
+            "name": "FAHMZY Manga",
+            "launcherName": "FAHMZY Manga",
+            "display": "standalone",
+            "themeColor": "#0b0e14",
+            "navigationColor": "#0b0e14",
+            "backgroundColor": "#0b0e14",
+            "enableNotifications": false,
+            "startUrl": "/Fahmzy-manga/",
+            "iconUrl": "https://fahmzy-manga.github.io/Fahmzy-manga/icon.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": { "path": "./android.keystore", "alias": "android" },
+            "appVersionCode": 1,
+            "appVersionName": "1.0.0",
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://fahmzy-manga.github.io/Fahmzy-manga/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": { "enabled": false },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://fahmzy-manga.github.io/Fahmzy-manga/",
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": []
+          }
+          JSON
+          keytool -genkey -v -keystore android.keystore -storepass android -alias android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=FAHMZY,O=FAHMZY,C=ID"
+          yes | bubblewrap update --skipPwaValidation
+          bubblewrap build --skipPwaValidation
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAHMZY-Manga-TWA-APK
+          path: twa/app-release-signed.apk
