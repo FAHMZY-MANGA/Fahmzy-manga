@@ -18,6 +18,7 @@
   var BRANCH = "main";
   var RAW_API = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/" + BRANCH + "/api";
   var KOMIK_TREE_API = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + ":api/komik";
+  var RAW_ROOT = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/" + BRANCH + "/";
   var TREE_API = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + "?recursive=1";
 
   function encodeRelPath(rel) {
@@ -100,17 +101,32 @@
   var cachedIndexPromise = null;
   var origFetch = window.fetch.bind(window);
 
-  function cleanCatalogItems(arr) {
-    return (Array.isArray(arr) ? arr : []).filter(function (it) {
-      if (!it || !it.title || !it.folder) return false;
-      var t = String(it.folder || "").trim();
-      if (!t || /^ranking$/i.test(t)) return false;
-      var cov = String(it.cover || "");
-      if (cov && cov.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 && cov.indexOf("storage.shngm.id") === -1 && cov.indexOf("shngm.") === -1) return false;
-      return Boolean(cov) || (it.chapters && it.chapters.length > 0);
-    });
+  var COVER_OK = /raw\.githubusercontent\.com\/(FAHMZY-MANGA|storefahmzy7-os)\/fahmzy-manga-api|^\/?api\/|shngm\.|shinigami\./i;
+
+  function absCover(it) {
+    var c = String((it && it.cover) || "");
+    if (c && /^\/?api\//.test(c)) it.cover = RAW_ROOT + encodeRelPath(c.replace(/^\//, ""));
+    else if (c && c.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") !== -1) {
+      it.cover = c.replace("/storefahmzy7-os/", "/" + REPO_OWNER + "/");
+    }
+    return it;
   }
 
+  function cleanCatalogItems(arr) {
+    var seen = {};
+    return (Array.isArray(arr) ? arr : []).filter(function (it) {
+      if (!it || !it.title) return false;
+      var t = String(it.folder || it.title || "").trim();
+      if (!t || /^ranking$/i.test(t)) return false;
+      var cov = String(it.cover || "");
+      if (cov && !COVER_OK.test(cov)) return false;
+      if (!cov && !(it.chapters && it.chapters.length > 0) && !Number(it.total_chapters || 0)) return false;
+      var k = t.toLowerCase();
+      if (seen[k]) return false;
+      seen[k] = true;
+      return true;
+    }).map(absCover);
+  }
 
   function trimEdgePages(arr) {
     var list = Array.isArray(arr) ? arr.slice().filter(Boolean) : [];
@@ -160,7 +176,7 @@
     var rawCov = String((data && (data.cover_image_url || data.cover_portrait_url || data.cover_url || data.thumbnail || data.cover)) || "").trim();
     if (/^https?:\/\//i.test(rawCov)) return rawCov;
     if (rawCov && rawCov.indexOf("api/") === 0) {
-      return "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/" + rawCov;
+      return RAW_ROOT + encodeRelPath(rawCov);
     }
     return "";
   }
@@ -177,6 +193,21 @@
     return cleanFile;
   }
 
+  // Penulisan chapter mengikuti chapter komiknya (54, 54.5, Extra, dst.), bukan urutan array.
+  function fzChapNum(n) {
+    if (typeof n === "number") return isFinite(n) ? n : 0;
+    var t = String(n == null ? "" : n).trim().replace(",", ".");
+    if (/^\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+    return t;
+  }
+  function fzChapLabel(c, num) {
+    var raw = c && (c.label || c.title || c.name || c.chapter_title);
+    raw = raw == null ? "" : String(raw).trim();
+    if (!raw) return "Chapter " + num;
+    if (/^\d+([.,]\d+)?$/.test(raw)) return "Chapter " + raw.replace(",", ".");
+    return raw;
+  }
+
   function hydrateSeriesFromInfo(fld, infoData) {
     var data = (infoData && typeof infoData === "object") ? infoData : {};
     var realFolder = String(data.folder || fld).trim();
@@ -184,7 +215,8 @@
     var coverUrl = resolveCoverFromIdOrField(data);
 
     var chapters = (Array.isArray(data.chapters) ? data.chapters : []).map(function (c, idx) {
-      var num = c.chapter_number != null ? c.chapter_number : (idx + 1);
+      var num = c.chapter_number != null ? c.chapter_number : (c.number != null ? c.number : (c.num != null ? c.num : (idx + 1)));
+      num = fzChapNum(num);
       var cid = String(c.chapter_id || c.id || ("cp" + num)).trim();
       var rawPages = Array.isArray(c.pages) ? c.pages : (Array.isArray(c.images) ? c.images : []);
       var pages = rawPages.map(function (p) {
@@ -198,8 +230,8 @@
         ch: num,
         num: num,
         number: num,
-        label: c.label || ("Chapter " + num),
-        title: c.label || ("Chapter " + num),
+        label: fzChapLabel(c, num),
+        title: fzChapLabel(c, num),
         folder: c.folder || "",
         total_pages: pages.length || Number(c.total_pages || 0),
         pages: pages,
@@ -230,7 +262,7 @@
 
   function buildIndexFromGitHub() {
     if (cachedIndexPromise) return cachedIndexPromise;
-    var CACHE_KEY = "fz_bridge_catalog_cache_v3";
+    var CACHE_KEY = "fz_bridge_catalog_cache_v4";
     var CACHE_TTL = 1000 * 60 * 30; // 30 menit
 
     function readCatalogCache() {
@@ -255,7 +287,16 @@
           }
           return copy;
         });
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: slim }));
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: slim }));
+        } catch (quota) {
+          // Kuota penuh (1600+ judul): simpan versi minimal supaya tidak hilang tiap buka
+          var mini = slim.map(function (it) {
+            return { id: it.id, manga_id: it.manga_id, title: it.title, folder: it.folder, cover: it.cover,
+              country_id: it.country_id, rating: it.rating, total_chapters: it.total_chapters, genres: it.genres };
+          });
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: mini }));
+        }
       } catch (e) {}
     }
 
@@ -272,6 +313,7 @@
             folderSet[ent.path] = true;
           }
         }
+        try { localStorage.setItem("fz_bridge_tree_count", String(Object.keys(folderSet).length)); } catch (e) {}
         var known = {};
         baseList.forEach(function (it) {
           [it && it.folder, it && it.title].forEach(function (v) {
@@ -302,6 +344,7 @@
                 var baseK = RAW_API + "/komik/" + encodeRelPath(fld);
                 var mr = await origFetch(baseK + "/Kode/info.json");
                 if (!mr.ok) mr = await origFetch(baseK + "/kode/info.json");
+                if (!mr.ok) { await new Promise(function (r) { setTimeout(r, 400); }); mr = await origFetch(baseK + "/Kode/info.json"); }
                 if (mr.ok) batchRes[q] = hydrateSeriesFromInfo(fld, await mr.json());
               } catch (e) {}
             }
@@ -324,7 +367,9 @@
       // 1. Jika ada cache localStorage, LANGSUNG tampilkan dalam 0.05 detik!
       var cached = readCatalogCache();
       if (cached && cached.items.length > 0) {
-        if (cached.items.length < 1000 || Date.now() - (cached.ts || 0) > CACHE_TTL) {
+        var treeCnt = 0;
+        try { treeCnt = Number(localStorage.getItem("fz_bridge_tree_count") || 0); } catch (e) {}
+        if (cached.items.length < Math.max(treeCnt, 1) || Date.now() - (cached.ts || 0) > CACHE_TTL) {
           setTimeout(function () { hydrateMissingInBackground(cached.items); }, 800);
         }
         return { ok: true, items: cached.items, komik: cached.items };
@@ -339,8 +384,12 @@
           baseList = cleanCatalogItems(baseList);
           if (baseList.length > 0) {
             writeCatalogCache(baseList);
-            // Tarik komik baru di background tanpa menahan layar skeleton!
-            setTimeout(function () { hydrateMissingInBackground(baseList); }, 400);
+            if (idxData && idxData.complete === true) {
+              try { localStorage.setItem("fz_bridge_tree_count", String(baseList.length)); } catch (e) {}
+            } else {
+              // index.json belum lengkap: tarik sisanya di background
+              setTimeout(function () { hydrateMissingInBackground(baseList); }, 400);
+            }
             return { ok: true, items: baseList, komik: baseList };
           }
         }
@@ -349,16 +398,8 @@
       var folderSet = {};
       if (Object.keys(folderSet).length === 0) {
         try {
-          var rCdn = await origFetch("https://data.jsdelivr.com/v1/packages/gh/" + REPO_OWNER + "/" + REPO_NAME + "@" + BRANCH + "?structure=flat", { cache: "no-store" });
-          if (rCdn.ok) {
-            var cdnData = await rCdn.json();
-            var files = (cdnData && cdnData.files) || [];
-            for (var ci = 0; ci < files.length; ci++) {
-              var fn = files[ci] && files[ci].name;
-              var cm = fn && fn.match(/^\/api\/komik\/([^/]+)\/kode\/info\.json$/i);
-              if (cm && cm[1] && !/^ranking$/i.test(cm[1])) folderSet[cm[1]] = true;
-            }
-          }
+          var rCdn = await origFetch("https://data.jsdelivr.com/v1/packages/gh/" + REPO_OWNER + "/" + REPO_NAME + "@" + BRANCH + "?structure=flat&limit=1", { cache: "no-store" });
+          void rCdn;
         } catch (e) {}
       }
 
@@ -780,8 +821,8 @@
 
     if (/^https?:\/\//i.test(rawUrl) &&
         rawUrl.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
-        rawUrl.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
-        rawUrl.indexOf("api.github.com/repos/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
+        rawUrl.indexOf("raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api") === -1 &&
+        rawUrl.indexOf("api.github.com/repos/storefahmzy7-os/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("api.shinigami.io") === -1 &&
         !(SB_CFG.url && rawUrl.indexOf(String(SB_CFG.url).replace(/\/+$/, "")) === 0) &&
         rawUrl.indexOf(location.origin) !== 0) {
