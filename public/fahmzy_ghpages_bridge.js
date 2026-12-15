@@ -324,7 +324,7 @@
       // 1. Jika ada cache localStorage, LANGSUNG tampilkan dalam 0.05 detik!
       var cached = readCatalogCache();
       if (cached && cached.items.length > 0) {
-        if (Date.now() - (cached.ts || 0) > CACHE_TTL) {
+        if (cached.items.length < 1000 || Date.now() - (cached.ts || 0) > CACHE_TTL) {
           setTimeout(function () { hydrateMissingInBackground(cached.items); }, 800);
         }
         return { ok: true, items: cached.items, komik: cached.items };
