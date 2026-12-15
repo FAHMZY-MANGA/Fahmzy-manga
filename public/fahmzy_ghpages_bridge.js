@@ -18,6 +18,7 @@
   var BRANCH = "main";
   var RAW_API = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/" + BRANCH + "/api";
   var KOMIK_TREE_API = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + ":api/komik";
+  var RAW_ROOT = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/" + BRANCH + "/";
   var TREE_API = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + "?recursive=1";
 
   function encodeRelPath(rel) {
@@ -622,6 +623,7 @@
       var rawFld = decodeURIComponent(mInfo[1]);
       return origFetch(RAW_API + "/komik/" + encodeRelPath(rawFld) + "/kode/info.json", { cache: "no-store" })
         .then(async function (ir) {
+          if (!ir.ok) ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(rawFld) + "/Kode/info.json", { cache: "no-store" });
           if (!ir.ok) return jsonResponse({}, 404);
           var infoJson = await ir.json();
           return jsonResponse(hydrateSeriesFromInfo(rawFld, infoJson));
@@ -637,9 +639,14 @@
       return origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/kode/" + encodeURIComponent(cKey) + ".json", { cache: "no-store" })
         .then(async function (cr) {
           if (cr.ok) return cr;
+          try {
+            var cr2 = await origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/Kode/" + encodeURIComponent(cKey) + ".json", { cache: "no-store" });
+            if (cr2.ok) return cr2;
+          } catch (e) {}
           var cid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cKey) ? cKey : "";
           if (!cid) {
             var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/kode/info.json", { cache: "no-store" });
+            if (!ir.ok) ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/Kode/info.json", { cache: "no-store" });
             if (ir.ok) {
               var info = await ir.json();
               var n = cKey.replace(/^cp/i, "").replace(/_/g, ".");

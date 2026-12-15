@@ -69,7 +69,7 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   var isGhPages = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0 || location.protocol === "capacitor:" || location.hostname === "localhost";
   if (!isGhPages) return;
   window.__FZ_BASE_PATH = "/Fahmzy-manga";
-  var rawApiBase = "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api";
+  var rawApiBase = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api";
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   if (origFetch) {
     window.fetch = function (input, init) {
@@ -575,7 +575,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     }
     var encPath = rel.split('/').filter(Boolean).map(encodeURIComponent).join('/');
     if (isGh) {
-      return 'https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/' + encPath;
+      return 'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/' + encPath;
     }
     return '/repo-api/' + encPath;
   }
@@ -1005,6 +1005,34 @@ function fzLeftCard(s, i) {
     + '</div></a>';
 }
 
+/* ===== Daftar komik dirender bertahap (cepat dibuka walau 1600+ judul) ===== */
+var FZ_PAGE = 40;
+(function () {
+  var busy = false;
+  function more() {
+    busy = false;
+    var sen = document.getElementById('fzMoreSentinel');
+    var list = window.__fzKomikList;
+    if (!sen || !Array.isArray(list)) return;
+    var shown = window.__fzKomikShown || 0;
+    var guard = 0;
+    while (shown < list.length && guard++ < 6 && sen.getBoundingClientRect().top < window.innerHeight + 1500) {
+      var end = Math.min(list.length, shown + FZ_PAGE), html = '';
+      for (var i = shown; i < end; i++) html += fzLeftCard(list[i], i);
+      var box = sen.previousElementSibling;
+      if (box) box.insertAdjacentHTML('beforeend', html);
+      shown = end;
+    }
+    window.__fzKomikShown = shown;
+    if (shown >= list.length) sen.remove();
+  }
+  function schedule() { if (!busy) { busy = true; requestAnimationFrame(more); } }
+  window.addEventListener('scroll', schedule, true);
+  window.addEventListener('touchmove', schedule, { passive: true, capture: true });
+  window.addEventListener('resize', schedule);
+  setInterval(function () { if (document.getElementById('fzMoreSentinel')) schedule(); }, 600);
+})();
+
 /* ===== Filter Komik: sheet di luar #app supaya halaman tidak digambar ulang saat memilih ===== */
 var FZ_DEF = { type: 'Semua', format: 'Semua', status: 'Semua', minCh: 0, minRate: 0, genres: [], themes: [] };
 
@@ -1187,7 +1215,8 @@ function card(s, i) {
       if (S.nav === 'komik') {
         var kl = fzApply(l, FZ_UI.f, FZ_UI.sort);
         h += fzRenderKomikFilterBar(kl.length);
-        h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.map(fzLeftCard).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
+        window.__fzKomikList = kl; window.__fzKomikShown = Math.min(kl.length, FZ_PAGE);
+        h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' + (kl.length > FZ_PAGE ? '<div id=\"fzMoreSentinel\" style=\"height:1px\"></div>' : '') : '<div class="empty">Belum ada komik.</div>';
       } else {
         h += l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
       }
@@ -5336,7 +5365,7 @@ function pageAuraBadge() {
 (function () {
   if (window.__fzChapterFallbackBound) return;
   window.__fzChapterFallbackBound = true;
-  var RAW_BASE = "https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/api/komik";
+  var RAW_BASE = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/komik";
   var SHINI_API = "https://api.shinigami.io/v1";
 
   function extractPanelsFromDetail(jsonObj) {
@@ -5385,10 +5414,11 @@ function pageAuraBadge() {
       var rawJsonUrl = RAW_BASE + "/" + encodeURIComponent(folderTitle) + "/kode/" + encodeURIComponent(chSlug) + ".json";
       try {
         var r1 = await fetch(rawJsonUrl);
+        if (!r1.ok) r1 = await fetch(rawJsonUrl.replace("/kode/", "/Kode/"));
         if (r1.ok) {
           var j1 = await r1.json();
           var repoPages = Array.isArray(j1.pages) ? j1.pages.map(function (p) {
-            return /^https?:\/\//i.test(p) ? p : ("https://raw.githubusercontent.com/storefahmzy7-os/fahmzy-manga-api/main/" + String(p).replace(/^\/+/, ""));
+            return /^https?:\/\//i.test(p) ? p : ("https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/" + String(p).replace(/^\/+/, ""));
           }) : [];
           if (repoPages.length) {
             renderFallbackPages(pagesBox, repoPages);
