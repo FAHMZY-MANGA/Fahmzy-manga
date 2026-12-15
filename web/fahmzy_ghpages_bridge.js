@@ -262,7 +262,7 @@
 
   function buildIndexFromGitHub() {
     if (cachedIndexPromise) return cachedIndexPromise;
-    var CACHE_KEY = "fz_bridge_catalog_cache_v4";
+    var CACHE_KEY = "fz_bridge_catalog_cache_v5";
     var CACHE_TTL = 1000 * 60 * 30; // 30 menit
 
     function readCatalogCache() {
@@ -398,8 +398,16 @@
       var folderSet = {};
       if (Object.keys(folderSet).length === 0) {
         try {
-          var rCdn = await origFetch("https://data.jsdelivr.com/v1/packages/gh/" + REPO_OWNER + "/" + REPO_NAME + "@" + BRANCH + "?structure=flat&limit=1", { cache: "no-store" });
-          void rCdn;
+          var rCdn = await origFetch("https://data.jsdelivr.com/v1/packages/gh/" + REPO_OWNER + "/" + REPO_NAME + "@" + BRANCH + "?structure=flat", { cache: "no-store" });
+          if (rCdn.ok) {
+            var cdnData = await rCdn.json();
+            var files = (cdnData && cdnData.files) || [];
+            for (var ci = 0; ci < files.length; ci++) {
+              var fn = files[ci] && files[ci].name;
+              var cm = fn && fn.match(/^\/api\/komik\/([^/]+)\/kode\/info\.json$/i);
+              if (cm && cm[1] && !/^ranking$/i.test(cm[1])) folderSet[cm[1]] = true;
+            }
+          }
         } catch (e) {}
       }
 
