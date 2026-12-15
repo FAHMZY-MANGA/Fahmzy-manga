@@ -6,6 +6,7 @@ jobs:
   build-twa:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -15,9 +16,38 @@ jobs:
           java-version: '17'
       - name: Install Bubblewrap
         run: npm install -g @bubblewrap/cli
-      - name: Generate & Build TWA
+      - name: Configure Bubblewrap & Build TWA
         run: |
-          mkdir twa && cd twa
+          mkdir -p ~/.bubblewrap
+          cat << JSON > ~/.bubblewrap/config.json
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_HOME"
+          }
+          JSON
+
+          mkdir -p twa && cd twa
+          # Cari ikon lokal dari repo web/ jika ada, atau buat ikon PNG 512x512 solid fallback
+          python3 -c '
+          import os, shutil, struct, zlib
+          found = None
+          for root, _, files in os.walk("../web"):
+              for f in files:
+                  if f.lower().endswith(".png") and ("icon" in f.lower() or "logo" in f.lower()):
+                      found = os.path.join(root, f)
+                      break
+              if found: break
+          if found:
+              shutil.copy(found, "icon.png")
+          else:
+              w = h = 512
+              raw = b"".join(b"\x00" + b"\x0b\x0e\x14\xff"*w for _ in range(h))
+              def chunk(t, d):
+                  return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+              open("icon.png", "wb").write(png)
+          '
+
           cat << 'JSON' > twa-manifest.json
           {
             "packageId": "store.fahmzy.manga.twa",
@@ -50,8 +80,10 @@ jobs:
             "fingerprints": []
           }
           JSON
+
           keytool -genkey -v -keystore android.keystore -storepass android -alias android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=FAHMZY,O=FAHMZY,C=ID"
-          yes | bubblewrap update --skipPwaValidation
+          keytool -list -v -keystore android.keystore -storepass android -alias android | grep SHA256
+          yes | bubblewrap update --skipPwaValidation || true
           bubblewrap build --skipPwaValidation
       - name: Upload APK
         uses: actions/upload-artifact@v4
