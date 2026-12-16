@@ -1,4 +1,3 @@
-
 # === PRIVASI & KEAMANAN ===
 *.bak
 *.bak*
@@ -27,3 +26,7 @@ update_label_info.py
 
 api/
 *.apk
+*.patch
+rapihkan_repo.py
+komik_khusus/
+public/
