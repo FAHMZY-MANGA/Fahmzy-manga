@@ -453,7 +453,7 @@
         return jsonResponse({ ok: false, error: "Centang verifikasi keamanan Cloudflare terlebih dahulu." }, 400);
       }
       var prevOtp = null;
-      try { prevOtp = JSON.parse(sessionStorage.getItem(otpStateKey) || "null"); } catch (e) {}
+      try { prevOtp = JSON.parse(localStorage.getItem(otpStateKey) || "null"); } catch (e) {}
       var now = Date.now();
       if (prevOtp && prevOtp.email === email && (now - prevOtp.sentAt) < 60000) {
         var sisa = Math.ceil((60000 - (now - prevOtp.sentAt)) / 1000);
@@ -462,7 +462,7 @@
       var code6 = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
       var pending = JSON.stringify({
         purpose: isReset ? "reset" : "register",
-        email: email, username: uname, password: pass,
+        email: email, username: uname, pw: isReset ? null : await hashPw(pass),
         code: code6, sentAt: now, expiresAt: now + 300000, tries: 0
       });
       var mail = (window.FAHMZY_AUTH_CONFIG || {}).emailjs || {};
@@ -479,7 +479,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               service_id: mail.serviceId, template_id: mail.templateId, user_id: mail.publicKey,
-              template_params: { to_email: email, username: uname, otp_code: code6, pesan: quotes[Math.floor(Math.random() * quotes.length)] }
+              template_params: { subject: code6 + " adalah kode verifikasi FAHMZY MANGA", to_email: email, username: uname, otp_code: code6, pesan: quotes[Math.floor(Math.random() * quotes.length)] }
             })
           });
           if (!res.ok) {
@@ -489,10 +489,10 @@
         } catch (e) {
           return jsonResponse({ ok: false, error: "Tidak bisa menghubungi server email. Cek internet kamu." }, 502);
         }
-        sessionStorage.setItem(otpStateKey, pending);
+        localStorage.setItem(otpStateKey, pending);
         return jsonResponse({ ok: true, msg: "Kode OTP terkirim ke " + email + ". Cek kotak masuk atau spam." });
       }
-      sessionStorage.setItem(otpStateKey, pending);
+      localStorage.setItem(otpStateKey, pending);
       return jsonResponse({
         ok: true,
         msg: "Mode uji: pengiriman email belum tersambung. Kode kamu: " + code6 + " (berlaku 5 menit)."
@@ -507,7 +507,7 @@
         return jsonResponse({ ok: false, error: "Masukkan 6 digit kode OTP sebelum verifikasi." }, 400);
       }
       var pend = null;
-      try { pend = JSON.parse(sessionStorage.getItem(otpStateKey) || "null"); } catch (e) {}
+      try { pend = JSON.parse(localStorage.getItem(otpStateKey) || "null"); } catch (e) {}
       if (!pend || pend.email !== vEmail) {
         return jsonResponse({ ok: false, error: "Klik Kirim Kode OTP terlebih dahulu." }, 400);
       }
@@ -520,19 +520,19 @@
         return jsonResponse({ ok: false, error: "Password baru minimal 6 karakter." }, 400);
       }
       if (Date.now() > pend.expiresAt) {
-        sessionStorage.removeItem(otpStateKey);
+        localStorage.removeItem(otpStateKey);
         return jsonResponse({ ok: false, error: "Kode OTP kedaluwarsa. Minta kode baru." }, 400);
       }
       if ((pend.tries || 0) >= 5) {
-        sessionStorage.removeItem(otpStateKey);
+        localStorage.removeItem(otpStateKey);
         return jsonResponse({ ok: false, error: "Terlalu banyak percobaan salah. Minta kode OTP baru." }, 429);
       }
       if (vCode !== pend.code) {
         pend.tries = (pend.tries || 0) + 1;
-        sessionStorage.setItem(otpStateKey, JSON.stringify(pend));
+        localStorage.setItem(otpStateKey, JSON.stringify(pend));
         return jsonResponse({ ok: false, error: "Kode OTP salah! Sisa percobaan: " + (5 - pend.tries) + "x." }, 400);
       }
-      sessionStorage.removeItem(otpStateKey);
+      localStorage.removeItem(otpStateKey);
       if (wantReset) {
         var found = accounts()[vEmail];
         if (!found) return jsonResponse({ ok: false, error: "Akun tidak ditemukan." }, 404);
@@ -544,7 +544,7 @@
         id: "gh-" + Date.now(), username: pend.username, name: pend.username,
         email: pend.email, role: "Member", avatar: "", border: "", verified: true
       };
-      saveAccount(usrNew, await hashPw(pend.password));
+      saveAccount(usrNew, pend.pw);
       localStorage.setItem(userKey, JSON.stringify(usrNew));
       return jsonResponse({ ok: true, user: usrNew });
     }
@@ -659,7 +659,7 @@
             }
           }
           if (!cid) return jsonResponse({ ok: false, pages: [] }, 404);
-          var sr = await origFetch("https://api.shinigami.io/v1/chapter/detail/" + encodeURIComponent(cid));
+          var sr = await origFetch("https://api.shngm.io/v1/chapter/detail/" + encodeURIComponent(cid));
           if (!sr.ok) return jsonResponse({ ok: false, pages: [] }, 404);
           var sj = await sr.json();
           var d = (sj && sj.data) || {};
@@ -679,7 +679,7 @@
     if (/^https?:\/\//i.test(rawUrl) &&
         rawUrl.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("api.github.com/repos/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
-        rawUrl.indexOf("api.shinigami.io") === -1 &&
+        rawUrl.indexOf("api.shngm.io") === -1 &&
         rawUrl.indexOf(location.origin) !== 0) {
       return jsonResponse({ ok: false, items: [], data: [] }, 200);
     }

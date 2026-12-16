@@ -433,6 +433,15 @@ function fzRenderFrameOverlay(container, frameObj) {
     q: '', search: false, cq: '', order: 'desc', narrow: false, profile: ''
   };
 
+  try {
+    var pend = JSON.parse(localStorage.getItem('fz_gh_otp_pending') || 'null');
+    if (!S.user && pend && pend.purpose === 'register' && Date.now() < pend.expiresAt) {
+      S.regEmail = pend.email; S.regUser = pend.username;
+      S.authMode = 'register'; S.otpSent = true; S.showAuth = true;
+      S.authMsg = 'Masukkan kode OTP yang sudah dikirim ke ' + pend.email;
+    }
+  } catch (e) {}
+
   var I = {
     search: '<circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>',
     chat: '<path d="M21 12a8 8 0 0 1-8 8H6l-3 3v-7a8 8 0 1 1 18-4z"/>',
@@ -756,7 +765,7 @@ function fzRenderFrameOverlay(container, frameObj) {
       function loadFromShinigami() {
         var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
         if (!cid) return Promise.resolve([]);
-        var bases = isLocal ? ['/shngm-api', 'https://api.shinigami.io/v1'] : ['https://api.shinigami.io/v1'];
+        var bases = isLocal ? ['/shngm-api', 'https://api.shngm.io/v1'] : ['https://api.shngm.io/v1'];
         function tryBase(idx) {
           if (idx >= bases.length) return Promise.resolve([]);
           return fetch(bases[idx] + '/chapter/detail/' + encodeURIComponent(String(cid)))
@@ -2405,7 +2414,7 @@ function pageAuraBadge() {
     if (hit) return Promise.resolve(hit);
     if (!/^[0-9a-f-]{16,}$/i.test(dec)) return Promise.resolve(null);
     var isLocal = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
-    var apiBase = isLocal ? '/shngm-api' : 'https://api.shinigami.io/v1';
+    var apiBase = isLocal ? '/shngm-api' : 'https://api.shngm.io/v1';
     return fetch(apiBase + '/manga/detail/' + encodeURIComponent(dec))
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (res) {
@@ -5247,7 +5256,7 @@ function pageAuraBadge() {
   if (window.__fzChapterFallbackBound) return;
   window.__fzChapterFallbackBound = true;
   var RAW_BASE = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/komik";
-  var SHINI_API = "https://api.shinigami.io/v1";
+  var SHINI_API = "https://api.shngm.io/v1";
 
   function extractPanelsFromDetail(jsonObj) {
     var d = (jsonObj && (jsonObj.data || jsonObj)) || {};
