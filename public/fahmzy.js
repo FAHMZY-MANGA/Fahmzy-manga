@@ -222,7 +222,6 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
       }, 25000);
     }
   }
-  }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mount);
