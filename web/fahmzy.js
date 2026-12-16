@@ -1061,11 +1061,16 @@ var FZ_PAGE = 40;
     var chTxt = ch ? ('Ch. ' + String(ch).replace(/^ch\.?\s*/i, '')) : '';
     var cov = img(s.cover || '', s);
     var href = '/series/' + encodeURIComponent(s.id || s.folder || s.title);
-    return '<a class="fz-card" data-sid="' + esc(s.id || s.folder || '') + '" data-go="' + esc(href) + '" href="' + esc(href) + '">' +
-      '<div class="cov"><img loading="lazy" src="' + esc(cov) + '" alt="' + esc(s.title) + '"></div>' +
+    return '<a class="gi" style="display:block;text-decoration:none;color:inherit;min-width:0" data-sid="' + esc(s.id || s.folder || '') + '" data-go="' + esc(href) + '" href="' + esc(href) + '">' +
+      '<div class="thumb" style="position:relative;width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#161922">' +
+        '<img loading="lazy" src="' + esc(cov) + '" alt="' + esc(s.title) + '" style="width:100%;height:100%;object-fit:cover;display:block">' +
+      '</div>' +
       '<div class="meta">' +
-        '<div class="tt">' + (idx ? '<i class="rk">' + idx + '</i> ' : '') + esc(s.title) + '</div>' +
-        (chTxt ? '<div class="sub">' + esc(chTxt) + '</div>' : '') +
+        (idx ? '<span style="font:italic 700 18px/1 Caveat,Patrick Hand,cursive;color:#5ce6d0;flex:0 0 auto">' + idx + '</span>' : '') +
+        '<div style="min-width:0;flex:1">' +
+          '<div style="font:600 13px/1.25 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(s.title) + '</div>' +
+          (chTxt ? '<div style="font-size:11px;color:#9aa3b2;margin-top:2px">' + esc(chTxt) + '</div>' : '') +
+        '</div>' +
       '</div></a>';
   }
 
@@ -5480,8 +5485,8 @@ function pageAuraBadge() {
       closeComicSheet();
       var _pool = (typeof S !== "undefined" && S && Array.isArray(S.series)) ? S.series : (window.__fzCatalog || []);
       var sObj = _pool.find(function (x) { return String(x.id || x.folder || x.slug) === String(seriesId); }) || { id: seriesId, title: titleText || "Komik" };
-      var bm = store.get("fm_bm", []), isBm = bm.some(function (x) { return String(x.id || x) === String(sObj.id); });
-      var qList = store.get("fm_queue", []), isQ = qList.some(function (x) { return String(x.id || x) === String(sObj.id); });
+      var _stGet = function(k, d){ try { return (typeof store !== "undefined" && store && store.get) ? store.get(k, d) : (JSON.parse(localStorage.getItem(k) || "null") || d); } catch(e){ return d; } }; var bm = _stGet("fm_bm", []), isBm = bm.some(function (x) { return String(x.id || x) === String(sObj.id); });
+      var qList = _stGet("fm_queue", []), isQ = qList.some(function (x) { return String(x.id || x) === String(sObj.id); });
       var wrap = document.createElement("div");
       wrap.id = "fzComicCtxSheet"; wrap.className = "fz-ctx-overlay";
       wrap.innerHTML = '<div class="fz-ctx-box"><div class="fz-ctx-head"><div class="fz-ctx-title">' + esc(sObj.title || titleText || "Menu Komik") + '</div><button type="button" class="fz-ctx-x" id="fzCtxClose">&times;</button></div>'
