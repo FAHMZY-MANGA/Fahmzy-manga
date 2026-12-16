@@ -1072,7 +1072,7 @@ var FZ_PAGE = 40;
         window.__fzKomikList = kl; window.__fzKomikShown = Math.min(kl.length, FZ_PAGE);
         h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' + (kl.length > FZ_PAGE ? '<div id=\"fzMoreSentinel\" style=\"height:1px\"></div>' : '') : '<div class="empty">Belum ada komik.</div>';
       } else {
-        h += l.length ? '<div class="grid">' + l.map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
+        h += l.length ? '<div class="grid">' + l.slice(0, FZ_PAGE).map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
       }
       return h + '</div>' + bottomNav();
     }
