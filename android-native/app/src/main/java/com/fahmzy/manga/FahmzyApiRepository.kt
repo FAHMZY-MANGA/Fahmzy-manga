@@ -278,7 +278,7 @@ object FahmzyApiRepository {
                 val item = arr.optJSONObject(i) ?: continue
                 val name = item.optString("name")
                 val dl = item.optString("download_url")
-                if (name.matches(Regex(".*\.(jpg|jpeg|png|webp)$", RegexOption.IGNORE_CASE)) && dl.isNotEmpty()) {
+                if (name.matches(Regex(".*\\.(jpg|jpeg|png|webp)$", RegexOption.IGNORE_CASE)) && dl.isNotEmpty()) {
                     imgFiles.add(dl)
                 }
             }
