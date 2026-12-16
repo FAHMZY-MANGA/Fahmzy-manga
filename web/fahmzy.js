@@ -35,7 +35,7 @@ window.__fzThumb = function (url, w) {
   try {
     url = String(url || "");
     if (!/^https?:\/\//i.test(url) || /^https?:\/\/(wsrv\.nl|images\.weserv\.nl)\//i.test(url) || /\.(gif|svg)(\?|$)/i.test(url)) return url;
-    return "https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=" + (w || 240) + "&output=webp&q=65";
+    return "https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=" + (w || 220) + "&output=webp&q=62";
   } catch (e) { return url; }
 };
 window.__FAHMZY_IMG_ERR__ = function (img) {
@@ -148,18 +148,22 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
       if (t && m) t.textContent = m;
     }
 
+    var renderPct = 90;
+
     function step() {
       if (!bks || !cam) return;
       if (s === 0) {
+        renderPct = 90;
         bks.classList.remove("closed");
         cam.style.setProperty("--z", ".85");
         set(14, "Membuka sampul...");
       } else if (s <= n) {
         pg[s].classList.add("on");
         cam.style.setProperty("--z", (.85 + .3 * s / n).toFixed(2));
-        set(Math.min(90, 14 + (s / n) * 76), "Membuka halaman " + s + "/" + n);
+        set(Math.min(90, Math.round(14 + (s / n) * 76)), "Membuka halaman " + s + "/" + n);
       } else {
-        set(90, "Merender halaman...");
+        if (renderPct < 99) renderPct += 1;
+        set(renderPct, "Merender halaman...");
       }
       s++;
     }
@@ -173,17 +177,21 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
       var imgs = Array.prototype.slice.call(app.querySelectorAll("img"));
       var waited = Date.now() - bootAt;
       var rich = imgs.length >= 3 || (app.textContent || "").trim().length > 300;
-      if (!rich && waited < 12000) return false;
+      if (!rich && waited < 10000) return false;
       if (imgs.length === 0) return true;
-      var checkImgs = imgs.slice(0, 6);
+      var checkImgs = imgs.slice(0, 2);
       for (var i = 0; i < checkImgs.length; i++) {
-        var im = checkImgs[i];
-        if (!im.complete) return false;
+        if (!checkImgs[i].complete) return false;
       }
       return true;
     }
 
-    window.fzHideLoading = function () {
+    window.fzHideLoading = function (force) {
+      if (!force && typeof isHomeFullyRendered === "function" && !isHomeFullyRendered()) {
+        if (renderPct < 99) renderPct += 1;
+        set(renderPct, "Menyiapkan katalog komik...");
+        return;
+      }
       if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       if (maxTimer) { clearTimeout(maxTimer); maxTimer = null; }
@@ -193,8 +201,8 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
         if (root) root.classList.add("off");
         setTimeout(function () {
           if (root && root.parentNode) root.parentNode.removeChild(root);
-        }, 550);
-      }, 280);
+        }, 450);
+      }, 220);
     };
 
     if (!bootPlayed) {
@@ -202,23 +210,28 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
       step();
       stepTimer = setInterval(function () {
         if (s <= n + 1) step();
-      }, 230);
+      }, 210);
 
       var startedAt = Date.now();
       pollTimer = setInterval(function () {
-        if ((Date.now() - startedAt) < 1200) return;
+        if ((Date.now() - startedAt) < 1000) return;
         if (s <= n + 1) return;
         if (isHomeFullyRendered()) {
-          if (!readyAt) { readyAt = Date.now(); set(96, "Hampir selesai..."); }
-          else if (Date.now() - readyAt > 500) window.fzHideLoading();
+          if (!readyAt) {
+            readyAt = Date.now();
+            set(98, "Hampir selesai...");
+          } else if (Date.now() - readyAt > 300) {
+            window.fzHideLoading(true);
+          }
         } else {
           readyAt = 0;
-          set(90, "Merender halaman...");
+          if (renderPct < 99) renderPct += 1;
+          set(renderPct, "Merender halaman...");
         }
       }, 180);
 
       maxTimer = setTimeout(function () {
-        window.fzHideLoading();
+        window.fzHideLoading(true);
       }, 25000);
     }
   }
@@ -5561,9 +5574,13 @@ function pageAuraBadge() {
 
 ;(function () {
   setTimeout(function () {
-    var bk = document.getElementById('fzBk3d');
-    if (bk) bk.remove();
-  }, 1800);
+    if (typeof window.fzHideLoading === 'function') {
+      window.fzHideLoading(true);
+    } else {
+      var bk = document.getElementById('fzBk3d');
+      if (bk) bk.remove();
+    }
+  }, 25000);
 
   setInterval(function () {
     if (document.getElementById("fzToggleF") && !document.getElementById("fzToggleF").dataset.bound) {
