@@ -8,7 +8,7 @@ on:
       - 'apk-base/**'
       - 'capacitor.config.json'
       - 'package.json'
-      - '.github/workflows/**'
+      - '.github/workflows/build-apk.yml'
 
 jobs:
   build-apk:
@@ -28,6 +28,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
       - name: Install dependencies & sync web bundle
         run: |
           npm install --no-audit --no-fund
@@ -38,9 +43,7 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload FAHMZY Manga APK
         uses: actions/upload-artifact@v4
