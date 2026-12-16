@@ -2850,6 +2850,8 @@ function pageAuraBadge() {
       if (S.nav === 'komunitas') return done(pageKomunitas());
       if (S.nav === 'profil') return done(pageProfil());
       return done(pageHome());
+    }).catch(function (err) {
+      app.innerHTML = '<div style="padding:24px;color:#ff6b6b;font-family:monospace;white-space:pre-wrap">RENDER ERROR: ' + (err && err.stack ? err.stack : err) + '</div>';
     });
   }
   function go(u) {
