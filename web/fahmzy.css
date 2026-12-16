@@ -1793,3 +1793,35 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
 .bk3d .bar{border:3px solid var(--bk-accent)!important;border-radius:12px 8px 11px 9px/9px 11px 8px 12px!important;background:rgba(78,161,255,.12)!important;box-shadow:0 0 14px rgba(78,161,255,.25)!important}
 .bk3d .bar > i,.bk3d #bkf{background:linear-gradient(90deg,#1c3f86 0%,#4ea1ff 70%,#9fd0ff 100%)!important;box-shadow:0 0 10px rgba(78,161,255,.6)!important;border-radius:8px 6px 7px 6px/6px 7px 6px 8px!important}
 .bk3d .lbl{color:#cfe0ff;font:700 15px "Patrick Hand",ui-monospace,Menlo,monospace}
+
+/* === COVER PANEL BUKU 3D UTUH (ANTI POTONG) === */
+.bk3d .g i.c1{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2F100%2520Days%2520of%2520Nahong%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c2{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2F1st%2520in%2520Class%2520Hides%2520Regression%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c3{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2F30%2520Years%2520Have%2520Passed%2520Since%2520The%2520Prologue%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c4{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2F37.5%25E2%2584%2583%2520Hidden%2520Love%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c5{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2F44th%2520Period%2520Survival%2520Class%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c6{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2F50%2520Ways%2520to%2520Dump%2520the%2520Psychopathic%2520Mastermind%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c7{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2FA%2520Bad%2520Person%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c8{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2FA%2520Court%2520Magician%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c9{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2FA%2520Despicable%2520Marriage%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c10{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2FA%2520Dragonslayer%25E2%2580%2599s%2520Peerless%2520Regression%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c11{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2FA%2520Former%2520Pastor%2520In%2520Another%2520World%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c12{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2FA%2520Guide%2520to%2520the%2520Right%2520Life%2520for%2520Rankers%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c13{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2FA%2520Misunderstood%2520Blind%2520Date%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c14{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2FA%2520Regressor%25E2%2580%2599s%2520Tale%2520of%2520Cultivation%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+.bk3d .g i.c15{background-image:url("https://wsrv.nl/?url=https%3A%2F%2Fraw.githubusercontent.com%2FFAHMZY-MANGA%2Ffahmzy-manga-api%2Fmain%2Fapi%2Fkomik%2FA%2520Transmigrator%25E2%2580%2599s%2520Privilege%2FLabel%2Fcover.jpg&w=220&output=webp&q=80")!important}
+
+.bk3d .f,.bk3d .k{
+  padding:6px!important;
+  gap:5px!important;
+  grid-template-columns:1fr 1fr!important;
+  grid-template-rows:1fr 1fr!important;
+}
+.bk3d .g i{
+  background-color:#0d1b3a!important;
+  background-position:center center!important;
+  background-size:contain!important;
+  background-repeat:no-repeat!important;
+  border:2px solid #0d1b3a!important;
+  box-shadow:1.5px 1.5px 0 rgba(13,27,58,.45)!important;
+}
