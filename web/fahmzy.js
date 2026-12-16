@@ -1054,7 +1054,22 @@ var FZ_PAGE = 40;
     return l;
     }
 
-    function pageHome() {
+    function card(s, i) {
+    if (!s) return '';
+    var idx = (typeof i === 'number') ? (i + 1) : '';
+    var ch = s.latest_chapter || s.last_chapter || (s.chapters && s.chapters.length ? s.chapters.length : '');
+    var chTxt = ch ? ('Ch. ' + String(ch).replace(/^ch\.?\s*/i, '')) : '';
+    var cov = img(s.cover || '', s);
+    var href = '/series/' + encodeURIComponent(s.id || s.folder || s.title);
+    return '<a class="fz-card" data-sid="' + esc(s.id || s.folder || '') + '" data-go="' + esc(href) + '" href="' + esc(href) + '">' +
+      '<div class="cov"><img loading="lazy" src="' + esc(cov) + '" alt="' + esc(s.title) + '"></div>' +
+      '<div class="meta">' +
+        '<div class="tt">' + (idx ? '<i class="rk">' + idx + '</i> ' : '') + esc(s.title) + '</div>' +
+        (chTxt ? '<div class="sub">' + esc(chTxt) + '</div>' : '') +
+      '</div></a>';
+  }
+
+  function pageHome() {
       try {
         var _extList = window.__FAHMZY_CATALOG_ITEMS || window.ALL_SERIES;
         if (Array.isArray(_extList) && _extList.length > (S.series || []).length) {
@@ -1081,7 +1096,7 @@ var FZ_PAGE = 40;
         window.__fzKomikList = kl; window.__fzKomikShown = Math.min(kl.length, FZ_PAGE);
         h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' + (kl.length > FZ_PAGE ? '<div id=\"fzMoreSentinel\" style=\"height:1px\"></div>' : '') : '<div class="empty">Belum ada komik.</div>';
       } else {
-        h += l.length ? '<div class="grid">' + l.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
+        h += l.length ? '<div class="grid">' + l.slice(0, FZ_PAGE).map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
       }
       return h + '</div>' + bottomNav();
     }
