@@ -1097,7 +1097,11 @@ var FZ_PAGE = 40;
       }
       if (S.nav === 'komik') {
         var kl = (typeof fzApply === 'function') ? fzApply(l, FZ_UI.f, FZ_UI.sort) : (window.fzApply ? window.fzApply(l, FZ_UI.f, FZ_UI.sort) : l);
-        h += fzRenderKomikFilterBar(kl.length);
+        h += (typeof fzRenderKomikFilterBar === 'function')
+          ? fzRenderKomikFilterBar(kl.length)
+          : (window.fzRenderKomikFilterBar
+              ? window.fzRenderKomikFilterBar(kl.length)
+              : '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px"><div style="display:flex;align-items:center;gap:8px"><button type="button" id="fzToggleF" style="padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:13px">Filter</button><select id="fzSortSel" style="padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:#12171f;color:#fff;font-size:13px"><option value="latest">Update terbaru</option><option value="newest">Seri terbaru</option><option value="popular">Paling populer</option><option value="az">A - Z</option></select></div><span style="font-size:12px;color:#5ce6d0;font-weight:600">' + kl.length + ' tampil</span></div>');
         window.__fzKomikList = kl; window.__fzKomikShown = Math.min(kl.length, FZ_PAGE);
         h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' + (kl.length > FZ_PAGE ? '<div id=\"fzMoreSentinel\" style=\"height:1px\"></div>' : '') : '<div class="empty">Belum ada komik.</div>';
       } else {
