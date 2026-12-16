@@ -122,46 +122,44 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   function mount() {
     if (!document.body || window.__fzBkMounted) return;
     window.__fzBkMounted = true;
-    // Pakai buku yang sudah tampil dari fahmzy_bookloader.js; kalau belum ada, buat sekarang
+    var boot0 = document.getElementById("fzBoot");
+    if (boot0 && boot0.parentNode) boot0.parentNode.removeChild(boot0);
     if (!document.getElementById("fzBk3d")) document.body.insertAdjacentHTML("afterbegin", html);
 
     var pg = document.querySelectorAll(".bk3d .p"),
         root = document.querySelector(".bk3d"),
+        bks = document.getElementById("bks"),
         cam = document.getElementById("bkc"),
-        sh = document.getElementById("bks"),
         f = document.getElementById("bkf"),
-        p = document.getElementById("bkp"),
         t = document.getElementById("bkt"),
+        p = document.getElementById("bkp"),
         n = pg.length - 1,
         s = 0,
         stepTimer = null,
         pollTimer = null,
         maxTimer = null,
-        bootPlayed = false;
+        bootPlayed = false,
+        bootAt = Date.now(),
+        readyAt = 0;
 
     function set(v, m) {
       if (f) f.style.width = v + "%";
       if (p) p.textContent = Math.round(v) + "%";
-      if (t) t.textContent = m;
-    }
-
-    function clearTimers() {
-      if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      if (maxTimer) { clearTimeout(maxTimer); maxTimer = null; }
+      if (t && m) t.textContent = m;
     }
 
     function step() {
+      if (!bks || !cam) return;
       if (s === 0) {
-        sh.classList.remove("closed");
-        pg[0].classList.add("on");
-        set(14, "Membuka buku...");
+        bks.classList.remove("closed");
+        cam.style.setProperty("--z", ".85");
+        set(14, "Membuka sampul...");
       } else if (s <= n) {
         pg[s].classList.add("on");
         cam.style.setProperty("--z", (.85 + .3 * s / n).toFixed(2));
-        set(Math.min(94, 14 + (s / n) * 80), "Membuka halaman " + s + "/" + n);
+        set(Math.min(90, 14 + (s / n) * 76), "Membuka halaman " + s + "/" + n);
       } else {
-        set(96, "Merender halaman...");
+        set(90, "Merender halaman...");
       }
       s++;
     }
@@ -169,60 +167,61 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
     function isHomeFullyRendered() {
       var app = document.getElementById("app");
       if (!app) return true;
-      // Belum ada isi sama sekali = halaman belum dirender
       if (!app.children.length) return false;
-      // Selama masih tampil kotak abu-abu (skeleton), halaman belum benar-benar siap
-      if (app.querySelector && app.querySelector(".fz-skel-page")) return false;
-      // Selama masih tampil kotak abu-abu (skeleton), halaman belum benar-benar siap
       if (app.querySelector && app.querySelector(".fz-skel-page")) return false;
       if (activeFetches > 0 && (app.querySelectorAll("img").length < 2)) return false;
       var imgs = Array.prototype.slice.call(app.querySelectorAll("img"));
+      var waited = Date.now() - bootAt;
+      var rich = imgs.length >= 3 || (app.textContent || "").trim().length > 300;
+      if (!rich && waited < 12000) return false;
       if (imgs.length === 0) return true;
       var checkImgs = imgs.slice(0, 6);
       for (var i = 0; i < checkImgs.length; i++) {
         var im = checkImgs[i];
-        if (!im.getAttribute("src")) continue;
         if (!im.complete) return false;
       }
       return true;
     }
 
     window.fzHideLoading = function () {
-      clearTimers();
-      triggerBottomHomeRender();
-      cam.classList.add("zoom");
+      if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (maxTimer) { clearTimeout(maxTimer); maxTimer = null; }
+      if (!root || root.classList.contains("off")) return;
       set(100, "Selesai!");
       setTimeout(function () {
-        root.classList.add("fz-hide");
-        triggerBottomHomeRender();
+        if (root) root.classList.add("off");
         setTimeout(function () {
           if (root && root.parentNode) root.parentNode.removeChild(root);
-        }, 400);
-      }, 420);
+        }, 550);
+      }, 280);
     };
 
-    // Hanya jalankan sekali saat web pertama kali dibuka
     if (!bootPlayed) {
       bootPlayed = true;
       step();
-      stepTimer = setInterval(step, 300);
+      stepTimer = setInterval(function () {
+        if (s <= n + 1) step();
+      }, 230);
 
       var startedAt = Date.now();
-        // Biarkan animasi buku selesai membuka semua halaman dulu (sampai tahap "Merender halaman")
-        if (s <= n + 1) return;
       pollTimer = setInterval(function () {
         if ((Date.now() - startedAt) < 1200) return;
-        // Biarkan animasi buku selesai membuka semua halaman dulu (sampai tahap "Merender halaman")
         if (s <= n + 1) return;
         if (isHomeFullyRendered()) {
-          window.fzHideLoading();
+          if (!readyAt) { readyAt = Date.now(); set(96, "Hampir selesai..."); }
+          else if (Date.now() - readyAt > 500) window.fzHideLoading();
+        } else {
+          readyAt = 0;
+          set(90, "Merender halaman...");
         }
       }, 180);
 
       maxTimer = setTimeout(function () {
         window.fzHideLoading();
-      }, 15000);
+      }, 25000);
     }
+  }
   }
 
   if (document.readyState === "loading") {
