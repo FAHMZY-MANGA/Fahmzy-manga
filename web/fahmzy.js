@@ -1096,7 +1096,7 @@ var FZ_PAGE = 40;
         h += '<div class="sec"><span class="pill">' + (S.nav === 'komik' ? 'Daftar komik' : 'Hasil pencarian') + '</span><span class="mute">' + l.length + ' judul</span></div>';
       }
       if (S.nav === 'komik') {
-        var kl = fzApply(l, FZ_UI.f, FZ_UI.sort);
+        var kl = (typeof fzApply === 'function') ? fzApply(l, FZ_UI.f, FZ_UI.sort) : (window.fzApply ? window.fzApply(l, FZ_UI.f, FZ_UI.sort) : l);
         h += fzRenderKomikFilterBar(kl.length);
         window.__fzKomikList = kl; window.__fzKomikShown = Math.min(kl.length, FZ_PAGE);
         h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' + (kl.length > FZ_PAGE ? '<div id=\"fzMoreSentinel\" style=\"height:1px\"></div>' : '') : '<div class="empty">Belum ada komik.</div>';
