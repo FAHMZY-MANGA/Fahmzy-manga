@@ -18,8 +18,8 @@ on:
         required: false
         default: "9999"
         type: string
-  schedule:
-    - cron: '0 */6 * * *'
+  repository_dispatch:
+    types: [new-chapter]
 
 permissions:
   contents: write
