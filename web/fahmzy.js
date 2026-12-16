@@ -4615,13 +4615,38 @@ function pageAuraBadge() {
           clearProps: 'transform,opacity'
         }
       );
+    } else {
+      list.forEach(function (el, idx) {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = 'fzBoxFromBottom .45s cubic-bezier(.16,1,.3,1) ' + (idx * 32) + 'ms both';
+      });
     }
   }
 
   // 1. Animasi penuh HANYA saat pindah halaman/menu utama (bukan saat masih di Home & klik sub-tab)
   function animateMainPageEntry() {
     var path = location.pathname || '/';
-    if (path.indexOf('/series/') === 0) return;
+    if (path.indexOf('/series/') !== -1) {
+      var sRoot = document.getElementById('app');
+      if (!sRoot) return;
+      var sSig = path + '|' + (sRoot.querySelector('h1,h2')?.textContent || '');
+      if (sSig === lastMainRoute) return;
+      lastMainRoute = sSig;
+
+      sRoot.querySelectorAll('.stat strong, .stat-box strong, .stat .val, .stat-box .val, .det-stats b, .det-stat b').forEach(countUpScoped);
+      var sBlocks = sRoot.querySelectorAll(
+        '.det-cov, .dt-cov, .det-hero img, h1, h2, .det-stats > *, .stat, .stat-box, .act-grid > *, .sepuh-bar, .syn, .det-tabs, .ch-list > *, .ch-row, .ch-item'
+      );
+      if (window.gsap && sBlocks.length) {
+        animateElements(sBlocks, { y: 18, scale: 0.96 });
+      } else {
+        Array.from(sBlocks).slice(0, 24).forEach(function (el, idx) {
+          el.style.animation = 'fzBoxFromBottom .42s cubic-bezier(.16,1,.3,1) ' + (idx * 28) + 'ms both';
+        });
+      }
+      return;
+    }
 
     var root = document.getElementById('app');
     if (!root) return;
@@ -4659,7 +4684,7 @@ function pageAuraBadge() {
     if (!root) return;
 
     // A. Klik tombol Navigasi Utama Bawah / Atas
-    var mainNavBtn = ev.target.closest('nav button, nav a, .nav button, .nav a, [data-nav], .back, .btn-back');
+    var mainNavBtn = ev.target.closest('nav button, nav a, .nav button, .nav a, [data-nav], .back, .btn-back, a[href*="/series/"], [data-go*="/series/"]');
     if (mainNavBtn) {
       setTimeout(animateMainPageEntry, 35);
       return;
