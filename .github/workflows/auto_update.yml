@@ -1,4 +1,4 @@
-name: Fetch Full Chapters To GitHub
+name: Update info.json Chapters (URL Only)
 
 on:
   workflow_dispatch:
@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Download full chapters & push in batches
+      - name: Fetch chapter URLs & update kode/info.json
         env:
           JUDUL: ${{ inputs.judul }}
           START_CP: ${{ inputs.start_cp }}
@@ -66,10 +66,11 @@ jobs:
 
           repo_dir = Path.cwd()
           komik_dir = repo_dir / "api" / "komik" / judul
-          chap_root = komik_dir / "Chapter"
+          label_dir = komik_dir / "label"
           kode_root = komik_dir / "kode"
-          chap_root.mkdir(parents=True, exist_ok=True)
+          label_dir.mkdir(parents=True, exist_ok=True)
           kode_root.mkdir(parents=True, exist_ok=True)
+          info_path = kode_root / "info.json"
 
           headers = {"User-Agent": "Mozilla/5.0"}
           if api_key:
@@ -80,28 +81,41 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as resp:
                   return json.loads(resp.read().decode("utf-8"))
 
-          def download_file(url: str, dest: Path):
-              req = urllib.request.Request(url, headers=headers)
-              with urllib.request.urlopen(req, timeout=45) as resp:
-                  dest.write_bytes(resp.read())
+          def download_cover(url: str, dest: Path):
+              if dest.exists() or not url:
+                  return
+              try:
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      dest.write_bytes(resp.read())
+                  print(f"[COVER OK] {dest}")
+              except Exception as e:
+                  print(f"[COVER SKIP] {e}")
 
-          def git_push_batch(batch_label: str):
-              subprocess.run(["git", "add", "api/komik"], check=True)
-              status = subprocess.run(
-                  ["git", "diff", "--cached", "--quiet"],
-                  check=False,
-              )
-              if status.returncode != 0:
-                  subprocess.run(
-                      ["git", "commit", "-m", f"feat: full chapter {judul} ({batch_label})"],
-                      check=True,
-                  )
-                  subprocess.run(["git", "push", "origin", "main"], check=True)
-                  print(f"[PUSH OK] {judul} -> {batch_label}")
+          # Baca info.json yang sudah ada (jika ada)
+          info = {}
+          if info_path.exists():
+              try:
+                  info = json.loads(info_path.read_text(encoding="utf-8"))
+              except Exception:
+                  info = {}
+
+          if not info.get("title"):
+              info["title"] = judul
+
+          # Kumpulkan chapter lama berdasarkan nomor
+          existing = {}
+          for c in (info.get("chapters") or []):
+              if isinstance(c, dict):
+                  no = c.get("no") if c.get("no") is not None else c.get("chapter_number")
+                  if no is not None:
+                      try:
+                          existing[int(float(no))] = c
+                      except Exception:
+                          pass
 
           empty_streak = 0
-          batch_start = start_cp
-          batch_size = 25
+          cover_url = info.get("cover") or ""
 
           for cp in range(start_cp, end_cp + 1):
               encoded_title = urllib.parse.quote(judul)
@@ -135,33 +149,43 @@ jobs:
                   continue
 
               empty_streak = 0
-              cp_folder = chap_root / f"cp{cp}"
-              cp_folder.mkdir(parents=True, exist_ok=True)
+              if not cover_url and data.get("cover"):
+                  cover_url = data["cover"]
 
-              saved_files = []
-              for idx, img_url in enumerate(images, start=1):
-                  parsed_ext = Path(urllib.parse.urlparse(img_url).path).suffix.lower()
-                  ext = parsed_ext if parsed_ext in {".jpg", ".jpeg", ".png", ".webp"} else ".webp"
-                  fname = f"{idx:03d}{ext}"
-                  target_file = cp_folder / fname
-                  download_file(img_url, target_file)
-                  saved_files.append(f"api/komik/{judul}/Chapter/cp{cp}/{fname}")
-
-              kode_payload = {
-                  "title": judul,
-                  "chapter": f"cp{cp}",
-                  "total_pages": len(saved_files),
-                  "files": saved_files,
+              existing[cp] = {
+                  "id": f"cp{cp}",
+                  "no": cp,
+                  "title": f"Chapter {cp}",
+                  "date": data.get("date") or "",
+                  "thumb": data.get("thumb") or cover_url,
+                  "pages": images,
               }
-              (kode_root / f"cp{cp}.json").write_text(
-                  json.dumps(kode_payload, indent=2, ensure_ascii=False),
-                  encoding="utf-8",
+              print(f"[OK] {judul} cp{cp} ({len(images)} halaman URL)")
+
+          if cover_url:
+              download_cover(cover_url, label_dir / "cover.jpg")
+              info["cover"] = cover_url
+
+          # Urutkan chapter dari 1 sampai terakhir & simpan ke kode/info.json
+          sorted_nos = sorted(existing.keys())
+          info["chapters"] = [existing[n] for n in sorted_nos]
+          info["total_chapters"] = len(sorted_nos)
+
+          info_path.write_text(
+              json.dumps(info, indent=2, ensure_ascii=False),
+              encoding="utf-8",
+          )
+          print(f"[SAVED] {info_path} -> {len(sorted_nos)} chapters")
+
+          subprocess.run(["git", "add", f"api/komik/{judul}/kode/info.json", f"api/komik/{judul}/label"], check=True)
+          status = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False)
+          if status.returncode != 0:
+              subprocess.run(
+                  ["git", "commit", "-m", f"feat: update info.json chapters {judul} ({len(sorted_nos)} cp)"],
+                  check=True,
               )
-              print(f"[OK] {judul} cp{cp} ({len(saved_files)} halaman)")
-
-              if (cp - batch_start + 1) >= batch_size:
-                  git_push_batch(f"cp{batch_start}-cp{cp}")
-                  batch_start = cp + 1
-
-          git_push_batch(f"cp{batch_start}-akhir")
+              subprocess.run(["git", "push", "origin", "main"], check=True)
+              print(f"[PUSH OK] {judul}")
+          else:
+              print("Tidak ada perubahan baru di info.json.")
           PY
