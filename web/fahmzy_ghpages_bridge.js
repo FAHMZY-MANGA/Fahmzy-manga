@@ -373,31 +373,15 @@
       return txt ? JSON.parse(txt) : [];
     } catch (e) { return null; }
   }
-  async function sbFindUser(ident) {
-    var q = encodeURIComponent(String(ident || "").trim().toLowerCase());
-    if (!q) return null;
-    var rows = await sbRequest("fahmzy_users?or=(email.eq." + q + ",username.ilike." + q + ")&limit=1");
-    return (rows && rows[0]) || null;
+  async function sbPass(pass) {
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("fahmzy:" + pass));
+    return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
-  async function sbUpsertUser(user, pw) {
-    var em = String((user && user.email) || "").trim().toLowerCase();
-    if (!em || !sbEnabled()) return false;
-    var payload = {
-      email: em,
-      username: String(user.username || user.name || em.split("@")[0]),
-      profile: user,
-      updated_at: new Date().toISOString()
-    };
-    if (pw && pw.salt && pw.hash) {
-      payload.pw_salt = pw.salt;
-      payload.pw_hash = pw.hash;
-    }
-    var res = await sbRequest("fahmzy_users?on_conflict=email", {
-      method: "POST",
-      headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
-      body: JSON.stringify(payload)
-    });
-    return Boolean(res);
+  function sbFindUser(ident, secret) {
+    return sbRequest("rpc/fahmzy_login", { method: "POST", body: JSON.stringify({ p_ident: ident, p_pass: secret }) });
+  }
+  function sbUpsertUser(user, secret) {
+    return sbRequest("rpc/fahmzy_register", { method: "POST", body: JSON.stringify({ p_email: user.email, p_username: user.username, p_pass: secret }) });
   }
 
   window.fetch = async function (input, init) {
@@ -438,6 +422,7 @@
         return jsonResponse({ ok: false, error: "Masukkan alamat Gmail/email yang valid." }, 400);
       }
       var isReset = sBody.purpose === "reset";
+      if (isReset && sbEnabled()) return jsonResponse({ ok: false, error: "Reset password belum tersedia untuk sementara." }, 400);
       if (isReset) {
         var acc = accounts()[email];
         if (!acc) return jsonResponse({ ok: false, error: "Email ini belum terdaftar di perangkat ini. Daftar dulu ya." }, 404);
@@ -462,7 +447,7 @@
       var code6 = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
       var pending = JSON.stringify({
         purpose: isReset ? "reset" : "register",
-        email: email, username: uname, pw: isReset ? null : await hashPw(pass),
+        email: email, username: uname, pw: isReset ? null : await hashPw(pass), srv: isReset ? null : await sbPass(pass),
         code: code6, sentAt: now, expiresAt: now + 300000, tries: 0
       });
       var mail = (window.FAHMZY_AUTH_CONFIG || {}).emailjs || {};
@@ -544,6 +529,12 @@
         id: "gh-" + Date.now(), username: pend.username, name: pend.username,
         email: pend.email, role: "Member", avatar: "", border: "", verified: true
       };
+      if (sbEnabled() && pend.srv) {
+        var made = await sbUpsertUser(usrNew, pend.srv);
+        if (!made) return jsonResponse({ ok: false, error: "Server akun tidak merespons. Minta kode baru." }, 502);
+        if (!made.ok) return jsonResponse({ ok: false, error: made.error }, 409);
+        usrNew = made.user;
+      }
       saveAccount(usrNew, pend.pw);
       localStorage.setItem(userKey, JSON.stringify(usrNew));
       return jsonResponse({ ok: true, user: usrNew });
@@ -577,12 +568,26 @@
         var ident = String(body.ident || "").trim().toLowerCase();
         var pw = String(body.password || "").trim();
         if (!ident || !pw) return jsonResponse({ ok: false, error: "Email/username dan password wajib diisi." }, 400);
+        var secret = await sbPass(pw);
+        var remote = sbEnabled() ? await sbFindUser(ident, secret) : null;
+        if (remote && remote.ok) {
+          var mine = (accounts()[remote.user.email] || {}).user;
+          var full = Object.assign({}, mine || {}, { id: remote.user.id, email: remote.user.email, username: remote.user.username });
+          if (!mine) full = remote.user;
+          saveAccount(full, await hashPw(pw));
+          localStorage.setItem(userKey, JSON.stringify(full));
+          return jsonResponse({ ok: true, user: full });
+        }
         var hit = Object.values(accounts()).find(function (x) {
           return String(x.user.email || "").toLowerCase() === ident || String(x.user.username || "").toLowerCase() === ident;
         });
-        if (!hit) return jsonResponse({ ok: false, error: "Akun belum terdaftar. Daftar pakai OTP atau lanjut dengan Google." }, 404);
+        if (!hit) return jsonResponse({ ok: false, error: remote ? remote.error : "Akun belum terdaftar. Daftar pakai OTP atau lanjut dengan Google." }, 404);
         if (!hit.hash) return jsonResponse({ ok: false, error: "Akun ini belum punya password. Ketuk Lupa password untuk membuatnya." }, 401);
         if ((await hashPw(pw, hit.salt)).hash !== hit.hash) return jsonResponse({ ok: false, error: "Password salah." }, 401);
+        if (remote) {
+          var moved = await sbUpsertUser(hit.user, secret);  // pindahkan akun lama ke server
+          if (moved && !moved.ok) return jsonResponse({ ok: false, error: "Email/username atau password salah." }, 401);
+        }
         localStorage.setItem(userKey, JSON.stringify(hit.user));
         return jsonResponse({ ok: true, user: hit.user });
       }
