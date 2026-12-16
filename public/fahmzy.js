@@ -35,7 +35,7 @@ window.__fzThumb = function (url, w) {
   try {
     url = String(url || "");
     if (!/^https?:\/\//i.test(url) || /^https?:\/\/(wsrv\.nl|images\.weserv\.nl)\//i.test(url) || /\.(gif|svg)(\?|$)/i.test(url)) return url;
-    return "https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=" + (w || 320) + "&output=webp&q=72";
+    return "https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=" + (w || 240) + "&output=webp&q=65";
   } catch (e) { return url; }
 };
 window.__FAHMZY_IMG_ERR__ = function (img) {
