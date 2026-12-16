@@ -569,7 +569,22 @@ function fzRenderFrameOverlay(container, frameObj) {
     var m = t.match(/(\d+(?:\.\d+)?)/);
     return m ? Number(m[1]) : null;
   }
-  function fj(path) { return fetch('/repo-api/' + path, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function fj(path) {
+    var isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0 || location.protocol === 'capacitor:' || location.hostname === 'localhost';
+    var primary = isGh ? ('./' + path) : ('/repo-api/' + path);
+    return fetch(primary, { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (d) {
+        if (d) return d;
+        if (path === 'index.json') {
+          return fetch('./fahmzy_local_catalog.json')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; });
+        }
+        return null;
+      });
+  }
 
   function img(u, sCtx, cCtx) {
     if (!u) return '';
