@@ -1,21 +1,24 @@
 {
-  "appId": "store.fahmzy.manga",
+  "appId": "com.fahmzy.manga",
   "appName": "FAHMZY Manga",
   "webDir": "web",
   "bundledWebRuntime": false,
-  "backgroundColor": "#0b0e14",
   "server": {
-    "url": "https://fahmzy-manga.github.io/Fahmzy-manga/",
-    "cleartext": true,
+    "androidScheme": "https",
     "allowNavigation": [
-      "fahmzy-manga.github.io",
       "*.github.io",
+      "raw.githubusercontent.com",
+      "api.github.com",
       "*.supabase.co",
-      "raw.githubusercontent.com"
+      "storage.shngm.id",
+      "wsrv.nl",
+      "accounts.google.com",
+      "challenges.cloudflare.com",
+      "api.emailjs.com"
     ]
   },
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#0b0e14"
+    "backgroundColor": "#0d0e11"
   }
 }

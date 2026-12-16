@@ -9,10 +9,10 @@
   if (window.__fzGhBridgeActive) return;
   window.__fzGhBridgeActive = true;
 
-  var isGhPages = /\.github\.io$/i.test(location.hostname) || /^(127\.0\.0\.1|localhost)$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0;
+  var isGhPages = /\.github\.io$/i.test(location.hostname) || /^(127\.0\.0\.1|localhost)$/i.test(location.hostname) || location.protocol === "capacitor:" || location.protocol === "file:" || location.pathname.indexOf("/Fahmzy-manga") === 0;
   if (!isGhPages) return;
 
-  var BASE = (/^(127\.0\.0\.1|localhost)$/i.test(location.hostname) && location.pathname.indexOf("/Fahmzy-manga") !== 0) ? "" : "/Fahmzy-manga";
+  var BASE = ((/^(127\.0\.0\.1|localhost)$/i.test(location.hostname) || location.protocol === "capacitor:" || location.protocol === "file:") && location.pathname.indexOf("/Fahmzy-manga") !== 0) ? "" : "/Fahmzy-manga";
   var REPO_OWNER = "FAHMZY-MANGA";
   var REPO_NAME = "fahmzy-manga-api";
   var BRANCH = "main";
