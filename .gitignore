@@ -24,3 +24,6 @@ node_modules/
 nohup.out
 server.log
 update_label_info.py
+
+api/
+*.apk
