@@ -1054,25 +1054,69 @@ var FZ_PAGE = 40;
     return l;
     }
 
-    function card(s, i) {
-    if (!s) return '';
-    var idx = (typeof i === 'number') ? (i + 1) : '';
-    var ch = s.latest_chapter || s.last_chapter || (s.chapters && s.chapters.length ? s.chapters.length : '');
-    var chTxt = ch ? ('Ch. ' + String(ch).replace(/^ch\.?\s*/i, '')) : '';
-    var cov = img(s.cover || '', s);
-    var href = '/series/' + encodeURIComponent(s.id || s.folder || s.title);
-    return '<a class="gi" style="display:block;text-decoration:none;color:inherit;min-width:0" data-sid="' + esc(s.id || s.folder || '') + '" data-go="' + esc(href) + '" href="' + esc(href) + '">' +
-      '<div class="thumb" style="position:relative;width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#161922">' +
-        '<img loading="lazy" src="' + esc(cov) + '" alt="' + esc(s.title) + '" style="width:100%;height:100%;object-fit:cover;display:block">' +
-      '</div>' +
-      '<div class="meta">' +
-        (idx ? '<span style="font:italic 700 18px/1 Caveat,Patrick Hand,cursive;color:#5ce6d0;flex:0 0 auto">' + idx + '</span>' : '') +
-        '<div style="min-width:0;flex:1">' +
-          '<div style="font:600 13px/1.25 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(s.title) + '</div>' +
-          (chTxt ? '<div style="font-size:11px;color:#9aa3b2;margin-top:2px">' + esc(chTxt) + '</div>' : '') +
-        '</div>' +
-      '</div></a>';
+function fzRenderKomikFilterBar(count) {
+  var genres = ['Action','Adventure','Comedy','Drama','Fantasy','Martial Arts','Murim','Romance','School Life','Sci-Fi','Thriller','Isekai','System','Tower'];
+  if (FZ_UI.qGenre) {
+    genres = genres.filter(function(g){ return g.toLowerCase().indexOf(FZ_UI.qGenre.toLowerCase()) !== -1; });
   }
+  var shownG = FZ_UI.moreGen ? genres : genres.slice(0, 8);
+  var h = '<div class="fz-bar">'
+    + '<button type="button" class="fz-btn ' + (FZ_UI.openFilter ? 'on' : '') + '" id="fzToggleF">Filter</button>'
+    + '<select class="fz-sel" id="fzSortS">'
+    + '<option value="update"' + (FZ_UI.sort==='update'?' selected':'') + '>Update terbaru</option>'
+    + '<option value="new"' + (FZ_UI.sort==='new'?' selected':'') + '>Seri terbaru</option>'
+    + '<option value="pop"' + (FZ_UI.sort==='pop'?' selected':'') + '>Paling populer</option>'
+    + '<option value="az"' + (FZ_UI.sort==='az'?' selected':'') + '>A - Z</option>'
+    + '</select>'
+    + '<span style="margin-left:auto;font-size:13px;font-style:italic;color:#5ce6d0">' + count + ' tampil</span>'
+    + '</div>';
+
+  if (FZ_UI.openFilter) {
+    h += '<div class="fz-sheet">'
+      + '<div class="fz-sheet-top"><span class="fz-sheet-t">Filter Komik</span><button type="button" class="fz-btn" id="fzResetF">Hapus semua</button></div>'
+      + '<input type="text" class="fz-sel" style="width:100%" id="fzGenreQ" placeholder="Cari genre..." value="' + esc(FZ_UI.qGenre) + '">'
+      + '<div class="fz-grp"><div class="fz-lbl">Format</div><div class="fz-chips">'
+      + ['Semua','Manhwa','Manga','Manhua'].map(function(v){ return '<button type="button" class="fz-ch ' + (FZ_UI.format===v?'on':'') + '" data-fzformat="' + esc(v) + '">' + esc(v) + '</button>'; }).join('')
+      + '</div></div>'
+      + '<div class="fz-grp"><div class="fz-lbl">Minimal Chapter</div><div class="fz-chips">'
+      + [0,10,50,100,200].map(function(n){ return '<button type="button" class="fz-ch ' + (FZ_UI.minCh===n?'on':'') + '" data-fzminch="' + n + '">' + (n===0?'Semua':n) + '</button>'; }).join('')
+      + '</div></div>'
+      + '<div class="fz-grp"><div class="fz-lbl">Genre</div><div class="fz-chips">'
+      + shownG.map(function(g){ return '<button type="button" class="fz-ch ' + (FZ_UI.genre===g?'on':'') + '" data-fzgenre="' + esc(g) + '">' + esc(g) + '</button>'; }).join('')
+      + (genres.length > 8 ? '<button type="button" class="fz-ch" id="fzMoreG">' + (FZ_UI.moreGen ? 'Tutup' : ('+' + (genres.length - 8) + ' lainnya')) + '</button>' : '')
+      + '</div></div>'
+      + '<div class="fz-grp"><button type="button" class="fz-btn fz-ac" style="width:100%" id="fzApplyF">Tampilkan hasil</button></div>'
+      + '</div>';
+  }
+  return h;
+}
+
+function fzBindKomikEvents() {
+  var tf = document.getElementById('fzToggleF');
+  if (tf) tf.onclick = function(){ FZ_UI.openFilter = !FZ_UI.openFilter; render(); };
+  var ss = document.getElementById('fzSortS');
+  if (ss) ss.onchange = function(){ FZ_UI.sort = ss.value; render(); };
+  var rf = document.getElementById('fzResetF');
+  if (rf) rf.onclick = function(){ FZ_UI.type='Semua'; FZ_UI.status='Semua'; FZ_UI.format='Semua'; FZ_UI.minCh=0; FZ_UI.genre=''; FZ_UI.qGenre=''; render(); };
+  var gq = document.getElementById('fzGenreQ');
+  if (gq) gq.oninput = function(){ FZ_UI.qGenre = gq.value; };
+  document.querySelectorAll('[data-fzformat]').forEach(function(b){ b.onclick = function(){ FZ_UI.format = b.getAttribute('data-fzformat'); render(); }; });
+  document.querySelectorAll('[data-fzminch]').forEach(function(b){ b.onclick = function(){ FZ_UI.minCh = parseInt(b.getAttribute('data-fzminch'), 10) || 0; render(); }; });
+  document.querySelectorAll('[data-fzgenre]').forEach(function(b){ var v = b.getAttribute('data-fzgenre'); b.onclick = function(){ FZ_UI.genre = (FZ_UI.genre === v ? '' : v); render(); }; });
+  var mg = document.getElementById('fzMoreG');
+  if (mg) mg.onclick = function(){ FZ_UI.moreGen = !FZ_UI.moreGen; render(); };
+  var af = document.getElementById('fzApplyF');
+  if (af) af.onclick = function(){ FZ_UI.openFilter = false; render(); };
+}
+
+function card(s, i) {
+  var chCount = (s.chapters && s.chapters.length) || s.total_chapters || 0;
+  var flg = (typeof flagCode === 'function') ? flagCode(s) : '';
+  return '<a class="gi" href="/series/' + encodeURIComponent(s.id) + '" data-go="/series/' + encodeURIComponent(s.id) + '">' +
+    '<div class="pos">' + cover(s) + (s.isNew ? '<span class="badge-baru">BARU</span>' : '') + (flg ? '<span class="flag">' + flg + '</span>' : '') + '</div>' +
+    '<div class="meta"><span class="rank">' + (i + 1) + '</span><div style="min-width:0;flex:1"><div class="nm">' + esc(s.title) + '</div>' +
+    '<div class="sb">' + (chCount ? 'Ch. ' + chCount : 'Ch. 1') + '</div></div></div></a>';
+}
 
   function pageHome() {
       try {
