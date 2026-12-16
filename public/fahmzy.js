@@ -30,7 +30,19 @@ window.__FAHMZY_IMG_LOAD__ = function (img, isEdge) {
     img.remove();
   }
 };
+// Cover dikecilkan lewat wsrv.nl (webp, lebar sesuai kartu) supaya tidak mengunduh gambar penuh
+window.__fzThumb = function (url, w) {
+  try {
+    url = String(url || "");
+    if (!/^https?:\/\//i.test(url) || /^https?:\/\/(wsrv\.nl|images\.weserv\.nl)\//i.test(url) || /\.(gif|svg)(\?|$)/i.test(url)) return url;
+    return "https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=" + (w || 320) + "&output=webp&q=72";
+  } catch (e) { return url; }
+};
 window.__FAHMZY_IMG_ERR__ = function (img) {
+  if (img && !img.dataset.fhO) {
+    var mo = /^https:\/\/wsrv\.nl\/\?url=([^&]+)/.exec(img.src || "");
+    if (mo) { img.dataset.fhO = "1"; img.src = decodeURIComponent(mo[1]); return; }
+  }
   if (!img || img.dataset.fhErr) return;
   img.dataset.fhErr = "1";
   img.style.display = "none";
@@ -86,22 +98,7 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   if (window.__fzBk3dInstalled) return;
   window.__fzBk3dInstalled = true;
 
-  var html = '<div class="bk3d" id="fzBk3d">' +
-    '<div class="stage"><div class="cam" id="bkc"><div class="book"><div class="shift closed" id="bks">' +
-    '<div class="cv cvl"></div><div class="cv cvr"></div>' +
-    '<div class="p cov" style="--zr:4.5px;--zl:0.0px;--hu:0;--gu:150"><div class="f"></div><div class="k"></div></div>' +
-    '<div class="p" style="--zr:4.0px;--zl:0.5px;--hu:47;--gu:197"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
-    '<div class="p" style="--zr:3.5px;--zl:1.0px;--hu:94;--gu:244"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
-    '<div class="p" style="--zr:3.0px;--zl:1.5px;--hu:141;--gu:291"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
-    '<div class="p" style="--zr:2.5px;--zl:2.0px;--hu:188;--gu:338"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
-    '<div class="p" style="--zr:2.0px;--zl:2.5px;--hu:235;--gu:25"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
-    '<div class="p" style="--zr:1.5px;--zl:3.0px;--hu:282;--gu:72"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
-    '<div class="p" style="--zr:1.0px;--zl:3.5px;--hu:329;--gu:119"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
-    '<div class="p" style="--zr:0.5px;--zl:4.0px;--hu:16;--gu:166"><div class="f g"><i></i><i></i><i></i><i></i></div><div class="k g"><i></i><i></i><i></i><i></i></div></div>' +
-    '</div></div></div></div>' +
-    '<div class="bar"><i id="bkf"></i></div>' +
-    '<div class="lbl"><span id="bkt">Menyiapkan buku...</span><span id="bkp">0%</span></div>' +
-    '</div>';
+  var html = window.__fzBkHtml || "<div class=\"bk3d\" id=\"fzBk3d\"><div class=\"stage\"><div class=\"cam\" id=\"bkc\"><div class=\"book\"><div class=\"shift closed\" id=\"bks\"><div class=\"cv cvl\"></div><div class=\"cv cvr\"></div><div class=\"p cov\" style=\"--zr:4.5px;--zl:0.0px\"><div class=\"f\"></div><div class=\"k\"></div></div><div class=\"p\" style=\"--zr:4.0px;--zl:0.5px\"><div class=\"f g\"><i class=\"c1\"></i><i class=\"c8\"></i><i class=\"c15\"></i><i class=\"c7\"></i></div><div class=\"k g\"><i class=\"c14\"></i><i class=\"c6\"></i><i class=\"c13\"></i><i class=\"c5\"></i></div></div><div class=\"p\" style=\"--zr:3.5px;--zl:1.0px\"><div class=\"f g\"><i class=\"c12\"></i><i class=\"c4\"></i><i class=\"c11\"></i><i class=\"c3\"></i></div><div class=\"k g\"><i class=\"c10\"></i><i class=\"c2\"></i><i class=\"c9\"></i><i class=\"c1\"></i></div></div><div class=\"p\" style=\"--zr:3.0px;--zl:1.5px\"><div class=\"f g\"><i class=\"c8\"></i><i class=\"c15\"></i><i class=\"c7\"></i><i class=\"c14\"></i></div><div class=\"k g\"><i class=\"c6\"></i><i class=\"c13\"></i><i class=\"c5\"></i><i class=\"c12\"></i></div></div><div class=\"p\" style=\"--zr:2.5px;--zl:2.0px\"><div class=\"f g\"><i class=\"c4\"></i><i class=\"c11\"></i><i class=\"c3\"></i><i class=\"c10\"></i></div><div class=\"k g\"><i class=\"c2\"></i><i class=\"c9\"></i><i class=\"c1\"></i><i class=\"c8\"></i></div></div><div class=\"p\" style=\"--zr:2.0px;--zl:2.5px\"><div class=\"f g\"><i class=\"c15\"></i><i class=\"c7\"></i><i class=\"c14\"></i><i class=\"c6\"></i></div><div class=\"k g\"><i class=\"c13\"></i><i class=\"c5\"></i><i class=\"c12\"></i><i class=\"c4\"></i></div></div><div class=\"p\" style=\"--zr:1.5px;--zl:3.0px\"><div class=\"f g\"><i class=\"c11\"></i><i class=\"c3\"></i><i class=\"c10\"></i><i class=\"c2\"></i></div><div class=\"k g\"><i class=\"c9\"></i><i class=\"c1\"></i><i class=\"c8\"></i><i class=\"c15\"></i></div></div><div class=\"p\" style=\"--zr:1.0px;--zl:3.5px\"><div class=\"f g\"><i class=\"c7\"></i><i class=\"c14\"></i><i class=\"c6\"></i><i class=\"c13\"></i></div><div class=\"k g\"><i class=\"c5\"></i><i class=\"c12\"></i><i class=\"c4\"></i><i class=\"c11\"></i></div></div><div class=\"p\" style=\"--zr:0.5px;--zl:4.0px\"><div class=\"f g\"><i class=\"c3\"></i><i class=\"c10\"></i><i class=\"c2\"></i><i class=\"c9\"></i></div><div class=\"k g\"><i class=\"c1\"></i><i class=\"c8\"></i><i class=\"c15\"></i><i class=\"c7\"></i></div></div></div></div></div></div><div class=\"bar\"><i id=\"bkf\"></i></div><div class=\"lbl\"><span id=\"bkt\">Menyiapkan buku...</span><span id=\"bkp\">0%</span></div></div>";
 
   var activeFetches = 0;
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -123,8 +120,10 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   }
 
   function mount() {
-    if (document.getElementById("fzBk3d") || !document.body) return;
-    document.body.insertAdjacentHTML("afterbegin", html);
+    if (!document.body || window.__fzBkMounted) return;
+    window.__fzBkMounted = true;
+    // Pakai buku yang sudah tampil dari fahmzy_bookloader.js; kalau belum ada, buat sekarang
+    if (!document.getElementById("fzBk3d")) document.body.insertAdjacentHTML("afterbegin", html);
 
     var pg = document.querySelectorAll(".bk3d .p"),
         root = document.querySelector(".bk3d"),
@@ -168,8 +167,12 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
     }
 
     function isHomeFullyRendered() {
-      var app = document.getElementById("app") || document.body;
+      var app = document.getElementById("app");
       if (!app) return true;
+      // Belum ada isi sama sekali = halaman belum dirender
+      if (!app.children.length) return false;
+      // Selama masih tampil kotak abu-abu (skeleton), halaman belum benar-benar siap
+      if (app.querySelector && app.querySelector(".fz-skel-page")) return false;
       // Selama masih tampil kotak abu-abu (skeleton), halaman belum benar-benar siap
       if (app.querySelector && app.querySelector(".fz-skel-page")) return false;
       if (activeFetches > 0 && (app.querySelectorAll("img").length < 2)) return false;
@@ -205,6 +208,8 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
       stepTimer = setInterval(step, 300);
 
       var startedAt = Date.now();
+        // Biarkan animasi buku selesai membuka semua halaman dulu (sampai tahap "Merender halaman")
+        if (s <= n + 1) return;
       pollTimer = setInterval(function () {
         if ((Date.now() - startedAt) < 1200) return;
         // Biarkan animasi buku selesai membuka semua halaman dulu (sampai tahap "Merender halaman")
@@ -859,7 +864,7 @@ function fzRenderFrameOverlay(container, frameObj) {
       '<div class="pf-copy">&copy; 2026 FAHMZY MANGA. Semua hak dilindungi.</div></div>';
   }
 
-  function cover(s) { return s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(s.cover, s)) + '" loading="lazy" alt="" onerror="this.style.display=\'none\'">' : ''; }
+  function cover(s) { return s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(window.__fzThumb(img(s.cover, s), 320)) + '" loading="lazy" decoding="async" alt="" onerror="this.style.display=\'none\'">' : ''; }
   function flagCode(s) {
     var r = (s.region || '').toLowerCase().trim();
     var k = (s.kind || '').toLowerCase().trim();
@@ -949,7 +954,7 @@ function fzCoverUrl(s) {
   var raw = (s && (s.cover || s.thumb || s.thumbnail || s.image || s.poster || s.img)) || '';
   if (!raw) return '';
   if (typeof img === 'function') {
-    try { return img(raw); } catch (e) {}
+    try { return window.__fzThumb(img(raw), 320); } catch (e) {}
   }
   return raw;
 }
@@ -993,6 +998,34 @@ function fzLeftCard(s, i) {
     + '<div class="fz-desc">' + desc + '</div>'
     + '</div></a>';
 }
+
+/* ===== Daftar komik dirender bertahap (cepat dibuka walau 1600+ judul) ===== */
+var FZ_PAGE = 40;
+(function () {
+  var busy = false;
+  function more() {
+    busy = false;
+    var sen = document.getElementById('fzMoreSentinel');
+    var list = window.__fzKomikList;
+    if (!sen || !Array.isArray(list)) return;
+    var shown = window.__fzKomikShown || 0;
+    var guard = 0;
+    while (shown < list.length && guard++ < 6 && sen.getBoundingClientRect().top < window.innerHeight + 1500) {
+      var end = Math.min(list.length, shown + FZ_PAGE), html = '';
+      for (var i = shown; i < end; i++) html += fzLeftCard(list[i], i);
+      var box = sen.previousElementSibling;
+      if (box) box.insertAdjacentHTML('beforeend', html);
+      shown = end;
+    }
+    window.__fzKomikShown = shown;
+    if (shown >= list.length) sen.remove();
+  }
+  function schedule() { if (!busy) { busy = true; requestAnimationFrame(more); } }
+  window.addEventListener('scroll', schedule, true);
+  window.addEventListener('touchmove', schedule, { passive: true, capture: true });
+  window.addEventListener('resize', schedule);
+  setInterval(function () { if (document.getElementById('fzMoreSentinel')) schedule(); }, 600);
+})();
 
 /* ===== Daftar komik dirender bertahap (cepat dibuka walau 1600+ judul) ===== */
 var FZ_PAGE = 40;
@@ -2503,7 +2536,7 @@ function pageAuraBadge() {
       if (S.ntab === 'all' || S.ntab === 'komik') {
         h += latest.map(function (s) {
           return '<a class="notif-row" href="/series/" data-go="/series/">' +
-            (s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(s.cover, s)) + '" alt="">' : '') +
+            (s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(window.__fzThumb(img(s.cover, s), 420)) + '" alt="">' : '') +
             '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px">' + esc(s.title) + '</div><div class="ch-sub">Seri baru sudah bisa dibaca</div></div>' +
             '<span class="nw" style="background:var(--ac);color:var(--ac-d);padding:3px 10px;border-radius:8px;font-family:var(--head);font-weight:700">Baca</span></a>';
         }).join('');
@@ -2584,7 +2617,7 @@ function pageAuraBadge() {
       var first = ordered(s).slice(-1)[0], go = hist ? { id: hist.c } : first;
 
       var h = '<div class="page-anim"><div class="bar"><button class="ib" data-act="back" aria-label="Kembali">' + ic('back') + '</button></div><div class="hero">' +
-        (s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="cv" src="' + esc(img(s.cover, s)) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
+        (s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" class="cv" src="' + esc(window.__fzThumb(img(s.cover, s), 420)) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
         '<h1>' + esc(s.title) + '</h1><div class="sq-center">' + WAVE + '</div><div class="kind">' + esc([s.kind || 'Manhwa', s.status || 'Ongoing'].filter(Boolean).join(' / ')) + '</div></div><div class="wrap">';
 
       h += '<div class="stats">' + stats.map(function (x) { return '<div class="st"><b>' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div>';
@@ -3860,7 +3893,8 @@ function pageAuraBadge() {
   function resolveCover(raw) {
     if (!raw) return '/favicon.ico';
     var u = String(raw);
-    if (u.indexOf('http') === 0 || u.indexOf('/repo-api/') === 0 || u.indexOf('/shngm-img/') === 0) return u;
+    if (u.indexOf('http') === 0) return window.__fzThumb(u, 320);
+    if (u.indexOf('/repo-api/') === 0 || u.indexOf('/shngm-img/') === 0) return u;
     u = u.replace(/^\/?api\//, '');
     return '/repo-api/' + u.split('/').map(encodeURIComponent).join('/');
   }
@@ -4210,7 +4244,8 @@ function pageAuraBadge() {
   function resolveCover(raw) {
     if (!raw) return '/favicon.ico';
     var u = String(raw);
-    if (u.indexOf('http') === 0 || u.indexOf('/repo-api/') === 0 || u.indexOf('/shngm-img/') === 0) return u;
+    if (u.indexOf('http') === 0) return window.__fzThumb(u, 320);
+    if (u.indexOf('/repo-api/') === 0 || u.indexOf('/shngm-img/') === 0) return u;
     u = u.replace(/^\/?api\//, '');
     return '/repo-api/' + u.split('/').map(encodeURIComponent).join('/');
   }
