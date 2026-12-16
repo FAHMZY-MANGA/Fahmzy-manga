@@ -712,10 +712,17 @@ function fzRenderFrameOverlay(container, frameObj) {
       s.id = lockedId;
       if (lockedFolder) s.folder = lockedFolder;
       if (!s.chapters) s.chapters = [];
-      if (!s.chapters.length && s.total_chapters > 0) {
-        var gen = [];
-        for (var i = 1; i <= s.total_chapters; i++) gen.push({ id: 'cp' + i, no: i, title: 'Chapter ' + i, date: '', thumb: s.cover, pages: null });
-        s.chapters = gen;
+      if (s.total_chapters > 0 && s.chapters.length < s.total_chapters) {
+        var existNo = {};
+        s.chapters.forEach(function (c) {
+          var no = Number(c && (c.no != null ? c.no : c.chapter_number));
+          if (no) existNo[no] = true;
+        });
+        for (var i = 1; i <= s.total_chapters; i++) {
+          if (!existNo[i]) {
+            s.chapters.push({ id: 'cp' + i, no: i, title: 'Chapter ' + i, date: '', thumb: s.cover, pages: null });
+          }
+        }
       }
       return s;
     });
