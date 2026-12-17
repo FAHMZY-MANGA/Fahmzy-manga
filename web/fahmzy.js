@@ -2,7 +2,7 @@ const FZ_IMG_PROXY = "https://fz-proxy.storefahmzy7.workers.dev";
 function wrapProxyUrl(url) {
   var u = String(url || "").trim();
   if (!/^https?:\/\//i.test(u) || u.indexOf(FZ_IMG_PROXY) === 0) return u;
-  if (/mangadex\.org|mangadex\.network|komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(u)) {
+  if (/komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(u)) {
     return FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(u);
   }
   return u;
@@ -60,7 +60,7 @@ window.__FAHMZY_IMG_ERR__ = function (img) {
     }
     if (/^https?:\/\//i.test(cur) && cur.indexOf("wsrv.nl") === -1) {
       img.dataset.fhO = "1";
-      img.src = (/mangadex\.org|mangadex\.network|komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(cur) ? FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(cur) : "https://wsrv.nl/?url=" + encodeURIComponent(cur) + "&output=jpg&q=80");
+      img.src = (/komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(cur) ? FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(cur) : "https://wsrv.nl/?url=" + encodeURIComponent(cur) + "&output=jpg&q=80");
       return;
     }
   }
@@ -5701,14 +5701,14 @@ function pageAuraBadge() {
 
 
 (function () {
-  var RE = /mangadex\.org|mangadex\.network|komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i;
+  var RE = /komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i;
   function fixImg(img) {
     if (!img || img.tagName !== "IMG") return;
     var cur = img.getAttribute("src") || img.src || "";
     if (!cur || cur.indexOf(FZ_IMG_PROXY) === 0 || cur.indexOf("https://wsrv.nl/") === 0 || !/^https?:\/\//i.test(cur)) return;
     if (/mangadex\.org|mangadex\.network/i.test(cur)) {
       img.setAttribute("referrerpolicy", "no-referrer");
-      img.src = "https://wsrv.nl/?url=" + encodeURIComponent(cur) + "&output=jpg&q=85";
+      return;
     } else if (RE.test(cur)) {
       img.setAttribute("referrerpolicy", "no-referrer");
       img.src = FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(cur);
