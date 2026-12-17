@@ -5698,3 +5698,35 @@ function pageAuraBadge() {
   })();
 
 })();
+
+
+(function () {
+  var RE = /mangadex\.org|mangadex\.network|komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i;
+  function fixImg(img) {
+    if (!img || img.tagName !== "IMG") return;
+    var cur = img.getAttribute("src") || img.src || "";
+    if (!cur || cur.indexOf(FZ_IMG_PROXY) === 0 || !/^https?:\/\//i.test(cur)) return;
+    if (RE.test(cur)) {
+      img.setAttribute("referrerpolicy", "no-referrer");
+      img.src = FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(cur);
+    }
+  }
+  function scan(root) {
+    if (!root) return;
+    if (root.tagName === "IMG") fixImg(root);
+    if (root.querySelectorAll) root.querySelectorAll("img").forEach(fixImg);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { scan(document); });
+  } else {
+    scan(document);
+  }
+  var mo = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var m = muts[i];
+      if (m.type === "attributes" && m.target && m.target.tagName === "IMG") fixImg(m.target);
+      for (var j = 0; j < m.addedNodes.length; j++) scan(m.addedNodes[j]);
+    }
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+})();
