@@ -3,7 +3,7 @@
 <head>
 <script>
 (function(){
-  if (sessionStorage.getItem("fz_bk3d_seen")) {
+  if (location.pathname.indexOf("/series/") !== -1 && sessionStorage.getItem("fz_bk3d_seen")) {
     var st = document.createElement("style");
     st.textContent = ".bk3d{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}";
     document.head.appendChild(st);
@@ -70,7 +70,7 @@ window.addEventListener('error', function(e){
 </style>
 <script>
 (function(){
-  if (!sessionStorage.getItem("fz_bk3d_seen")) return;
+  if (location.pathname.indexOf("/series/") === -1 || !sessionStorage.getItem("fz_bk3d_seen")) return;
   document.addEventListener("DOMContentLoaded", function(){
     var el = document.createElement("div");
     el.id = "fz-skel";
