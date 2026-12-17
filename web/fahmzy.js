@@ -792,7 +792,7 @@ function fzRenderFrameOverlay(container, frameObj) {
           cpFolder = 'cp' + n;
         }
         if (!fld) return Promise.resolve([]);
-        return fj('komik/' + fld + '/kode/' + encodeURIComponent(cpFolder) + '.json')
+        return Promise.resolve(null) /* skip cp.json, pakai chapter_id UUID */
           .then(function (d) {
             if (!d || typeof d !== 'object') return [];
             var arr = Array.isArray(d) ? d : (d.pages || d.images || d.data || []);
