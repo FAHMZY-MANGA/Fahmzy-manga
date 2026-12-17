@@ -2494,7 +2494,7 @@ function pageAuraBadge() {
       if (S.ntab === 'all' || S.ntab === 'komik') {
         h += latest.map(function (s) {
           return '<a class="notif-row" href="/series/" data-go="/series/">' +
-            (s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(window.__fzThumb(img(s.cover, s), 420)) + '" alt="">' : '') +
+            (s.cover ? '<img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(s.cover, s)) + '" alt="">' : '') +
             '<div style="min-width:0;flex:1"><div class="ch-name" style="font-size:18px">' + esc(s.title) + '</div><div class="ch-sub">Seri baru sudah bisa dibaca</div></div>' +
             '<span class="nw" style="background:var(--ac);color:var(--ac-d);padding:3px 10px;border-radius:8px;font-family:var(--head);font-weight:700">Baca</span></a>';
         }).join('');
