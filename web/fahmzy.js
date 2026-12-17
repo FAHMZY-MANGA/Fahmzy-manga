@@ -5450,6 +5450,40 @@ function pageAuraBadge() {
       }
     } catch (_) {}
 
+    // Fallback otomatis untuk chapter komiku.org (tanpa perlu kode/cp{n}.json)
+    try {
+      var curChUrl = "";
+      if (window._rd && window._rd.list) {
+        var foundCh = window._rd.list.find(function(x){ return String(x.id || x.chapter_id || x.folder) === String(window._rd.cur); });
+        if (foundCh) curChUrl = foundCh.chapter_url || foundCh.url || "";
+      }
+      if (curChUrl && /komiku\.(org|id)/i.test(curChUrl)) {
+        var proxies = [
+          "https://corsproxy.io/?" + encodeURIComponent(curChUrl),
+          "https://api.allorigins.win/raw?url=" + encodeURIComponent(curChUrl)
+        ];
+        for (var pi = 0; pi < proxies.length; pi++) {
+          try {
+            var r = await fetch(proxies[pi]);
+            if (!r.ok) continue;
+            var htmlTxt = await r.text();
+            var mBox = htmlTxt.match(/id=["']Baca_Komik["'][^>]*>([\s\S]*?)<\/div>/i) || [null, htmlTxt];
+            var imgs = [];
+            var reImg = /<img[^>]+src=["'](https?:\/\/[^"']+)["'][^>]*>/gi;
+            var mm;
+            while ((mm = reImg.exec(mBox[1])) !== null) {
+              var u = mm[1];
+              if (!/logo|icon|avatar|ads|banner|loading/i.test(u)) imgs.push(u);
+            }
+            if (imgs.length) {
+              renderFallbackPages(pagesBox, imgs);
+              return;
+            }
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+
     if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
       document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum ada.";
     }
