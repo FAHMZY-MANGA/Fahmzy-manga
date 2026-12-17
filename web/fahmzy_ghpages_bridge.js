@@ -656,8 +656,8 @@
               var info = await ir.json();
               var n = cKey.replace(/^cp/i, "").replace(/_/g, ".");
               var found = (info.chapters || []).find(function (x) {
-                var fol = String(x.folder_chapter || x.folder || "");
-                var num = String(x.chapter_number || x.number || "");
+                var fol = String(x.folder_chapter || x.folder || x.id || "");
+                var num = String(x.chapter_number != null ? x.chapter_number : (x.number != null ? x.number : (x.no != null ? x.no : "")));
                 return fol === cKey || (n && (num === n || Number(num) === Number(n)));
               });
               cid = found && (found.chapter_id || found.id);
