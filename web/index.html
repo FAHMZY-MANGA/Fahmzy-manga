@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script>
+(function(){
+  if (sessionStorage.getItem("fz_bk3d_seen")) {
+    var st = document.createElement("style");
+    st.textContent = ".bk3d{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}";
+    document.head.appendChild(st);
+  } else {
+    sessionStorage.setItem("fz_bk3d_seen", "1");
+  }
+})();
+</script>
+
 <base href="/Fahmzy-manga/">
 <script>
 (function(){
