@@ -39,13 +39,25 @@ window.__fzThumb = function (url, w) {
   } catch (e) { return url; }
 };
 window.__FAHMZY_IMG_ERR__ = function (img) {
-  if (img && !img.dataset.fhO) {
-    var mo = /^https:\/\/wsrv\.nl\/\?url=([^&]+)/.exec(img.src || "");
-    if (mo) { img.dataset.fhO = "1"; img.src = decodeURIComponent(mo[1]); return; }
+  if (!img) return;
+  var cur = String(img.src || "");
+  if (!img.dataset.fhO) {
+    var mo = /^https:\/\/wsrv\.nl\/\?url=([^&]+)/.exec(cur);
+    if (mo) {
+      img.dataset.fhO = "1";
+      img.src = decodeURIComponent(mo[1]);
+      return;
+    }
+    if (/^https?:\/\//i.test(cur) && cur.indexOf("wsrv.nl") === -1) {
+      img.dataset.fhO = "1";
+      img.src = "https://wsrv.nl/?url=" + encodeURIComponent(cur) + "&output=jpg&q=80";
+      return;
+    }
   }
-  if (!img || img.dataset.fhErr) return;
+  if (img.dataset.fhErr) return;
   img.dataset.fhErr = "1";
-  img.style.display = "none";
+  img.style.minHeight = "120px";
+  img.style.opacity = "0.35";
 };
 
 
