@@ -5412,29 +5412,11 @@ function pageAuraBadge() {
 
     emptyEl.textContent = "Memuat halaman chapter...";
 
-    // 1. Coba ambil dari repo fahmzy-manga-api jika folder & nomor chapter diketahui
-    if (folderTitle && chNum !== "") {
-      var chSlug = "cp" + String(chNum).replace(/\./g, "_");
-      var rawJsonUrl = RAW_BASE + "/" + encodeURIComponent(folderTitle) + "/kode/" + encodeURIComponent(chSlug) + ".json";
-      try {
-        var r1 = await fetch(rawJsonUrl);
-        if (!r1.ok) r1 = await fetch(rawJsonUrl.replace("/kode/", "/Kode/"));
-        if (r1.ok) {
-          var j1 = await r1.json();
-          var repoPages = Array.isArray(j1.pages) ? j1.pages.map(function (p) {
-            return /^https?:\/\//i.test(p) ? p : ("https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/" + String(p).replace(/^\/+/, ""));
-          }) : [];
-          if (repoPages.length) {
-            renderFallbackPages(pagesBox, repoPages);
-            return;
-          }
-        }
-      } catch (_) {}
-    }
-
-    // 2. Fallback ke Shinigami API berdasarkan chapter_id atau daftar chapter manga_id
+    // 1. Langsung pakai chapter_id (UUID) ke Shinigami API tanpa menunggu cp.json
     try {
-      var targetCid = chapterId;
+      var isUuid = function (v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "").trim()); };
+      var targetCid = isUuid(chapterId) ? chapterId : "";
+      if (!targetCid && isUuid(routeId)) targetCid = routeId;
       if (!targetCid && mangaId) {
         var listResp = await fetch(SHINI_API + "/chapter/" + encodeURIComponent(mangaId) + "/list?limit=100&sort_by=chapter_number&sort_order=asc");
         if (listResp.ok) {
