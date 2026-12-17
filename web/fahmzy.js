@@ -1,3 +1,18 @@
+(function () {
+  var origFetch = window.fetch;
+  if (!origFetch || window.__FZ_KOMIK1_HOOK__) return;
+  window.__FZ_KOMIK1_HOOK__ = true;
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    return origFetch.call(this, input, init).then(function (res) {
+      if (res.status === 404 && url.indexOf("/api/komik/") !== -1 && url.indexOf("/api/Komik1/") === -1) {
+        return origFetch.call(window, url.replace("/api/komik/", "/api/Komik1/"), init);
+      }
+      return res;
+    });
+  };
+})();
+
 const FZ_IMG_PROXY = "https://fz-proxy.storefahmzy7.workers.dev";
 function wrapProxyUrl(url) {
   var u = String(url || "").trim();
