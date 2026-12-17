@@ -5705,8 +5705,11 @@ function pageAuraBadge() {
   function fixImg(img) {
     if (!img || img.tagName !== "IMG") return;
     var cur = img.getAttribute("src") || img.src || "";
-    if (!cur || cur.indexOf(FZ_IMG_PROXY) === 0 || !/^https?:\/\//i.test(cur)) return;
-    if (RE.test(cur)) {
+    if (!cur || cur.indexOf(FZ_IMG_PROXY) === 0 || cur.indexOf("https://wsrv.nl/") === 0 || !/^https?:\/\//i.test(cur)) return;
+    if (/mangadex\.org|mangadex\.network/i.test(cur)) {
+      img.setAttribute("referrerpolicy", "no-referrer");
+      img.src = "https://wsrv.nl/?url=" + encodeURIComponent(cur) + "&output=jpg&q=85";
+    } else if (RE.test(cur)) {
       img.setAttribute("referrerpolicy", "no-referrer");
       img.src = FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(cur);
     }
