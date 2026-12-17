@@ -356,6 +356,52 @@
   }
 
 
+  /* Pembungkus API Shinigami: coba ulang saat 5xx/jaringan, host cadangan (shngm.io <-> shinigami.io),
+     dan simpan hasil terakhir (localStorage) supaya chapter yang pernah dibuka tetap terbaca saat server sumber down. */
+  window.__fzRawFetch = origFetch;
+  window.__fzShiniDown = false;
+  window.__fzShiniFetch = function (base, path) {
+    var KEY = "fz_shini_", IDX = "fz_shini_idx", MAX = 40;
+    var bases = [base];
+    if (/api\.shngm\.io/.test(base)) bases.push("https://api.shinigami.io/v1");
+    else if (/api\.shinigami\.io/.test(base)) bases.push("https://api.shngm.io/v1");
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    function cacheGet() { try { var v = localStorage.getItem(KEY + path); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+    function cachePut(d) {
+      try {
+        var idx = JSON.parse(localStorage.getItem(IDX) || "[]").filter(function (x) { return x !== path; });
+        idx.push(path);
+        while (idx.length > MAX) { try { localStorage.removeItem(KEY + idx.shift()); } catch (e) {} }
+        localStorage.setItem(KEY + path, JSON.stringify(d));
+        localStorage.setItem(IDX, JSON.stringify(idx));
+      } catch (e) {}
+    }
+    async function run() {
+      var lastErr = new Error("gagal");
+      for (var attempt = 0; attempt < 3; attempt++) {
+        for (var i = 0; i < bases.length; i++) {
+          try {
+            var r = await origFetch(bases[i] + path);
+            if (!r.ok) { var er = new Error("HTTP " + r.status); er.status = r.status; throw er; }
+            var d = await r.json();
+            window.__fzShiniDown = false;
+            cachePut(d);
+            return d;
+          } catch (e) {
+            lastErr = e;
+            if (e && e.status && e.status < 500 && e.status !== 429) throw e;
+          }
+        }
+        await wait(700 * (attempt + 1));
+      }
+      var c = cacheGet();
+      if (c) return c;
+      window.__fzShiniDown = true;
+      throw lastErr;
+    }
+    return run().then(function (d) { return { ok: true, status: 200, json: function () { return Promise.resolve(d); } }; });
+  };
+
   var SB_CFG = (window.FAHMZY_AUTH_CONFIG || {}).supabase || {};
   function sbEnabled() { return Boolean(SB_CFG.url && SB_CFG.anonKey); }
   async function sbRequest(subpath, opts) {
@@ -674,7 +720,8 @@
             }
           }
           if (!cid) return jsonResponse({ ok: false, pages: [] }, 404);
-          var sr = await origFetch("https://api.shngm.io/v1/chapter/detail/" + encodeURIComponent(cid));
+          var sr;
+          try { sr = await window.__fzShiniFetch("https://api.shngm.io/v1", "/chapter/detail/" + encodeURIComponent(cid)); } catch (e) { return jsonResponse({ ok: false, pages: [], source_down: !!window.__fzShiniDown }, 404); }
           if (!sr.ok) return jsonResponse({ ok: false, pages: [] }, 404);
           var sj = await sr.json();
           var d = (sj && sj.data) || {};
