@@ -812,7 +812,7 @@ function fzRenderFrameOverlay(container, frameObj) {
         var bases = isLocal ? ['/shngm-api', 'https://api.shngm.io/v1'] : ['https://api.shngm.io/v1'];
         function tryBase(idx) {
           if (idx >= bases.length) return Promise.resolve([]);
-          return fetch(bases[idx] + '/chapter/detail/' + encodeURIComponent(String(cid)))
+          return (window.__fzShiniFetch || function (b, p) { return fetch(b + p); })(bases[idx], '/chapter/detail/' + encodeURIComponent(String(cid)))
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
             .then(function (res) {
               var d = (res && res.data) ? res.data : (res || {});
@@ -2527,7 +2527,7 @@ function pageAuraBadge() {
     if (!/^[0-9a-f-]{16,}$/i.test(dec)) return Promise.resolve(null);
     var isLocal = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
     var apiBase = isLocal ? '/shngm-api' : 'https://api.shngm.io/v1';
-    return fetch(apiBase + '/manga/detail/' + encodeURIComponent(dec))
+    return (window.__fzShiniFetch || function (b, p) { return fetch(b + p); })(apiBase, '/manga/detail/' + encodeURIComponent(dec))
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (res) {
         var d = (res && res.data) ? res.data : res;
@@ -5418,7 +5418,7 @@ function pageAuraBadge() {
       var targetCid = isUuid(chapterId) ? chapterId : "";
       if (!targetCid && isUuid(routeId)) targetCid = routeId;
       if (!targetCid && mangaId) {
-        var listResp = await fetch(SHINI_API + "/chapter/" + encodeURIComponent(mangaId) + "/list?limit=100&sort_by=chapter_number&sort_order=asc");
+        var listResp = await (window.__fzShiniFetch || function (b, p) { return fetch(b + p); })(SHINI_API, "/chapter/" + encodeURIComponent(mangaId) + "/list?limit=100&sort_by=chapter_number&sort_order=asc");
         if (listResp.ok) {
           var listJson = await listResp.json();
           var arr = listJson.data || [];
@@ -5433,7 +5433,7 @@ function pageAuraBadge() {
       }
       if (targetCid) {
         var apiBase = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname) ? "/shngm-api" : SHINI_API;
-        var detResp = await fetch(apiBase + "/chapter/detail/" + encodeURIComponent(targetCid));
+        var detResp = await (window.__fzShiniFetch || function (b, p) { return fetch(b + p); })(apiBase, "/chapter/detail/" + encodeURIComponent(targetCid));
         if (detResp.ok) {
           var detJson = await detResp.json();
           var panels = extractPanelsFromDetail(detJson);
@@ -5446,7 +5446,7 @@ function pageAuraBadge() {
     } catch (_) {}
 
     if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
-      document.getElementById("pages").querySelector(".empty").textContent = "Halaman chapter ini belum ada.";
+      document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum ada.";
     }
   }
 
