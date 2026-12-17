@@ -2,7 +2,7 @@ const FZ_IMG_PROXY = "https://fz-proxy.storefahmzy7.workers.dev";
 function wrapProxyUrl(url) {
   var u = String(url || "").trim();
   if (!/^https?:\/\//i.test(u) || u.indexOf(FZ_IMG_PROXY) === 0) return u;
-  if (/komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(u)) {
+  if (/mangadex\.org|mangadex\.network|komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(u)) {
     return FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(u);
   }
   return u;
@@ -60,7 +60,7 @@ window.__FAHMZY_IMG_ERR__ = function (img) {
     }
     if (/^https?:\/\//i.test(cur) && cur.indexOf("wsrv.nl") === -1) {
       img.dataset.fhO = "1";
-      img.src = (/komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(cur) ? FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(cur) : "https://wsrv.nl/?url=" + encodeURIComponent(cur) + "&output=jpg&q=80");
+      img.src = (/mangadex\.org|mangadex\.network|komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(cur) ? FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(cur) : "https://wsrv.nl/?url=" + encodeURIComponent(cur) + "&output=jpg&q=80");
       return;
     }
   }
