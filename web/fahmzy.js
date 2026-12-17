@@ -1095,8 +1095,13 @@ var FZ_PAGE = 40;
     var l = S.series.slice();
     var q = S.q.trim().toLowerCase();
     if (q) l = l.filter(function (s) { return String(s.title || "").toLowerCase().indexOf(q) >= 0; });
+    l.sort(function (a, b) {
+      var ta = Date.parse(a.updated_at || a.updated || a.added_at || a.created_at || "") || 0;
+      var tb = Date.parse(b.updated_at || b.updated || b.added_at || b.created_at || "") || 0;
+      return tb - ta;
+    });
     return l;
-    }
+  }
 
 function fzRenderKomikFilterBar(count) {
   var genres = ['Action','Adventure','Comedy','Drama','Fantasy','Martial Arts','Murim','Romance','School Life','Sci-Fi','Thriller','Isekai','System','Tower'];
