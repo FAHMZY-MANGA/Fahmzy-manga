@@ -636,7 +636,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     var n = num(c) != null ? num(c) : (i + 1);
     var folderCp = String(pick(c, 'folder_chapter', 'file') || ('cp' + n));
     var id = String(pick(c, 'chapter_id', 'id', 'slug', 'endpoint') || folderCp);
-    return { id: id, folder: folderCp, no: n, title: String(pick(c, 'label', 'title', 'judul', 'name') || ('Chapter ' + n)), date: String(pick(c, 'date', 'rilis', 'released', 'created_at', 'updated_at')), thumb: pick(c, 'thumb', 'thumbnail', 'cover'), pages: Array.isArray(c.pages) ? c.pages : (Array.isArray(c.images) ? c.images : null) };
+    return { id: id, folder: folderCp, no: n, title: String(pick(c, 'label', 'title', 'judul', 'name') || ('Chapter ' + n)), date: String(pick(c, 'date', 'rilis', 'released', 'created_at', 'updated_at')), thumb: pick(c, 'thumb', 'thumbnail', 'cover'), chapter_url: String(pick(c, 'chapter_url', 'url') || ''), pages: Array.isArray(c.pages) ? c.pages : (Array.isArray(c.images) ? c.images : null) };
   }
   function norm(s) {
     var chs = pick(s, 'chapters', 'episodes', 'chapter_list');
