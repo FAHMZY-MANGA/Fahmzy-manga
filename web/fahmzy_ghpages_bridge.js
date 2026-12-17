@@ -663,6 +663,16 @@
               cid = found && (found.chapter_id || found.id);
             }
           }
+          var directPages = found && (Array.isArray(found.pages) && found.pages.length ? found.pages : (Array.isArray(found.images) ? found.images : []));
+          if (directPages && directPages.length) {
+            var normDirect = directPages.map(function (u) {
+              var val = (u && typeof u === "object") ? (u.url || u.src || u.image || "") : u;
+              return String(val || "").trim();
+            }).filter(function (u) { return /^https?:\/\//i.test(u); });
+            if (normDirect.length) {
+              return jsonResponse({ ok: true, chapter_id: cid || cKey, pages: normDirect, images: normDirect }, 200);
+            }
+          }
           if (!cid) return jsonResponse({ ok: false, pages: [] }, 404);
           var sr = await origFetch("https://api.shngm.io/v1/chapter/detail/" + encodeURIComponent(cid));
           if (!sr.ok) return jsonResponse({ ok: false, pages: [] }, 404);
