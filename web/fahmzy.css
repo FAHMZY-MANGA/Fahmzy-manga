@@ -1825,3 +1825,37 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
   border:2px solid #0d1b3a!important;
   box-shadow:1.5px 1.5px 0 rgba(13,27,58,.45)!important;
 }
+
+
+/* === FAHMZY MOBILE PERF PATCH === */
+.grid .gi,
+.fz-lcard {
+  content-visibility: auto;
+  contain-intrinsic-size: 160px 260px;
+}
+
+@media (max-width: 768px) {
+  /* Matikan backdrop-filter berat di HP, ganti background solid semi-transparan */
+  .rbar,
+  .tbar,
+  .fz-ctx-overlay,
+  header,
+  nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Ringankan blur raksasa 34px di hero stage */
+  .stage-glow {
+    filter: blur(14px) brightness(.42) !important;
+    transform: scale(1.05) !important;
+  }
+
+  /* Kurangi beban memori GPU dari will-change permanen */
+  * {
+    will-change: auto;
+  }
+  .fzfs-panel {
+    will-change: transform;
+  }
+}
