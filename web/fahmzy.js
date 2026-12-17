@@ -34,7 +34,7 @@ window.__FAHMZY_IMG_LOAD__ = function (img, isEdge) {
 window.__fzThumb = function (url, w) {
   try {
     url = String(url || "");
-    if (!/^https?:\/\//i.test(url) || /^https?:\/\/(wsrv\.nl|images\.weserv\.nl)\//i.test(url) || /\.(gif|svg)(\?|$)/i.test(url)) return url;
+    if (!/^https?:\/\//i.test(url) || /^https?:\/\/(wsrv\.nl|images\.weserv\.nl|uploads\.mangadex\.org|[^\/]*mangadex\.network)\//i.test(url) || /\.(gif|svg)(\?|$)/i.test(url)) return url;
     return "https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=" + (w || 220) + "&output=webp&q=62";
   } catch (e) { return url; }
 };
@@ -2653,7 +2653,7 @@ function pageAuraBadge() {
         window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer) };
         var isNarrow = S.narrow || S.prefs.pageWidth === 'fit';
         return '<div class="rbar"><button class="ib" data-act="back-series" data-v="' + esc(s.id) + '" aria-label="Kembali">' + ic('back') + '</button><div class="tl"><b>' + esc(s.title) + '</b><span>' + esc(c.title) + '</span></div></div>' +
-          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" alt="">'; }); })(pg).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
+          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img referrerpolicy="no-referrer" onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" alt="">'; }); })(pg).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
           '<div class="tbar"><button data-act="rprev"' + (older ? '' : ' disabled') + '>' + ic('prev') + '<span>Lalu</span></button><button data-act="rlist">' + ic('list') + '<span>Chapter</span></button>' +
           '<button data-act="rauto" class="' + (auto ? 'on' : '') + '" id="autob">' + ic(auto ? 'pause' : 'play') + '<span>Auto</span></button><button data-act="rmode" class="' + (isNarrow ? 'on' : '') + '">' + ic('sliders') + '<span>Mode</span></button>' +
           '<button data-act="rnext"' + (newer ? '' : ' disabled') + '>' + ic('next') + '<span>Lanjut</span></button></div>';
@@ -5450,7 +5450,7 @@ function pageAuraBadge() {
     if (!clean || !clean.length) return;
     pagesBox.innerHTML = clean.map(function (u, idx) {
       var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0;
-      return '<img onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" ' +
+      return '<img referrerpolicy="no-referrer" onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" ' +
         'onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" ' +
         'src="' + String(u).replace(/"/g, "&quot;") + '" ' +
         'loading="' + (idx < 6 ? "eager" : "lazy") + '" alt="">';
