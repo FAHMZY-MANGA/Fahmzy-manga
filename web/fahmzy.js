@@ -5417,6 +5417,23 @@ function pageAuraBadge() {
 
     emptyEl.textContent = "Memuat halaman chapter...";
 
+    // 0. Fallback: baca dari kode/pages_cache.json di fahmzy-manga-api (untuk KomikNesia / non-UUID)
+    try {
+      if (folderTitle && chapterId) {
+        var cacheUrl = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/komik/" +
+          encodeURIComponent(folderTitle) + "/kode/pages_cache.json";
+        var cResp = await fetch(cacheUrl);
+        if (cResp.ok) {
+          var cJson = await cResp.json();
+          var cPages = cJson[chapterId] || cJson[routeId];
+          if (Array.isArray(cPages) && cPages.length) {
+            renderFallbackPages(pagesBox, cPages);
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+
     // 1. Langsung pakai chapter_id (UUID) ke Shinigami API tanpa menunggu cp.json
     try {
       var isUuid = function (v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "").trim()); };
