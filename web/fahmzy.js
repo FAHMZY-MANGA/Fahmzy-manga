@@ -1101,13 +1101,19 @@ var FZ_PAGE = 40;
     var sortMode = (typeof FZ_UI !== "undefined" && FZ_UI.sort) ? FZ_UI.sort : "update";
     l.sort(function (a, b) {
       if (sortMode === "az") {
-        return String(a.title || "").localeCompare(String(b.title || ""));
+        var sa = String(a.title || "").replace(/^[^a-zA-Z0-9]+/, "").trim().toLowerCase();
+        var sb = String(b.title || "").replace(/^[^a-zA-Z0-9]+/, "").trim().toLowerCase();
+        if (sa < sb) return -1;
+        if (sa > sb) return 1;
+        return 0;
       }
       if (sortMode === "pop") {
-        var ra = parseFloat(a.rating || a.views || a.total_chapters || 0) || 0;
-        var rb = parseFloat(b.rating || b.views || b.total_chapters || 0) || 0;
-        if (rb !== ra) return rb - ra;
-        return (parseInt(b.total_chapters || b.total_chapter || 0, 10) || 0) - (parseInt(a.total_chapters || a.total_chapter || 0, 10) || 0);
+        var ca = parseInt(a.total_chapters || a.total_chapter || a.latest_chapter || 0, 10) || 0;
+        var cb = parseInt(b.total_chapters || b.total_chapter || b.latest_chapter || 0, 10) || 0;
+        var ra = parseFloat(a.rating || 0) || 0;
+        var rb = parseFloat(b.rating || 0) || 0;
+        if (cb !== ca) return cb - ca;
+        return rb - ra;
       }
       if (sortMode === "new") {
         var ca = parseInt(a.total_chapters || a.total_chapter || 0, 10) || 0;
