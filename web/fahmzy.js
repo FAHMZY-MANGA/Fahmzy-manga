@@ -4900,7 +4900,11 @@ function pageAuraBadge() {
     } else if (t.id === 'fzPSo') {
       FZ_UI.pSort = t.value;
       doRender();
-    } else if (t.id === 'fzSortS') {
+    } else if (t.id === 'fzToggleF' || (t.closest && t.closest('#fzToggleF'))) {
+    FZ_UI.openFilter = !FZ_UI.openFilter;
+    render();
+    return;
+  } else if (t.id === 'fzSortS') {
       FZ_UI.sort = t.value;
       doRender();
     }
