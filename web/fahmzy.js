@@ -1098,10 +1098,26 @@ var FZ_PAGE = 40;
     var l = S.series.slice();
     var q = S.q.trim().toLowerCase();
     if (q) l = l.filter(function (s) { return String(s.title || "").toLowerCase().indexOf(q) >= 0; });
+    var sortMode = (typeof FZ_UI !== "undefined" && FZ_UI.sort) ? FZ_UI.sort : "update";
     l.sort(function (a, b) {
+      if (sortMode === "az") {
+        return String(a.title || "").localeCompare(String(b.title || ""));
+      }
+      if (sortMode === "pop") {
+        var ra = parseFloat(a.rating || a.views || a.total_chapters || 0) || 0;
+        var rb = parseFloat(b.rating || b.views || b.total_chapters || 0) || 0;
+        if (rb !== ra) return rb - ra;
+        return (parseInt(b.total_chapters || b.total_chapter || 0, 10) || 0) - (parseInt(a.total_chapters || a.total_chapter || 0, 10) || 0);
+      }
+      if (sortMode === "new") {
+        var ca = parseInt(a.total_chapters || a.total_chapter || 0, 10) || 0;
+        var cb = parseInt(b.total_chapters || b.total_chapter || 0, 10) || 0;
+        return ca - cb;
+      }
       var ta = Date.parse(a.updated_at || a.updated || a.added_at || a.created_at || "") || 0;
       var tb = Date.parse(b.updated_at || b.updated || b.added_at || b.created_at || "") || 0;
-      return tb - ta;
+      if (tb !== ta) return tb - ta;
+      return (parseInt(b.latest_chapter || b.total_chapters || 0, 10) || 0) - (parseInt(a.latest_chapter || a.total_chapters || 0, 10) || 0);
     });
     return l;
   }
