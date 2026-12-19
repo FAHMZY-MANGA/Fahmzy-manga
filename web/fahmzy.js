@@ -5426,6 +5426,15 @@ function pageAuraBadge() {
         if (cResp.ok) {
           var cJson = await cResp.json();
           var cPages = cJson[chapterId] || cJson[routeId];
+          if ((!cPages || !cPages.length) && chNum !== "") {
+            var kList = Object.keys(cJson);
+            var n = parseInt(String(chNum).replace(/[^0-9]/g, ""), 10);
+            var matchKey = kList.find(function (k) {
+              var m = k.match(/chapter[-_]?(\d+)/i);
+              return m && parseInt(m[1], 10) === n;
+            }) || kList[Math.max(0, n - 1)];
+            if (matchKey) cPages = cJson[matchKey];
+          }
           if (Array.isArray(cPages) && cPages.length) {
             renderFallbackPages(pagesBox, cPages);
             return;
