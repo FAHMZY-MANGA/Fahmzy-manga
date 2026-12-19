@@ -5510,7 +5510,7 @@ function pageAuraBadge() {
     } catch (_) {}
 
     if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
-      document.getElementById("pages").querySelector(".empty").textContent = "DEBUG: folder=" + (folderTitle || seg1 || "KOSONG") + " | chId=" + (chapterId || "KOSONG") + " | chNum=" + (chNum || "KOSONG");
+      document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum ada.";
     }
   }
 
