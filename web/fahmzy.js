@@ -4748,7 +4748,10 @@ function pageAuraBadge() {
       } else {
         localStorage.setItem(LOCK_KEY, JSON.stringify(obj));
       }
-    } catch (_) {}
+    } catch (err) {
+      emptyEl.textContent = "DEBUG ERR: " + (err && err.message ? err.message : String(err)) + " | folder=" + (folderTitle || seg1) + " | ch=" + chNum;
+      return;
+    }
   }
 
   function findFrameById(fid) {
@@ -5478,7 +5481,7 @@ function pageAuraBadge() {
     } catch (_) {}
 
     if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
-      document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum ada.";
+      document.getElementById("pages").querySelector(".empty").textContent = "DEBUG: folder=" + (folderTitle || seg1 || "KOSONG") + " | chId=" + (chapterId || "KOSONG") + " | chNum=" + (chNum || "KOSONG");
     }
   }
 
