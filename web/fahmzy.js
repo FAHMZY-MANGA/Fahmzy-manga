@@ -5413,15 +5413,16 @@ function pageAuraBadge() {
     var chapterId = curC.chapter_id || curC.id || (seg2 || seg1) || "";
     var routeId = seg2 || seg1 || "";
     var folderTitle = curS.folder || curS.title || "";
-    var chNum = curC.chapter_number || curC.number || "";
+    var chNum = curC.chapter_number || curC.number || ((document.querySelector(".rbar") && (document.querySelector(".rbar").textContent.match(/Chapter\s+(\d+)/i) || [])[1]) || "");
 
     emptyEl.textContent = "Memuat halaman chapter...";
 
     // 0. Fallback: baca dari kode/pages_cache.json di fahmzy-manga-api (untuk KomikNesia / non-UUID)
     try {
-      if (folderTitle && chapterId) {
+      var cacheFolder = folderTitle || seg1 || "";
+      if (cacheFolder) {
         var cacheUrl = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/komik/" +
-          encodeURIComponent(folderTitle) + "/kode/pages_cache.json";
+          encodeURIComponent(cacheFolder) + "/kode/pages_cache.json";
         var cResp = await fetch(cacheUrl);
         if (cResp.ok) {
           var cJson = await cResp.json();
