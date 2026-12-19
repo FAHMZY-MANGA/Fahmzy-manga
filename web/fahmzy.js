@@ -1,3 +1,6 @@
+
+if (typeof window.esc !== "function") { window.esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }; }
+var esc = window.esc;
 (function () {
   var origFetch = window.fetch;
   if (!origFetch || window.__FZ_KOMIK1_HOOK__) return;
