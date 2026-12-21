@@ -233,6 +233,7 @@
     if (cachedIndexPromise) return cachedIndexPromise;
     cachedIndexPromise = (async function () {
       var folderSet = {};
+      var folderBucket = {};
       // Daftar folder komik diambil dari tree api/komik (tidak rekursif). Tree rekursif seluruh repo
       // dipotong GitHub (truncated) saat repo besar, sehingga komik baru tidak terbaca.
       try {
@@ -245,7 +246,7 @@
           var tree = (resList[bi] && resList[bi].tree) || [];
           for (var i = 0; i < tree.length; i++) {
             var ent = tree[i];
-            if (ent && ent.type === "tree" && ent.path && !/^ranking$/i.test(ent.path)) folderSet[ent.path] = true;
+            if (ent && ent.type === "tree" && ent.path && !/^ranking$/i.test(ent.path)) folderSet[ent.path] = true; folderBucket[ent.path] = buckets[bi];
           }
         }
       } catch (e) {}
@@ -269,10 +270,19 @@
                 while (mi < missing.length) {
                   var q = mi++;
                   try {
-                    var _bk = RAW_API + "/komik/" + encodeRelPath(missing[q]);
-                    var mr = await origFetch(_bk + "/Kode/info.json");
-                    if (!mr.ok) mr = await origFetch(_bk + "/kode/info.json");
-                    if (mr.ok) added[q] = hydrateSeriesFromInfo(missing[q], await mr.json());
+                    var _bName = folderBucket[missing[q]] || "komik";
+                      var _bk = RAW_API + "/" + _bName + "/" + encodeRelPath(missing[q]);
+                      var mr = await origFetch(_bk + "/Kode/info.json");
+                      if (!mr.ok) mr = await origFetch(_bk + "/kode/info.json");
+                      if (mr.ok) {
+                        var _it = hydrateSeriesFromInfo(missing[q], await mr.json());
+                        if (_it) {
+                          _it.bucket = _bName;
+                          if (!_it.cover) _it.cover = _bk + "/label/cover.jpg";
+                          else if (String(_it.cover).indexOf("http") !== 0) _it.cover = _bk + "/" + String(_it.cover).replace(/^\/+/, "");
+                        }
+                        added[q] = _it;
+                      }
                   } catch (e) {}
                 }
               };
