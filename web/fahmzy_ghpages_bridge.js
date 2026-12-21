@@ -102,15 +102,19 @@
   var origFetch = window.fetch.bind(window);
 
   function cleanCatalogItems(arr) {
-    return (Array.isArray(arr) ? arr : []).filter(function (it) {
-      if (!it || !it.title || !it.folder) return false;
-      var t = String(it.folder || "").trim();
-      if (!t || /^ranking$/i.test(t)) return false;
-      var cov = String(it.cover || "");
-      if (cov && cov.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 && cov.indexOf("storage.shngm.id") === -1 && cov.indexOf("shngm.") === -1 && cov.indexOf("shinigami.") === -1 && cov.indexOf("wsrv.nl") === -1) return false;
-      return Boolean(cov) || (it.chapters && it.chapters.length > 0);
-    });
-  }
+      var seen = {};
+      return (Array.isArray(arr) ? arr : []).filter(function (it) {
+        if (!it || !it.title || !it.folder) return false;
+        var t = String(it.folder || "").trim();
+        if (!t || /^ranking$/i.test(t)) return false;
+        var key = t.toLowerCase();
+        var tKey = String(it.title || "").trim().toLowerCase();
+        if (seen[key] || (tKey && seen[tKey])) return false;
+        seen[key] = true;
+        if (tKey) seen[tKey] = true;
+        return true;
+      });
+    }
 
 
   function trimEdgePages(arr) {
@@ -289,7 +293,7 @@
               };
               await Promise.all(Array.from({ length: 16 }, mWorker));
               var extra = cleanCatalogItems(added.filter(function (it) { return it && it.title; }));
-              var merged = baseList.concat(extra);
+              var merged = cleanCatalogItems(baseList.concat(extra));
               return { ok: true, items: merged, komik: merged, live_total: liveCount, added_new: extra.length };
             }
           }
