@@ -2719,6 +2719,7 @@ function pageAuraBadge() {
     });
   }
 
+  var auto = null;
   function stopAuto() { if (auto) { clearInterval(auto); auto = null; } }
   function pagePustaka() {
     var bm = [], hist = [], queue = [];
