@@ -104,7 +104,7 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
 (function () {
   if (window.__fzGhPagesShim) return;
   window.__fzGhPagesShim = true;
-  var isGhPages = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0 || location.protocol === "capacitor:" || location.hostname === "localhost";
+  var isGhPages = /(?:\.github\.io|(?:^|\.)fahmzymanga\.my\.id)$/i.test(location.hostname) || location.pathname.indexOf("/Fahmzy-manga") === 0 || location.protocol === "capacitor:" || location.hostname === "localhost";
   if (!isGhPages) return;
   window.__FZ_BASE_PATH = "/Fahmzy-manga";
   var rawApiBase = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api";
