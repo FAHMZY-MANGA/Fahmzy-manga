@@ -279,6 +279,7 @@
                         if (_it) {
                           _it.bucket = _bName;
                           if (!_it.cover) _it.cover = _bk + "/Label/cover.jpg";
+                          else if (/\/api\/(komik|Komik1|komik2)\//i.test(String(_it.cover))) _it.cover = String(_it.cover).replace(/\/api\/(komik|Komik1|komik2)\//i, "/api/" + _bName + "/");
                           else if (String(_it.cover).indexOf("http") !== 0) _it.cover = _bk + "/" + String(_it.cover).replace(/^\/+/, "");
                         }
                         added[q] = _it;
@@ -942,22 +943,42 @@
 
   /* __FZ_COVER_AUTORETRY__ */
   (function () {
+    function buildCandidates(src) {
+      var m = src.match(/^(https:\/\/raw\.githubusercontent\.com\/FAHMZY-MANGA\/fahmzy-manga-api\/[^/]+\/api\/)(komik|Komik1|komik2)(\/.+?)\/(Label|label)(\/cover\.(?:jpg|jpeg|png|webp))(\?.*)?$/i);
+      if (!m) return [];
+      var pre = m[1], curB = m[2], mid = m[3], curL = m[4], tail = m[5], qs = m[6] || "";
+      var buckets = ["Komik1", "komik", "komik2"];
+      var labels = [curL, curL === "Label" ? "label" : "Label"];
+      var out = [];
+      for (var bi = 0; bi < buckets.length; bi++) {
+        for (var li = 0; li < labels.length; li++) {
+          var cand = pre + buckets[bi] + mid + "/" + labels[li] + tail + qs;
+          if (cand !== src && out.indexOf(cand) === -1) out.push(cand);
+        }
+      }
+      var pngTail = tail.replace(/\.(jpg|jpeg)$/i, ".png");
+      if (pngTail !== tail) {
+        out.push(pre + "Komik1" + mid + "/Label" + pngTail + qs);
+        out.push(pre + "komik" + mid + "/Label" + pngTail + qs);
+      }
+      return out;
+    }
+
     document.addEventListener("error", function (ev) {
       var img = ev && ev.target;
       if (!img || img.tagName !== "IMG") return;
       var src = img.getAttribute("src") || "";
       if (!src || src.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/") === -1) return;
-      var step = parseInt(img.dataset.fzCovRetry || "0", 10);
-      if (step >= 5) return;
-      img.dataset.fzCovRetry = String(step + 1);
-      var next = "";
-      if (step === 0 && src.indexOf("/label/") !== -1) next = src.replace("/label/", "/Label/");
-      else if (step === 0 && src.indexOf("/Label/") !== -1) next = src.replace("/Label/", "/label/");
-      else if (step === 1 && src.indexOf("/api/komik/") !== -1) next = src.replace("/api/komik/", "/api/Komik1/");
-      else if (step === 2 && src.indexOf("/api/Komik1/") !== -1) next = src.replace("/api/Komik1/", "/api/komik2/");
-      else if (step === 3 && src.indexOf("/label/") !== -1) next = src.replace("/label/", "/Label/");
-      else if (step === 3 && src.indexOf("/Label/") !== -1) next = src.replace("/Label/", "/label/");
-      else if (step === 4 && /\.jpg(\?|$)/i.test(src)) next = src.replace(/\.jpg(\?|$)/i, ".png$1");
-      if (next && next !== src) img.src = next;
+      if (!img.dataset.fzCovQueue) {
+        var cands = buildCandidates(src);
+        if (!cands.length) return;
+        img.dataset.fzCovQueue = JSON.stringify(cands);
+        img.dataset.fzCovIdx = "0";
+      }
+      var q = JSON.parse(img.dataset.fzCovQueue || "[]");
+      var idx = parseInt(img.dataset.fzCovIdx || "0", 10);
+      if (idx >= q.length) return;
+      img.dataset.fzCovIdx = String(idx + 1);
+      img.src = q[idx];
     }, true);
   })();
