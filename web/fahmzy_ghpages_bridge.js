@@ -107,7 +107,7 @@
       var t = String(it.folder || "").trim();
       if (!t || /^ranking$/i.test(t)) return false;
       var cov = String(it.cover || "");
-      if (cov && cov.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 && cov.indexOf("storage.shngm.id") === -1 && cov.indexOf("shngm.") === -1) return false;
+      if (cov && cov.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 && cov.indexOf("storage.shngm.id") === -1 && cov.indexOf("shngm.") === -1 && cov.indexOf("shinigami.") === -1 && cov.indexOf("wsrv.nl") === -1) return false;
       return Boolean(cov) || (it.chapters && it.chapters.length > 0);
     });
   }
@@ -236,10 +236,13 @@
       // Daftar folder komik diambil dari tree api/komik (tidak rekursif). Tree rekursif seluruh repo
       // dipotong GitHub (truncated) saat repo besar, sehingga komik baru tidak terbaca.
       try {
-        var rTree = await origFetch(KOMIK_TREE_API, { cache: "no-store" });
-        if (rTree.ok) {
-          var treeData = await rTree.json();
-          var tree = (treeData && treeData.tree) || [];
+        var buckets = ["komik", "Komik1", "komik2"];
+        var treeBase = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + ":api/";
+        var resList = await Promise.all(buckets.map(function (b) {
+          return origFetch(treeBase + b, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+        }));
+        for (var bi = 0; bi < resList.length; bi++) {
+          var tree = (resList[bi] && resList[bi].tree) || [];
           for (var i = 0; i < tree.length; i++) {
             var ent = tree[i];
             if (ent && ent.type === "tree" && ent.path && !/^ranking$/i.test(ent.path)) folderSet[ent.path] = true;
