@@ -3644,7 +3644,6 @@ function pageAuraBadge() {
     }
   }, true);
 })();
-})();
 
 /* =========================================================
    ENGINE ANIMASI BOX-FRAME MUNCUL 1 PER 1 DARI BERBAGAI ARAH
