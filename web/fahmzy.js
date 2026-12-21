@@ -1066,6 +1066,8 @@ function fzLeftCard(s, i) {
     + '</div></a>';
 }
 
+})();
+
 /* ===== Daftar komik dirender bertahap (cepat dibuka walau 1600+ judul) ===== */
 var FZ_PAGE = 40;
 (function () {
