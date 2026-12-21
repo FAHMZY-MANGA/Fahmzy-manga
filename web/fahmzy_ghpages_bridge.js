@@ -278,7 +278,7 @@
                         var _it = hydrateSeriesFromInfo(missing[q], await mr.json());
                         if (_it) {
                           _it.bucket = _bName;
-                          if (!_it.cover) _it.cover = _bk + "/label/cover.jpg";
+                          if (!_it.cover) _it.cover = _bk + "/Label/cover.jpg";
                           else if (String(_it.cover).indexOf("http") !== 0) _it.cover = _bk + "/" + String(_it.cover).replace(/^\/+/, "");
                         }
                         added[q] = _it;
@@ -939,3 +939,25 @@
     }
   }, true);
 })();
+
+  /* __FZ_COVER_AUTORETRY__ */
+  (function () {
+    document.addEventListener("error", function (ev) {
+      var img = ev && ev.target;
+      if (!img || img.tagName !== "IMG") return;
+      var src = img.getAttribute("src") || "";
+      if (!src || src.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/") === -1) return;
+      var step = parseInt(img.dataset.fzCovRetry || "0", 10);
+      if (step >= 5) return;
+      img.dataset.fzCovRetry = String(step + 1);
+      var next = "";
+      if (step === 0 && src.indexOf("/label/") !== -1) next = src.replace("/label/", "/Label/");
+      else if (step === 0 && src.indexOf("/Label/") !== -1) next = src.replace("/Label/", "/label/");
+      else if (step === 1 && src.indexOf("/api/komik/") !== -1) next = src.replace("/api/komik/", "/api/Komik1/");
+      else if (step === 2 && src.indexOf("/api/Komik1/") !== -1) next = src.replace("/api/Komik1/", "/api/komik2/");
+      else if (step === 3 && src.indexOf("/label/") !== -1) next = src.replace("/label/", "/Label/");
+      else if (step === 3 && src.indexOf("/Label/") !== -1) next = src.replace("/Label/", "/label/");
+      else if (step === 4 && /\.jpg(\?|$)/i.test(src)) next = src.replace(/\.jpg(\?|$)/i, ".png$1");
+      if (next && next !== src) img.src = next;
+    }, true);
+  })();
