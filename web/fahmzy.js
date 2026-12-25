@@ -5484,7 +5484,7 @@ function pageAuraBadge() {
 
     emptyEl.textContent = "Memuat halaman chapter...";
 
-    // 0. Fallback utama: baca kode/cp*.json langsung (semua bucket) + konversi path api/ ke raw GitHub
+    // 0. Fallback multi-sumber: kode/Kode x (komik, Komik1, komik2) -> cp*.json -> pages_cache.json -> info.json.pages -> Shinigami API
     var rawApiRoot = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/";
     var encSeg = function (p) { return String(p || "").split("/").filter(Boolean).map(encodeURIComponent).join("/"); };
     var toRawUrl = function (u) {
@@ -5493,7 +5493,7 @@ function pageAuraBadge() {
       if (/^https?:\/\//i.test(u)) return u;
       var rel = u.replace(/^\/+/, "");
       if (rel.indexOf("api/") !== 0) rel = "api/" + rel;
-      return "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/" + encSeg(rel);
+      return "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/" + encSeg(rel.slice(4));
     };
     var uniq = function (arr) {
       var out = [], seen = {};
@@ -5503,26 +5503,51 @@ function pageAuraBadge() {
       });
       return out;
     };
+    var cleanTitleFold = String(curS.title || "").replace(/[\\/:*?"<>|]+/g, "").trim();
     var buckets = uniq([curS.bucket, curS.base, "komik", "Komik1", "komik2"]);
-    var folders = uniq([folderTitle, seg1]);
+    var folders = uniq([curS.folder, seg1, folderTitle, cleanTitleFold]);
+    var kDirs = ["kode", "Kode"];
     var chKeys = [];
     if (/^cp\d+(?:[._]\d+)?$/i.test(routeId)) chKeys.push(routeId.replace(/\./g, "_").toLowerCase());
     if (curC.folder && /^cp\d+(?:[._]\d+)?$/i.test(String(curC.folder))) chKeys.push(String(curC.folder).replace(/\./g, "_").toLowerCase());
     if (chNum !== "") chKeys.push("cp" + String(chNum).trim().replace(/\./g, "_"));
     chKeys = uniq(chKeys);
+    var nMatch = String(chNum || routeId || "").match(/(\d+(?:[._]\d+)?)/);
+    var nVal = nMatch ? Number(nMatch[1].replace("_", ".")) : NaN;
+    var nInt = !isNaN(nVal) ? Math.floor(nVal) : NaN;
+    var curUrl = String(curC.chapter_url || "").trim();
+    var isKn = /komiknesia/i.test(String(curS.source || curC.source || chapterId || curUrl || ""));
 
+    window.__fzJsonMem = window.__fzJsonMem || {};
+    var getJsonMem = async function (url) {
+      if (Object.prototype.hasOwnProperty.call(window.__fzJsonMem, url)) return window.__fzJsonMem[url];
+      try {
+        var r = await fetch(url);
+        var j = r.ok ? await r.json() : null;
+        if (j) window.__fzJsonMem[url] = j;
+        return j;
+      } catch (_) { return null; }
+    };
+
+    var pickNorm = function (arr) {
+      if (!Array.isArray(arr) || !arr.length) return [];
+      return arr.map(function (u) {
+        var val = (u && typeof u === "object") ? (u.url || u.src || u.image || "") : u;
+        return toRawUrl(val);
+      }).filter(Boolean);
+    };
+
+    // 0) kode/Kode cp*.json (Shinigami lokal seperti Demonic Emperor)
     try {
       for (var bi = 0; bi < buckets.length; bi++) {
         for (var fi = 0; fi < folders.length; fi++) {
-          for (var ki = 0; ki < chKeys.length; ki++) {
-            var cpUrl = rawApiRoot + encodeURIComponent(buckets[bi]) + "/" + encSeg(folders[fi]) + "/kode/" + encodeURIComponent(chKeys[ki]) + ".json";
-            var cpResp = await fetch(cpUrl);
-            if (!cpResp.ok) continue;
-            var cpJson = await cpResp.json();
-            if (cpJson && Array.isArray(cpJson.pages) && cpJson.pages.length) {
-              var mapped = cpJson.pages.map(toRawUrl).filter(Boolean);
-              if (mapped.length) {
-                renderFallbackPages(pagesBox, mapped);
+          for (var di = 0; di < kDirs.length; di++) {
+            for (var ki = 0; ki < chKeys.length; ki++) {
+              var cpUrl = rawApiRoot + encodeURIComponent(buckets[bi]) + "/" + encSeg(folders[fi]) + "/" + kDirs[di] + "/" + encodeURIComponent(chKeys[ki]) + ".json";
+              var cpJson = await getJsonMem(cpUrl);
+              var cpArr = cpJson && pickNorm(cpJson.pages || cpJson.images);
+              if (cpArr && cpArr.length) {
+                renderFallbackPages(pagesBox, cpArr);
                 return;
               }
             }
@@ -5531,33 +5556,70 @@ function pageAuraBadge() {
       }
     } catch (_) {}
 
-    // 1. Fallback: baca dari kode/pages_cache.json (hanya cocok tepat UUID / nomor chapter, tanpa tebak indeks!)
+    // 1) kode/Kode pages_cache.json (Shinigami UUID & KomikNesia URL)
     try {
-      var nMatch = String(chNum || "").match(/(\d+(?:\.\d+)?)/);
-      var nVal = nMatch ? Number(nMatch[1]) : NaN;
       for (var b2 = 0; b2 < buckets.length; b2++) {
         for (var f2 = 0; f2 < folders.length; f2++) {
-          var cacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/kode/pages_cache.json";
-          var cResp = await fetch(cacheUrl);
-          if (!cResp.ok) continue;
-          var cJson = await cResp.json();
-          var cPages = cJson[chapterId] || cJson[routeId];
-          if ((!cPages || !cPages.length) && !isNaN(nVal)) {
-            var matchKey = Object.keys(cJson).find(function (k) {
-              var km = k.match(/chapter[-_\s]*(\d+(?:[._]\d+)?)/i);
-              return km && Number(km[1].replace("_", ".")) === nVal;
-            });
-            if (matchKey) cPages = cJson[matchKey];
-          }
-          if (Array.isArray(cPages) && cPages.length) {
-            renderFallbackPages(pagesBox, cPages.map(toRawUrl).filter(Boolean));
-            return;
+          for (var d2 = 0; d2 < kDirs.length; d2++) {
+            var cacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/" + kDirs[d2] + "/pages_cache.json";
+            var cJson = await getJsonMem(cacheUrl);
+            if (!cJson || typeof cJson !== "object") continue;
+            var cPages = cJson[chapterId] || (curUrl && cJson[curUrl]) || cJson[routeId];
+            if ((!cPages || !cPages.length) && !isNaN(nVal)) {
+              var ks = Object.keys(cJson);
+              var matchKey = ks.find(function (k) {
+                var km = k.match(/chapter[-_\s]*(\d+(?:[._]\d+)?)(?:$|[/_])/i);
+                return km && Number(km[1].replace("_", ".")) === nVal;
+              });
+              if (!matchKey && nVal === nInt) {
+                matchKey = ks.find(function (k) {
+                  var km = k.match(/chapter[-_\s]*(\d+)(?:-\d+)?(?:$|[/_])/i);
+                  return km && Number(km[1]) === nInt;
+                });
+              }
+              if (matchKey) cPages = cJson[matchKey];
+            }
+            var cArr = pickNorm(cPages);
+            if (cArr.length) {
+              renderFallbackPages(pagesBox, cArr);
+              return;
+            }
           }
         }
       }
     } catch (_) {}
 
-    // 2. Fallback live Shinigami API (prioritas api.shinigami.io/v1)
+    // 2) kode/Kode info.json embedded pages/images (seperti Ojousama Zunousen / img.mangaku.top)
+    try {
+      for (var b3 = 0; b3 < buckets.length; b3++) {
+        for (var f3 = 0; f3 < folders.length; f3++) {
+          for (var d3 = 0; d3 < kDirs.length; d3++) {
+            var infUrl = rawApiRoot + encodeURIComponent(buckets[b3]) + "/" + encSeg(folders[f3]) + "/" + kDirs[d3] + "/info.json";
+            var infJson = await getJsonMem(infUrl);
+            if (!infJson || !Array.isArray(infJson.chapters) || !infJson.chapters.length) continue;
+            if (/komiknesia/i.test(String(infJson.source || ""))) isKn = true;
+            var foundCh = infJson.chapters.find(function (x) {
+              if (!x) return false;
+              var xid = String(x.chapter_id || x.id || "");
+              var xfol = String(x.folder_chapter || x.folder || "");
+              var xurl = String(x.chapter_url || "");
+              var xnum = x.chapter_number != null ? x.chapter_number : (x.number != null ? x.number : x.no);
+              return (chapterId && (xid === chapterId || xurl === chapterId)) ||
+                (routeId && (xid === routeId || xfol === routeId)) ||
+                (!isNaN(nVal) && xnum != null && Number(xnum) === nVal);
+            });
+            if (!foundCh && infJson.chapters.length === 1) foundCh = infJson.chapters[0];
+            var emb = foundCh && pickNorm(foundCh.pages || foundCh.images);
+            if (emb && emb.length) {
+              renderFallbackPages(pagesBox, emb);
+              return;
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    // 3) Live Shinigami API (hanya bila bukan KomikNesia)
     try {
       var isUuid = function (v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "").trim()); };
       var isLoc = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
@@ -5569,25 +5631,17 @@ function pageAuraBadge() {
             if (r.ok) return await r.json();
           } catch (_) {}
         }
-        if (typeof window.__fzShiniFetch === "function") {
-          try {
-            var rf = await window.__fzShiniFetch(apiBases[0], subPath);
-            if (rf && rf.ok) return await rf.json();
-          } catch (_) {}
-        }
         return null;
       };
       var targetCid = isUuid(chapterId) ? chapterId : (isUuid(routeId) ? routeId : "");
       if (!targetCid && isUuid(mangaId)) {
         var listJson = await shiniFetchJson("/chapter/" + encodeURIComponent(mangaId) + "/list?limit=12&sort_by=chapter_number&sort_order=desc");
         var arr = (listJson && listJson.data) || [];
-        if (arr.length) {
-          var picked = arr.find(function (x) {
-            return String(x.chapter_id || x.id) === String(routeId) ||
-              (chNum !== "" && Number(x.chapter_number) === Number(chNum));
-          });
-          targetCid = picked && (picked.chapter_id || picked.id);
-        }
+        var picked = arr.find(function (x) {
+          return String(x.chapter_id || x.id) === String(routeId) ||
+            (chNum !== "" && Number(x.chapter_number) === Number(chNum));
+        });
+        targetCid = picked && (picked.chapter_id || picked.id);
       }
       if (targetCid) {
         var detJson = await shiniFetchJson("/chapter/detail/" + encodeURIComponent(targetCid));
@@ -5600,6 +5654,11 @@ function pageAuraBadge() {
         }
       }
     } catch (_) {}
+
+    if (isKn && document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
+      document.getElementById("pages").querySelector(".empty").textContent = "Halaman chapter KomikNesia ini sedang di-cache otomatis. Coba lagi beberapa saat.";
+      return;
+    }
 
     if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
       document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum ada.";
