@@ -165,7 +165,7 @@
     var rawCov = String((data && (data.cover_image_url || data.cover_portrait_url || data.cover_url || data.thumbnail || data.cover)) || "").trim();
     if (/^https?:\/\//i.test(rawCov)) return rawCov;
     if (rawCov && rawCov.indexOf("api/") === 0) {
-      return "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/" + rawCov;
+      return "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/" + encodeRelPath(rawCov.slice(4));
     }
     return "";
   }
@@ -711,13 +711,27 @@
       return jsonResponse({ ok: true, posts: posts });
     }
 
+    var __fzBuckets = ["komik", "Komik1", "komik2"];
+    var __fzKDirs = ["kode", "Kode"];
+    async function __fzFetchRepoMulti(fld, fileName) {
+      var encF = encodeRelPath(fld);
+      for (var bi = 0; bi < __fzBuckets.length; bi++) {
+        for (var di = 0; di < __fzKDirs.length; di++) {
+          try {
+            var rr = await origFetch(RAW_API + "/" + __fzBuckets[bi] + "/" + encF + "/" + __fzKDirs[di] + "/" + fileName, { cache: "no-store" });
+            if (rr.ok) return rr;
+          } catch (_) {}
+        }
+      }
+      return null;
+    }
+
     var mInfo = pathOnly.match(/^\/repo-api\/komik\/([^/]+)\/kode\/info\.json$/i);
     if (mInfo) {
       var rawFld = decodeURIComponent(mInfo[1]);
-      return origFetch(RAW_API + "/komik/" + encodeRelPath(rawFld) + "/kode/info.json", { cache: "no-store" })
+      return __fzFetchRepoMulti(rawFld, "info.json")
         .then(async function (ir) {
-          if (!ir.ok) ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(rawFld) + "/Kode/info.json", { cache: "no-store" });
-          if (!ir.ok) return jsonResponse({}, 404);
+          if (!ir) return jsonResponse({}, 404);
           var infoJson = await ir.json();
           return jsonResponse(hydrateSeriesFromInfo(rawFld, infoJson));
         })
@@ -729,25 +743,21 @@
     if (mChap && !/^info$/i.test(mChap[2])) {
       var cFld = decodeURIComponent(mChap[1]);
       var cKey = decodeURIComponent(mChap[2]);
-      return origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/kode/" + encodeURIComponent(cKey) + ".json", { cache: "no-store" })
+      return __fzFetchRepoMulti(cFld, encodeURIComponent(cKey) + ".json")
         .then(async function (cr) {
-          if (cr.ok) return cr;
-          try {
-            var cr2 = await origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/Kode/" + encodeURIComponent(cKey) + ".json", { cache: "no-store" });
-            if (cr2.ok) return cr2;
-          } catch (e) {}
+          if (cr && cr.ok) return cr;
+          var found = null;
           var cid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cKey) ? cKey : "";
           if (!cid) {
-            var ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/kode/info.json", { cache: "no-store" });
-            if (!ir.ok) ir = await origFetch(RAW_API + "/komik/" + encodeRelPath(cFld) + "/Kode/info.json", { cache: "no-store" });
-            if (ir.ok) {
+            var ir = await __fzFetchRepoMulti(cFld, "info.json");
+            if (ir && ir.ok) {
               var info = await ir.json();
               var n = cKey.replace(/^cp/i, "").replace(/_/g, ".");
-              var found = (info.chapters || []).find(function (x) {
+              found = (info.chapters || []).find(function (x) {
                 var fol = String(x.folder_chapter || x.folder || x.id || "");
                 var num = String(x.chapter_number != null ? x.chapter_number : (x.number != null ? x.number : (x.no != null ? x.no : "")));
                 return fol === cKey || (n && (num === n || Number(num) === Number(n)));
-              });
+              }) || null;
               cid = found && (found.chapter_id || found.id);
             }
           }
