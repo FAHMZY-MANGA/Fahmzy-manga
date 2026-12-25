@@ -262,7 +262,7 @@
           var rIdx = await origFetch(RAW_API + "/index.json?_t=" + Date.now());
           if (rIdx.ok) {
             var idxData = await rIdx.json();
-            var baseList = Array.isArray(idxData) ? idxData : (idxData.komik || idxData.series || idxData.items || idxData.data || []);
+            var baseList = Array.isArray(idxData) ? idxData : ([idxData.items, idxData.komik, idxData.series, idxData.data].filter(Array.isArray).sort(function (a, b) { return b.length - a.length; })[0] || []);
             if (Array.isArray(baseList) && baseList.length) {
               var known = {};
               baseList.forEach(function (it) {
@@ -293,7 +293,31 @@
               };
               await Promise.all(Array.from({ length: 16 }, mWorker));
               var extra = cleanCatalogItems(added.filter(function (it) { return it && it.title; }));
-              var merged = cleanCatalogItems(baseList.concat(extra));
+              var fzDec = function (s) {
+                return String(s || "").replace(/&(#x?[0-9a-f]+|quot|amp|lt|gt|apos);/gi, function (m, e) {
+                  e = String(e).toLowerCase();
+                  if (e === "quot") return '"'; if (e === "amp") return "&"; if (e === "lt") return "<";
+                  if (e === "gt") return ">"; if (e === "apos") return "'";
+                  if (e[0] === "#") { var c = e[1] === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return isNaN(c) ? m : String.fromCharCode(c); }
+                  return m;
+                });
+              };
+              var mergedRaw = cleanCatalogItems(baseList.concat(extra));
+              var seenMap = {}, merged = [];
+              mergedRaw.forEach(function (it) {
+                if (!it) return;
+                if (it.title) it.title = fzDec(it.title).replace(/\s+/g, " ").trim();
+                var k = fzDec(it.folder || it.title || "").replace(/\s+/g, " ").trim().toLowerCase();
+                if (!k) return;
+                if (seenMap[k]) {
+                  var prev = seenMap[k];
+                  var pc = (prev.chapters && prev.chapters.length) || prev.total_chapters || 0;
+                  var cc = (it.chapters && it.chapters.length) || it.total_chapters || 0;
+                  if (cc > pc) { var idx = merged.indexOf(prev); if (idx >= 0) merged[idx] = it; seenMap[k] = it; }
+                  return;
+                }
+                seenMap[k] = it; merged.push(it);
+              });
               return { ok: true, items: merged, komik: merged, live_total: liveCount, added_new: extra.length };
             }
           }

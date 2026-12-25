@@ -1067,32 +1067,65 @@ function fzLeftCard(s, i) {
 }
 
 
-/* ===== Daftar komik dirender bertahap (cepat dibuka walau 1600+ judul) ===== */
-var FZ_PAGE = 40;
+/* ===== Daftar komik: batas 30 + tombol "Muat lainnya" ===== */
+var FZ_PAGE = 30;
 (function () {
-  var busy = false;
-  function more() {
-    busy = false;
+  var btnHtml = '<div class="fz-more-wrap"><button type="button" class="fz-load-more" id="fzLoadMoreBtn">Muat lainnya</button></div>';
+
+  function loadNextBatch() {
     var sen = document.getElementById('fzMoreSentinel');
     var list = window.__fzKomikList;
     if (!sen || !Array.isArray(list)) return;
     var shown = window.__fzKomikShown || 0;
-    var guard = 0;
-    while (shown < list.length && guard++ < 6 && sen.getBoundingClientRect().top < window.innerHeight + 1500) {
-      var end = Math.min(list.length, shown + FZ_PAGE), html = '';
-      for (var i = shown; i < end; i++) html += fzLeftCard(list[i], i);
-      var box = sen.previousElementSibling;
-      if (box) box.insertAdjacentHTML('beforeend', html);
-      shown = end;
+    var end = Math.min(list.length, shown + FZ_PAGE);
+    var html = '';
+    for (var i = shown; i < end; i++) html += fzLeftCard(list[i], i);
+    var box = sen.previousElementSibling;
+    if (box) box.insertAdjacentHTML('beforeend', html);
+    window.__fzKomikShown = end;
+    if (end >= list.length) {
+      sen.remove();
+    } else {
+      syncMoreBtn();
     }
-    window.__fzKomikShown = shown;
-    if (shown >= list.length) sen.remove();
   }
-  function schedule() { if (!busy) { busy = true; requestAnimationFrame(more); } }
-  window.addEventListener('scroll', schedule, true);
-  window.addEventListener('touchmove', schedule, { passive: true, capture: true });
-  window.addEventListener('resize', schedule);
-  setInterval(function () { if (document.getElementById('fzMoreSentinel')) schedule(); }, 600);
+
+  function syncMoreBtn() {
+    var sen = document.getElementById('fzMoreSentinel');
+    var list = window.__fzKomikList;
+    if (!sen) return;
+    if (!Array.isArray(list)) { sen.innerHTML = ''; return; }
+    var shown = window.__fzKomikShown || 0;
+    if (shown >= list.length) { sen.remove(); return; }
+    var btn = document.getElementById('fzLoadMoreBtn');
+    if (!btn) {
+      sen.innerHTML = btnHtml;
+      btn = document.getElementById('fzLoadMoreBtn');
+      if (btn) btn.onclick = loadNextBatch;
+    }
+    var rem = list.length - shown;
+    if (btn) {
+      btn.textContent = 'Muat lainnya';
+      btn.setAttribute('aria-label', 'Muat lainnya (' + rem + ' judul tersisa)');
+    }
+  }
+
+  window.fzLoadMoreKomik = loadNextBatch;
+  window.fzSyncMoreBtn = syncMoreBtn;
+
+  function watch() {
+    syncMoreBtn();
+    if (typeof MutationObserver === 'function' && document.documentElement) {
+      var mo = new MutationObserver(function () {
+        var sen = document.getElementById('fzMoreSentinel');
+        if (sen && !document.getElementById('fzLoadMoreBtn')) syncMoreBtn();
+      });
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+  else watch();
+  window.addEventListener('resize', syncMoreBtn);
 })();
 
   function filtered() {

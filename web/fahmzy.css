@@ -1859,3 +1859,26 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
     will-change: transform;
   }
 }
+
+
+/* === FAHMZY Load More Button === */
+.fz-more-wrap { display: flex; justify-content: center; padding: 18px 0 30px; }
+.fz-load-more {
+  width: min(100%, 340px);
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(92, 230, 208, 0.28);
+  background: #1b2226;
+  color: #e9f5f2;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+.fz-load-more:hover, .fz-load-more:active {
+  background: #233036;
+  border-color: rgba(92, 230, 208, 0.65);
+  color: #5ce6d0;
+  transform: translateY(-1px);
+}
