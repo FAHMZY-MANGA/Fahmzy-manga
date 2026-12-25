@@ -1082,7 +1082,7 @@ var FZ_PAGE = 30;
     for (var i = shown; i < end; i++) html += fzLeftCard(list[i], i);
     var box = sen.previousElementSibling;
     if (box) box.insertAdjacentHTML('beforeend', html);
-    window.__fzKomikShown = end;
+    window.__fzKomikShown = end; var sw0 = document.getElementById('fzShownWrap'); if (sw0) sw0.textContent = end + '/' + list.length + ' tampil';
     if (end >= list.length) {
       sen.remove();
     } else {
@@ -1096,6 +1096,7 @@ var FZ_PAGE = 30;
     if (!sen) return;
     if (!Array.isArray(list)) { sen.innerHTML = ''; return; }
     var shown = window.__fzKomikShown || 0;
+    var sw1 = document.getElementById('fzShownWrap'); if (sw1) sw1.textContent = shown + '/' + list.length + ' tampil';
     if (shown >= list.length) { sen.remove(); return; }
     var btn = document.getElementById('fzLoadMoreBtn');
     if (!btn) {
@@ -1176,7 +1177,7 @@ function fzRenderKomikFilterBar(count) {
     + '<option value="pop"' + (FZ_UI.sort==='pop'?' selected':'') + '>Paling populer</option>'
     + '<option value="az"' + (FZ_UI.sort==='az'?' selected':'') + '>A - Z</option>'
     + '</select>'
-    + '<span style="margin-left:auto;font-size:13px;font-style:italic;color:#5ce6d0">' + count + ' tampil</span>'
+    + '<span id="fzShownWrap" style="margin-left:auto;font-size:13px;font-style:italic;color:#5ce6d0">' + Math.min(count, typeof FZ_PAGE === 'number' ? FZ_PAGE : 30) + '/' + count + ' tampil</span>'
     + '</div>';
 
   if (FZ_UI.openFilter) {
@@ -5441,7 +5442,7 @@ function pageAuraBadge() {
   if (window.__fzChapterFallbackBound) return;
   window.__fzChapterFallbackBound = true;
   var RAW_BASE = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/komik";
-  var SHINI_API = "https://api.shngm.io/v1";
+  var SHINI_API = "https://api.shinigami.io/v1";
 
   function extractPanelsFromDetail(jsonObj) {
     var d = (jsonObj && (jsonObj.data || jsonObj)) || {};
@@ -5483,57 +5484,114 @@ function pageAuraBadge() {
 
     emptyEl.textContent = "Memuat halaman chapter...";
 
-    // 0. Fallback: baca dari kode/pages_cache.json di fahmzy-manga-api (untuk KomikNesia / non-UUID)
+    // 0. Fallback utama: baca kode/cp*.json langsung (semua bucket) + konversi path api/ ke raw GitHub
+    var rawApiRoot = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/";
+    var encSeg = function (p) { return String(p || "").split("/").filter(Boolean).map(encodeURIComponent).join("/"); };
+    var toRawUrl = function (u) {
+      u = String(u || "").trim();
+      if (!u) return "";
+      if (/^https?:\/\//i.test(u)) return u;
+      var rel = u.replace(/^\/+/, "");
+      if (rel.indexOf("api/") !== 0) rel = "api/" + rel;
+      return "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/" + encSeg(rel);
+    };
+    var uniq = function (arr) {
+      var out = [], seen = {};
+      arr.forEach(function (x) {
+        x = String(x || "").trim();
+        if (x && !seen[x]) { seen[x] = 1; out.push(x); }
+      });
+      return out;
+    };
+    var buckets = uniq([curS.bucket, curS.base, "komik", "Komik1", "komik2"]);
+    var folders = uniq([folderTitle, seg1]);
+    var chKeys = [];
+    if (/^cp\d+(?:[._]\d+)?$/i.test(routeId)) chKeys.push(routeId.replace(/\./g, "_").toLowerCase());
+    if (curC.folder && /^cp\d+(?:[._]\d+)?$/i.test(String(curC.folder))) chKeys.push(String(curC.folder).replace(/\./g, "_").toLowerCase());
+    if (chNum !== "") chKeys.push("cp" + String(chNum).trim().replace(/\./g, "_"));
+    chKeys = uniq(chKeys);
+
     try {
-      var cacheFolder = folderTitle || seg1 || "";
-      if (cacheFolder) {
-        var cacheUrl = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/komik/" +
-          encodeURIComponent(cacheFolder) + "/kode/pages_cache.json";
-        var cResp = await fetch(cacheUrl);
-        if (cResp.ok) {
+      for (var bi = 0; bi < buckets.length; bi++) {
+        for (var fi = 0; fi < folders.length; fi++) {
+          for (var ki = 0; ki < chKeys.length; ki++) {
+            var cpUrl = rawApiRoot + encodeURIComponent(buckets[bi]) + "/" + encSeg(folders[fi]) + "/kode/" + encodeURIComponent(chKeys[ki]) + ".json";
+            var cpResp = await fetch(cpUrl);
+            if (!cpResp.ok) continue;
+            var cpJson = await cpResp.json();
+            if (cpJson && Array.isArray(cpJson.pages) && cpJson.pages.length) {
+              var mapped = cpJson.pages.map(toRawUrl).filter(Boolean);
+              if (mapped.length) {
+                renderFallbackPages(pagesBox, mapped);
+                return;
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    // 1. Fallback: baca dari kode/pages_cache.json (hanya cocok tepat UUID / nomor chapter, tanpa tebak indeks!)
+    try {
+      var nMatch = String(chNum || "").match(/(\d+(?:\.\d+)?)/);
+      var nVal = nMatch ? Number(nMatch[1]) : NaN;
+      for (var b2 = 0; b2 < buckets.length; b2++) {
+        for (var f2 = 0; f2 < folders.length; f2++) {
+          var cacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/kode/pages_cache.json";
+          var cResp = await fetch(cacheUrl);
+          if (!cResp.ok) continue;
           var cJson = await cResp.json();
           var cPages = cJson[chapterId] || cJson[routeId];
-          if ((!cPages || !cPages.length) && chNum !== "") {
-            var kList = Object.keys(cJson);
-            var n = parseInt(String(chNum).replace(/[^0-9]/g, ""), 10);
-            var matchKey = kList.find(function (k) {
-              var m = k.match(/chapter[-_]?(\d+)/i);
-              return m && parseInt(m[1], 10) === n;
-            }) || kList[Math.max(0, n - 1)];
+          if ((!cPages || !cPages.length) && !isNaN(nVal)) {
+            var matchKey = Object.keys(cJson).find(function (k) {
+              var km = k.match(/chapter[-_\s]*(\d+(?:[._]\d+)?)/i);
+              return km && Number(km[1].replace("_", ".")) === nVal;
+            });
             if (matchKey) cPages = cJson[matchKey];
           }
           if (Array.isArray(cPages) && cPages.length) {
-            renderFallbackPages(pagesBox, cPages);
+            renderFallbackPages(pagesBox, cPages.map(toRawUrl).filter(Boolean));
             return;
           }
         }
       }
     } catch (_) {}
 
-    // 1. Langsung pakai chapter_id (UUID) ke Shinigami API tanpa menunggu cp.json
+    // 2. Fallback live Shinigami API (prioritas api.shinigami.io/v1)
     try {
       var isUuid = function (v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "").trim()); };
-      var targetCid = isUuid(chapterId) ? chapterId : "";
-      if (!targetCid && isUuid(routeId)) targetCid = routeId;
-      if (!targetCid && mangaId) {
-        var listResp = await (window.__fzShiniFetch || function (b, p) { return fetch(b + p); })(SHINI_API, "/chapter/" + encodeURIComponent(mangaId) + "/list?limit=100&sort_by=chapter_number&sort_order=asc");
-        if (listResp.ok) {
-          var listJson = await listResp.json();
-          var arr = listJson.data || [];
-          if (arr.length) {
-            var picked = arr.find(function (x) {
-              return String(x.chapter_id || x.id) === String(routeId) ||
-                (chNum !== "" && Number(x.chapter_number) === Number(chNum));
-            }) || arr[0];
-            targetCid = picked && (picked.chapter_id || picked.id);
-          }
+      var isLoc = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
+      var apiBases = isLoc ? ["/shngm-api"] : ["https://api.shinigami.io/v1", "https://api.shngm.io/v1", "https://api-dev.shinigami.io/v1"];
+      var shiniFetchJson = async function (subPath) {
+        for (var i = 0; i < apiBases.length; i++) {
+          try {
+            var r = await fetch(apiBases[i] + subPath, { headers: { "Accept": "application/json" } });
+            if (r.ok) return await r.json();
+          } catch (_) {}
+        }
+        if (typeof window.__fzShiniFetch === "function") {
+          try {
+            var rf = await window.__fzShiniFetch(apiBases[0], subPath);
+            if (rf && rf.ok) return await rf.json();
+          } catch (_) {}
+        }
+        return null;
+      };
+      var targetCid = isUuid(chapterId) ? chapterId : (isUuid(routeId) ? routeId : "");
+      if (!targetCid && isUuid(mangaId)) {
+        var listJson = await shiniFetchJson("/chapter/" + encodeURIComponent(mangaId) + "/list?limit=12&sort_by=chapter_number&sort_order=desc");
+        var arr = (listJson && listJson.data) || [];
+        if (arr.length) {
+          var picked = arr.find(function (x) {
+            return String(x.chapter_id || x.id) === String(routeId) ||
+              (chNum !== "" && Number(x.chapter_number) === Number(chNum));
+          });
+          targetCid = picked && (picked.chapter_id || picked.id);
         }
       }
       if (targetCid) {
-        var apiBase = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname) ? "/shngm-api" : SHINI_API;
-        var detResp = await (window.__fzShiniFetch || function (b, p) { return fetch(b + p); })(apiBase, "/chapter/detail/" + encodeURIComponent(targetCid));
-        if (detResp.ok) {
-          var detJson = await detResp.json();
+        var detJson = await shiniFetchJson("/chapter/detail/" + encodeURIComponent(targetCid));
+        if (detJson) {
           var panels = extractPanelsFromDetail(detJson);
           if (panels.length) {
             renderFallbackPages(pagesBox, panels);
