@@ -241,7 +241,17 @@
       // Daftar folder komik diambil dari tree api/komik (tidak rekursif). Tree rekursif seluruh repo
       // dipotong GitHub (truncated) saat repo besar, sehingga komik baru tidak terbaca.
       try {
-        var buckets = ["komik", "Komik1", "komik2"];
+        var buckets = (window.__fzBuckets && window.__fzBuckets.length) ? window.__fzBuckets.slice() : ["komik", "Komik1", "komik2"];
+        try {
+          var __apiDirRes = await origFetch("https://api.github.com/repos/FAHMZY-MANGA/fahmzy-manga-api/contents/api?ref=main");
+          if (__apiDirRes.ok) {
+            var __apiDir = await __apiDirRes.json();
+            if (Array.isArray(__apiDir)) {
+              var __dyn = __apiDir.filter(function (e) { return e && e.type === "dir" && /^komik\d*$/i.test(e.name); }).map(function (e) { return e.name; });
+              if (__dyn.length) buckets = __dyn;
+            }
+          }
+        } catch (_) {}
         var treeBase = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/trees/" + BRANCH + ":api/";
         var resList = await Promise.all(buckets.map(function (b) {
           return origFetch(treeBase + b, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -712,13 +722,65 @@
     }
 
     var __fzBuckets = ["komik", "Komik1", "komik2"];
+    var __fzFolderBucket = Object.create(null);
+    var __fzIdxBucketPromise = null;
     var __fzKDirs = ["kode", "Kode"];
+    function __fzBucketOrder(a, b) {
+      var ma = String(a).match(/^komik(\d*)$/i), mb = String(b).match(/^komik(\d*)$/i);
+      var na = ma ? (ma[1] ? parseInt(ma[1], 10) : 0) : 999999;
+      var nb = mb ? (mb[1] ? parseInt(mb[1], 10) : 0) : 999999;
+      return na !== nb ? na - nb : String(a).localeCompare(String(b));
+    }
+    function __fzRegisterBucketsFromItems(items, extraBuckets) {
+      var seen = Object.create(null);
+      __fzBuckets.forEach(function (x) { if (x) seen[x] = 1; });
+      (Array.isArray(extraBuckets) ? extraBuckets : []).forEach(function (bk) {
+        bk = String(bk || "").trim();
+        if (bk) seen[bk] = 1;
+      });
+      (Array.isArray(items) ? items : []).forEach(function (it) {
+        if (!it) return;
+        var bk = String(it.bucket || it.base || "").trim();
+        if (bk) {
+          seen[bk] = 1;
+          [it.folder, it.title].forEach(function (k) {
+            var key = String(k || "").trim().toLowerCase();
+            if (key) __fzFolderBucket[key] = bk;
+          });
+        }
+      });
+      __fzBuckets = Object.keys(seen).sort(__fzBucketOrder);
+      window.__fzBuckets = __fzBuckets;
+      window.__fzFolderBucket = __fzFolderBucket;
+    }
+    function __fzEnsureBuckets() {
+      if (__fzIdxBucketPromise) return __fzIdxBucketPromise;
+      __fzIdxBucketPromise = origFetch(RAW_API + "/index.json?_t=" + Math.floor(Date.now() / 60000))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j) { __fzIdxBucketPromise = null; return; }
+          var arr = Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : []);
+          __fzRegisterBucketsFromItems(arr, j.buckets);
+        })
+        .catch(function () { __fzIdxBucketPromise = null; });
+      return __fzIdxBucketPromise;
+    }
+    window.__fzBuckets = __fzBuckets;
+    window.__fzFolderBucket = __fzFolderBucket;
+    window.__fzEnsureBuckets = __fzEnsureBuckets;
+
     async function __fzFetchRepoMulti(fld, fileName) {
+      await __fzEnsureBuckets();
       var encF = encodeRelPath(fld);
-      for (var bi = 0; bi < __fzBuckets.length; bi++) {
+      var key = String(fld || "").trim().toLowerCase();
+      var hint = __fzFolderBucket[key] || "";
+      var order = [];
+      if (hint) order.push(hint);
+      __fzBuckets.forEach(function (bk) { if (order.indexOf(bk) === -1) order.push(bk); });
+      for (var bi = 0; bi < order.length; bi++) {
         for (var di = 0; di < __fzKDirs.length; di++) {
           try {
-            var rr = await origFetch(RAW_API + "/" + __fzBuckets[bi] + "/" + encF + "/" + __fzKDirs[di] + "/" + fileName, { cache: "no-store" });
+            var rr = await origFetch(RAW_API + "/" + encodeURIComponent(order[bi]) + "/" + encF + "/" + __fzKDirs[di] + "/" + fileName, { cache: "no-store" });
             if (rr.ok) return rr;
           } catch (_) {}
         }
@@ -726,7 +788,7 @@
       return null;
     }
 
-    var mInfo = pathOnly.match(/^\/repo-api\/komik\/([^/]+)\/kode\/info\.json$/i);
+        var mInfo = pathOnly.match(/^\/repo-api\/komik\/([^/]+)\/kode\/info\.json$/i);
     if (mInfo) {
       var rawFld = decodeURIComponent(mInfo[1]);
       return __fzFetchRepoMulti(rawFld, "info.json")
