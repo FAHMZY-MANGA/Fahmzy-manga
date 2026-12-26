@@ -839,6 +839,7 @@ function fzRenderFrameOverlay(container, frameObj) {
                 var xf = String((x && (x.folder || x.folder_chapter || '')) || '').trim();
                 return (_cp && xf === _cp) || (!isNaN(_num) && !isNaN(xn) && xn === _num);
               });
+              if (!hit && arr.length && (_num === 1 || _cp === 'cp1')) hit = arr[0];
               var rcid = hit && (hit.chapter_id || hit.id);
               if (rcid && /^[0-9a-f-]{16,}$/i.test(String(rcid))) {
                 c.chapter_id = String(rcid);
