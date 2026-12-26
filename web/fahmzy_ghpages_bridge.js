@@ -286,8 +286,8 @@
                   try {
                     var _bName = folderBucket[missing[q]] || "komik";
                       var _bk = RAW_API + "/" + _bName + "/" + encodeRelPath(missing[q]);
-                      var mr = await origFetch(_bk + "/Kode/info.json");
-                      if (!mr.ok) mr = await origFetch(_bk + "/kode/info.json");
+                      var mr = await origFetch(_bk + "/kode/info.json");
+                      if (!mr.ok) mr = await origFetch(_bk + "/Kode/info.json");
                       if (mr.ok) {
                         var _it = hydrateSeriesFromInfo(missing[q], await mr.json());
                         if (_it) {
@@ -362,8 +362,8 @@
           var k = nextIdx++, fld = folders[k];
           try {
             var _bk2 = RAW_API + "/komik/" + encodeRelPath(fld);
-            var ir = await origFetch(_bk2 + "/Kode/info.json");
-            if (!ir.ok) ir = await origFetch(_bk2 + "/kode/info.json");
+            var ir = await origFetch(_bk2 + "/kode/info.json");
+            if (!ir.ok) ir = await origFetch(_bk2 + "/Kode/info.json");
             if (ir.ok) items[k] = hydrateSeriesFromInfo(fld, await ir.json());
           } catch (e) {}
         }
@@ -415,8 +415,8 @@
   window.__fzShiniFetch = function (base, path) {
     var KEY = "fz_shini_", IDX = "fz_shini_idx", MAX = 40;
     var bases = [base];
-    if (/api\.shngm\.io/.test(base)) bases.push("https://api.shinigami.io/v1");
-    else if (/api\.shinigami\.io/.test(base)) bases.push("https://api.shngm.io/v1");
+    if (/api\.shngm\.io/.test(base)) bases = ["https://api.shinigami.io/v1", base];
+    else if (/api\.shinigami\.io/.test(base)) bases = [base, "https://api.shngm.io/v1"];
     var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
     function cacheGet() { try { var v = localStorage.getItem(KEY + path); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
     function cachePut(d) {
@@ -840,7 +840,7 @@
           var sj = await sr.json();
           var d = (sj && sj.data) || {};
           var ch = d.chapter || {};
-          var base = String(d.base_url || ch.base_url || "https://delivery.shngm.id").replace(/\/+$/, "");
+          var base = String(d.base_url || ch.base_url || "https://cdn.shinigami.gg").replace(/\/+$/, "");
           var pth = String(ch.path || "").replace(/^\/+|\/+$/g, "");
           var pages = (ch.data || []).map(function (fn) {
             var s = String(fn || "").trim();
