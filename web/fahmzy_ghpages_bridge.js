@@ -793,22 +793,20 @@
     function __fzEnsureBuckets() {
       if (__fzIdxBucketPromise) return __fzIdxBucketPromise;
       __fzIdxBucketPromise = origFetch(RAW_API + "/index.json?_t=" + Math.floor(Date.now() / 60000))
-        .then(function (r) {
-        try {
-          var _ka2 = Array.isArray(r) ? r : ((r && (r.items || r.data)) || []);
-          window.__fzFolderKDir = window.__fzFolderKDir || {};
-          for (var _k2 = 0; _k2 < _ka2.length; _k2++) {
-            var _i2 = _ka2[_k2];
-            if (_i2 && _i2.kode_dir) {
-              var _f2 = String(_i2.folder || _i2.title || "").trim().toLowerCase();
-              if (_f2) window.__fzFolderKDir[_f2] = _i2.kode_dir;
-            }
-          }
-        } catch (_e2) {}
- return r.ok ? r.json() : null; })
+        .then(function (r) { return (r && r.ok) ? r.json() : null; })
         .then(function (j) {
           if (!j) { __fzIdxBucketPromise = null; return; }
           var arr = Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : []);
+          window.__fzFolderKDir = window.__fzFolderKDir || Object.create(null);
+          for (var _k2 = 0; _k2 < arr.length; _k2++) {
+            var _i2 = arr[_k2];
+            if (_i2 && _i2.kode_dir) {
+              [_i2.folder, _i2.title].forEach(function (_fk) {
+                var _f2 = String(_fk || "").trim().toLowerCase();
+                if (_f2) window.__fzFolderKDir[_f2] = _i2.kode_dir;
+              });
+            }
+          }
           __fzRegisterBucketsFromItems(arr, j.buckets);
         })
         .catch(function () { __fzIdxBucketPromise = null; });

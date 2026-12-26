@@ -621,10 +621,10 @@ function fzRenderFrameOverlay(container, frameObj) {
     var s = String(u).trim();
     if (!s) return '';
     if (/^https?:\/\//i.test(s) || s.indexOf('data:') === 0 || s.indexOf('/shngm-img/') === 0) return s;
-    var isGh = /\.github\.io$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0 || location.protocol === 'capacitor:' || location.hostname === 'localhost';
+    var isGh = /\.github\.io$/i.test(location.hostname) || /(?:^|\.)fahmzymanga\.my\.id$/i.test(location.hostname) || location.pathname.indexOf('/Fahmzy-manga') === 0 || location.protocol === 'capacitor:' || location.hostname === 'localhost';
     if (!isGh && s.indexOf('/repo-api/') === 0) return s;
     var rel = s.replace(/^\/repo-api\//, '').replace(/^\/?api\//, '').replace(/^\.\//, '');
-    if (sCtx && rel.indexOf('komik/') !== 0 && rel.indexOf('img/') !== 0) {
+    if (sCtx && !/^komik\d*\//i.test(rel) && rel.indexOf('img/') !== 0) {
       var fld = sCtx.folder || sCtx.title || '';
       var cp = (cCtx && (cCtx.folder || cCtx.id)) ? (cCtx.folder || cCtx.id) : '';
       if (rel.indexOf('Chapter/') === 0 || rel.indexOf('Label/') === 0) rel = 'komik/' + fld + '/' + rel;
@@ -846,9 +846,68 @@ function fzRenderFrameOverlay(container, frameObj) {
         return tryBase(0);
       }
 
+            function loadFromPagesCache() {
+        var fldRaw = String((s && (s.folder || s.title)) || '').trim();
+        if (!fldRaw) return Promise.resolve([]);
+        var ensureP = (typeof window.__fzEnsureBuckets === 'function') ? window.__fzEnsureBuckets().catch(function () {}) : Promise.resolve();
+        return ensureP.then(function () {
+          var rawRoot = 'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/';
+          var fKey = fldRaw.toLowerCase();
+          var bkHint = String((s && (s.bucket || s.base)) || (window.__fzFolderBucket && window.__fzFolderBucket[fKey]) || '').trim();
+          var bks = [];
+          [bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2']).forEach(function (b) {
+            if (b && bks.indexOf(b) === -1) bks.push(b);
+          });
+          var kdHint = String((s && s.kode_dir) || (window.__fzFolderKDir && window.__fzFolderKDir[fKey]) || '').trim();
+          var kds = kdHint === 'Kode' ? ['Kode', 'kode'] : (kdHint === 'kode' ? ['kode', 'Kode'] : ['Kode', 'kode']);
+          var encF = encodeURIComponent(fldRaw);
+          var nVal = (c && c.no != null) ? Number(c.no) : NaN;
+          var cands = [c && c.chapter_url, c && c.id, c && c.chapter_id, fallbackCid, c && c.folder].filter(Boolean).map(String);
+          var tries = [];
+          for (var bi = 0; bi < bks.length; bi++) {
+            for (var ki = 0; ki < kds.length; ki++) {
+              tries.push(rawRoot + encodeURIComponent(bks[bi]) + '/' + encF + '/' + kds[ki] + '/pages_cache.json');
+            }
+          }
+          function nextTry(i) {
+            if (i >= tries.length) return Promise.resolve([]);
+            return fetch(tries[i]).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (pc) {
+              if (!pc || typeof pc !== 'object') return nextTry(i + 1);
+              var arr = null;
+              for (var ci = 0; ci < cands.length; ci++) {
+                if (Array.isArray(pc[cands[ci]]) && pc[cands[ci]].length) { arr = pc[cands[ci]]; break; }
+              }
+              if (!arr && !isNaN(nVal)) {
+                var mk = Object.keys(pc).find(function (k) {
+                  var m = k.match(/(?:chapter|ch|cp)[-_\s]*(\d+(?:[._]\d+)?)(?:\D|$)/i);
+                  return m && Number(m[1].replace('_', '.')) === nVal;
+                });
+                if (mk && Array.isArray(pc[mk]) && pc[mk].length) arr = pc[mk];
+              }
+              if (!arr || !arr.length) return Promise.resolve([]);
+              var out = arr.map(function (p) {
+                var v = (p && typeof p === 'object') ? (p.url || p.image || p.src || p.file || p.filename || '') : p;
+                v = String(v || '').trim();
+                if (!v) return '';
+                if (/^https?:\/\//i.test(v)) return v;
+                var rel = v.replace(/^\/+/, '');
+                if (rel.indexOf('api/') !== 0) rel = 'api/' + rel;
+                return 'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/' + rel.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+              }).filter(Boolean);
+              if (out.length) c.pages = out;
+              return out;
+            });
+          }
+          return nextTry(0);
+        });
+      }
+
       return loadFromGithubJson().then(function (ghPages) {
         if (ghPages && ghPages.length) return ghPages;
         return loadFromShinigami();
+      }).then(function (shPages) {
+        if (shPages && shPages.length) return shPages;
+        return loadFromPagesCache();
       });
     }
 
@@ -5476,16 +5535,34 @@ function pageAuraBadge() {
     var emptyEl = pagesBox.querySelector(".empty");
     if (!emptyEl) return;
 
-    var curS = (typeof S !== "undefined" && (S.curSeries || S.series || S.activeSeries)) || {};
-    var curC = (typeof S !== "undefined" && (S.curChapter || S.chapter || S.activeChapter)) || {};
+    var rdObj = (window._rd && typeof window._rd === "object") ? window._rd : {};
     var pathMatch = location.pathname.match(/\/chapter\/([^/?#]+)(?:\/([^/?#]+))?/i);
     var seg1 = pathMatch && pathMatch[1] ? decodeURIComponent(pathMatch[1]) : "";
     var seg2 = pathMatch && pathMatch[2] ? decodeURIComponent(pathMatch[2]) : "";
+    var curS = (rdObj.s && typeof rdObj.s === "object" && !Array.isArray(rdObj.s)) ? rdObj.s : null;
+    if (!curS && typeof S !== "undefined") {
+      if (S.curSeries && typeof S.curSeries === "object" && !Array.isArray(S.curSeries)) curS = S.curSeries;
+      else if (S.activeSeries && typeof S.activeSeries === "object" && !Array.isArray(S.activeSeries)) curS = S.activeSeries;
+      else if (Array.isArray(S.series) && seg1) {
+        var sLow = seg1.toLowerCase();
+        curS = S.series.find(function (x) {
+          return x && (String(x.id || "").toLowerCase() === sLow || String(x.manga_id || "").toLowerCase() === sLow || String(x.folder || "").toLowerCase() === sLow);
+        }) || null;
+      }
+    }
+    curS = curS || {};
+    var curC = null;
+    if (Array.isArray(rdObj.list) && rdObj.cur) {
+      curC = rdObj.list.find(function (x) { return x && (String(x.id || "") === String(rdObj.cur) || String(x.chapter_id || "") === String(rdObj.cur)); }) || null;
+    }
+    if (!curC && typeof S !== "undefined" && S.curChapter && typeof S.curChapter === "object") curC = S.curChapter;
+    curC = curC || {};
     var mangaId = curS.manga_id || curS.mangaId || curC.manga_id || (seg2 ? seg1 : "");
     var chapterId = curC.chapter_id || curC.id || (seg2 || seg1) || "";
     var routeId = seg2 || seg1 || "";
     var folderTitle = curS.folder || curS.title || "";
-    var chNum = curC.chapter_number || curC.number || ((document.querySelector(".rbar") && (document.querySelector(".rbar").textContent.match(/Chapter\s+(\d+(?:\.\d+)?)/i) || [])[1]) || "");
+    var _cnRaw = curC.no != null ? curC.no : (curC.chapter_number != null ? curC.chapter_number : (curC.number != null ? curC.number : ""));
+    var chNum = _cnRaw !== "" ? String(_cnRaw) : ((document.querySelector(".rbar") && (document.querySelector(".rbar").textContent.match(/Chapter\s+(\d+(?:\.\d+)?)/i) || [])[1]) || "");
 
     emptyEl.textContent = "Memuat halaman chapter...";
 
@@ -5548,7 +5625,8 @@ function pageAuraBadge() {
       var nVal = nMatch ? Number(nMatch[1]) : NaN;
       for (var b2 = 0; b2 < buckets.length; b2++) {
         for (var f2 = 0; f2 < folders.length; f2++) {
-          var kDirsC = ["kode", "Kode"];
+          var _kdHC = String(curS.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[String(curS.folder || folderTitle || seg1 || "").trim().toLowerCase()]) || "");
+          var kDirsC = _kdHC === "Kode" ? ["Kode", "kode"] : (_kdHC === "kode" ? ["kode", "Kode"] : ["Kode", "kode"]);
           var cResp = null;
           for (var kc = 0; kc < kDirsC.length; kc++) {
             var cacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/" + kDirsC[kc] + "/pages_cache.json";
@@ -5557,10 +5635,10 @@ function pageAuraBadge() {
           }
           if (!cResp) continue;
           var cJson = await cResp.json();
-          var cPages = cJson[chapterId] || cJson[routeId];
+          var cPages = cJson[chapterId] || cJson[routeId] || (curC.chapter_url && cJson[curC.chapter_url]) || (curC.folder && cJson[curC.folder]);
           if ((!cPages || !cPages.length) && !isNaN(nVal)) {
             var matchKey = Object.keys(cJson).find(function (k) {
-              var km = k.match(/chapter[-_\s]*(\d+(?:[._]\d+)?)/i);
+              var km = k.match(/(?:chapter|ch|cp)[-_\s]*(\d+(?:[._]\d+)?)(?:\D|$)/i);
               return km && Number(km[1].replace("_", ".")) === nVal;
             });
             if (matchKey) cPages = cJson[matchKey];
