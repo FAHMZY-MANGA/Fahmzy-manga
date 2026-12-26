@@ -756,7 +756,7 @@ function fzRenderFrameOverlay(container, frameObj) {
       s.id = lockedId;
       if (lockedFolder) s.folder = lockedFolder;
       if (!s.chapters) s.chapters = [];
-      if (false && s.total_chapters > 0 && s.chapters.length < s.total_chapters) { /* disabled synthetic dummy chapters */
+      if (s.total_chapters > 0 && s.chapters.length < s.total_chapters) {
         var existNo = {};
         s.chapters.forEach(function (c) {
           var no = Number(c && (c.no != null ? c.no : c.chapter_number));
