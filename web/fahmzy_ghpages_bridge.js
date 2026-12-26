@@ -518,7 +518,7 @@
       return jsonResponse(idx);
     }
 
-    if (pathOnly.indexOf("/repo-api/") === 0) {
+    if (pathOnly.indexOf("/repo-api/") === 0 && !/^\/repo-api\/komik\d*\/[^/]+\/kode\/[^/]+\.json$/i.test(pathOnly)) {
       return origFetch(mapRepoUrl(pathOnly), init);
     }
 
@@ -814,7 +814,7 @@
       return null;
     }
 
-        var mInfo = pathOnly.match(/^\/repo-api\/komik\/([^/]+)\/kode\/info\.json$/i);
+        var mInfo = pathOnly.match(/^\/repo-api\/komik\d*\/([^/]+)\/kode\/info\.json$/i);
     if (mInfo) {
       var rawFld = decodeURIComponent(mInfo[1]);
       return __fzFetchRepoMulti(rawFld, "info.json")
@@ -827,13 +827,14 @@
     }
 
 
-    var mChap = pathOnly.match(/^\/repo-api\/komik\/([^/]+)\/kode\/([^/]+)\.json$/i);
+    var mChap = pathOnly.match(/^\/repo-api\/komik\d*\/([^/]+)\/kode\/([^/]+)\.json$/i);
     if (mChap && !/^info$/i.test(mChap[2])) {
       var cFld = decodeURIComponent(mChap[1]);
       var cKey = decodeURIComponent(mChap[2]);
       return __fzFetchRepoMulti(cFld, encodeURIComponent(cKey) + ".json")
         .then(async function (cr) {
           if (cr && cr.ok) return cr;
+          if (/^pages_cache$/i.test(cKey)) return jsonResponse({}, 404);
           var found = null;
           var cid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cKey) ? cKey : "";
           if (!cid) {
@@ -883,6 +884,11 @@
         rawUrl.indexOf("raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("api.github.com/repos/FAHMZY-MANGA/fahmzy-manga-api") === -1 &&
         rawUrl.indexOf("api.shngm.io") === -1 &&
+        rawUrl.indexOf("api.shinigami.io") === -1 &&
+        rawUrl.indexOf("shinigami.io") === -1 &&
+        rawUrl.indexOf("shinigami.gg") === -1 &&
+        rawUrl.indexOf("shngm.io") === -1 &&
+        rawUrl.indexOf("shngm.id") === -1 &&
         rawUrl.indexOf(location.origin) !== 0) {
       return jsonResponse({ ok: false, items: [], data: [] }, 200);
     }
