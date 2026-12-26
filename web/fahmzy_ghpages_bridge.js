@@ -441,8 +441,8 @@
   window.__fzShiniFetch = function (base, path) {
     var KEY = "fz_shini_", IDX = "fz_shini_idx", MAX = 40;
     var bases = [base];
-    if (/api\.shngm\.io/.test(base)) bases = ["https://api.shinigami.io/v1", base];
-    else if (/api\.shinigami\.io/.test(base)) bases = [base, "https://api.shngm.io/v1"];
+    if (/api\.shngm\.io/.test(base)) bases = ["https://api.shinigami.io/v1", "https://api-dev.shinigami.io/v1"];
+    else if (/api\.shinigami\.io/.test(base)) bases = [base, "https://api-dev.shinigami.io/v1"];
     var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
     function cacheGet() { try { var v = localStorage.getItem(KEY + path); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
     function cachePut(d) {

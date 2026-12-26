@@ -53,10 +53,7 @@ window.__FAHMZY_IMG_LOAD__ = function (img, isEdge) {
   }
   // 2. Blokir halaman credit grup scanlation (seperti NGOMIK.IN) & banner judol vertikal di awal/akhir chapter
   // Panel komik manhwa/webtoon umumnya tinggi memanjang (ratio >= 1.35), sedangkan banner promo/credit berbentuk persegi/poster (ratio 0.65 - 1.32)
-  if (isEdge && ratio < 1.32) {
-    img.style.display = "none";
-    img.remove();
-  }
+  /* disabled overly aggressive edge removal (ratio < 1.32) that dropped valid cover/manga/spread pages */
 };
 // Cover dikecilkan lewat wsrv.nl (webp, lebar sesuai kartu) supaya tidak mengunduh gambar penuh
 window.__fzThumb = function (url, w) {
@@ -626,11 +623,12 @@ function fzRenderFrameOverlay(container, frameObj) {
     var rel = s.replace(/^\/repo-api\//, '').replace(/^\/?api\//, '').replace(/^\.\//, '');
     if (sCtx && !/^komik\d*\//i.test(rel) && rel.indexOf('img/') !== 0) {
       var fld = sCtx.folder || sCtx.title || '';
+      var _bkImg = String((sCtx && (sCtx.bucket || sCtx.base)) || (window.__fzFolderBucket && window.__fzFolderBucket[String(fld).trim().toLowerCase()]) || 'komik').trim();
       var cp = (cCtx && (cCtx.folder || cCtx.id)) ? (cCtx.folder || cCtx.id) : '';
-      if (rel.indexOf('Chapter/') === 0 || rel.indexOf('Label/') === 0) rel = 'komik/' + fld + '/' + rel;
-      else if (cp && rel.indexOf(cp + '/') === 0) rel = 'komik/' + fld + '/Chapter/' + rel;
-      else if (cp) rel = 'komik/' + fld + '/Chapter/' + cp + '/' + rel;
-      else rel = 'komik/' + fld + '/' + rel;
+      if (rel.indexOf('Chapter/') === 0 || rel.indexOf('Label/') === 0) rel = _bkImg + '/' + fld + '/' + rel;
+      else if (cp && rel.indexOf(cp + '/') === 0) rel = _bkImg + '/' + fld + '/Chapter/' + rel;
+      else if (cp) rel = _bkImg + '/' + fld + '/Chapter/' + cp + '/' + rel;
+      else rel = _bkImg + '/' + fld + '/' + rel;
     }
     var encPath = rel.split('/').filter(Boolean).map(encodeURIComponent).join('/');
     if (isGh) {
@@ -653,7 +651,8 @@ function fzRenderFrameOverlay(container, frameObj) {
     var chArr = Array.isArray(chs) ? chs.map(normCh) : [];
     var totalCh = Number(pick(s, 'total_chapters', 'jumlah_chapter', 'latest_chapter', 'latest_chapter_number') || 0) || chArr.length;
     var reg = String(pick(s, 'country_id', 'country', 'region', 'negara') || '').trim();
-    var knd = String(pick(s, 'type', 'tipe', 'format') || '').trim();
+    var knd = String(pick(s, 'kind', 'type', 'tipe', 'format') || '').trim();
+    if (!knd && reg) { var _ru = reg.toUpperCase(); if (_ru === 'JP') knd = 'Manga'; else if (_ru === 'CN') knd = 'Manhua'; else if (_ru === 'KR') knd = 'Manhwa'; }
     if (!reg && knd) {
       var kl = knd.toLowerCase();
       if (kl.indexOf('manhua') >= 0) reg = 'CN';
@@ -757,7 +756,7 @@ function fzRenderFrameOverlay(container, frameObj) {
       s.id = lockedId;
       if (lockedFolder) s.folder = lockedFolder;
       if (!s.chapters) s.chapters = [];
-      if (s.total_chapters > 0 && s.chapters.length < s.total_chapters) {
+      if (false && s.total_chapters > 0 && s.chapters.length < s.total_chapters) { /* disabled synthetic dummy chapters */
         var existNo = {};
         s.chapters.forEach(function (c) {
           var no = Number(c && (c.no != null ? c.no : c.chapter_number));
@@ -793,14 +792,22 @@ function fzRenderFrameOverlay(container, frameObj) {
       var isLocal = !isApk && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
 
       function loadFromGithubJson() {
-        var fld = encodeURIComponent(String((s && (s.folder || s.title)) || '').trim());
+        var fldRaw = String((s && (s.folder || s.title)) || '').trim();
         var cpFolder = String((c && (c.folder || c.folder_chapter)) || '').trim();
         if (!cpFolder) {
           var n = (c && c.no != null) ? c.no : 1;
-          cpFolder = 'cp' + n;
+          cpFolder = 'cp' + String(n).replace(/\./g, '_');
         }
-        if (!fld) return Promise.resolve([]);
-        return Promise.resolve(null) /* skip cp.json, pakai chapter_id UUID */
+        if (!fldRaw) return Promise.resolve([]);
+        var ensureP = (typeof window.__fzEnsureBuckets === 'function') ? window.__fzEnsureBuckets().catch(function () {}) : Promise.resolve();
+        return ensureP.then(function () {
+          var fKey = fldRaw.toLowerCase();
+          var bk = String((s && (s.bucket || s.base)) || (window.__fzFolderBucket && window.__fzFolderBucket[fKey]) || 'komik').trim();
+          var kd = String((s && s.kode_dir) || (window.__fzFolderKDir && window.__fzFolderKDir[fKey]) || 'kode').trim();
+          var rawUrl = 'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/' +
+            encodeURIComponent(bk) + '/' + encodeURIComponent(fldRaw) + '/' + kd + '/' + encodeURIComponent(cpFolder) + '.json';
+          return fetch(rawUrl).then(function (r) { return r.ok ? r.json() : null; });
+        })
           .then(function (d) {
             if (!d || typeof d !== 'object') return [];
             var arr = Array.isArray(d) ? d : (d.pages || d.images || d.data || []);
@@ -4656,7 +4663,7 @@ function pageAuraBadge() {
     var start = performance.now();
     var dur = 1050;
     function step(now) {
-      var t = Math.min(1, (now - start) / dur);
+      var t = Math.max(0, Math.min(1, (now - start) / dur));
       var ease = 1 - Math.pow(1 - t, 4);
       var val = target * ease;
       el.textContent = prefix + (dec > 0 ? val.toFixed(dec) : Math.round(val)) + suffix;
@@ -5738,7 +5745,7 @@ function pageAuraBadge() {
     } catch (_) {}
 
     if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
-      document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum ada.";
+      document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum tersedia (data lokal kosong dan sumber tidak mengembalikan gambar).";
     }
   }
 
