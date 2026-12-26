@@ -5480,7 +5480,7 @@ function pageAuraBadge() {
     var chapterId = curC.chapter_id || curC.id || (seg2 || seg1) || "";
     var routeId = seg2 || seg1 || "";
     var folderTitle = curS.folder || curS.title || "";
-    var chNum = curC.chapter_number || curC.number || ((document.querySelector(".rbar") && (document.querySelector(".rbar").textContent.match(/Chapter\s+(\d+)/i) || [])[1]) || "");
+    var chNum = curC.chapter_number || curC.number || ((document.querySelector(".rbar") && (document.querySelector(".rbar").textContent.match(/Chapter\s+(\d+(?:\.\d+)?)/i) || [])[1]) || "");
 
     emptyEl.textContent = "Memuat halaman chapter...";
 
@@ -5517,8 +5517,10 @@ function pageAuraBadge() {
     try {
       for (var bi = 0; bi < buckets.length; bi++) {
         for (var fi = 0; fi < folders.length; fi++) {
+        var kDirs0 = ["kode", "Kode"];
+        for (var k0 = 0; k0 < kDirs0.length; k0++) {
           for (var ki = 0; ki < chKeys.length; ki++) {
-            var cpUrl = rawApiRoot + encodeURIComponent(buckets[bi]) + "/" + encSeg(folders[fi]) + "/kode/" + encodeURIComponent(chKeys[ki]) + ".json";
+            var cpUrl = rawApiRoot + encodeURIComponent(buckets[bi]) + "/" + encSeg(folders[fi]) + "/" + kDirs0[k0] + "/" + encodeURIComponent(chKeys[ki]) + ".json";
             var cpResp = await fetch(cpUrl);
             if (!cpResp.ok) continue;
             var cpJson = await cpResp.json();
@@ -5531,6 +5533,7 @@ function pageAuraBadge() {
             }
           }
         }
+        }
       }
     } catch (_) {}
 
@@ -5540,9 +5543,14 @@ function pageAuraBadge() {
       var nVal = nMatch ? Number(nMatch[1]) : NaN;
       for (var b2 = 0; b2 < buckets.length; b2++) {
         for (var f2 = 0; f2 < folders.length; f2++) {
-          var cacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/kode/pages_cache.json";
-          var cResp = await fetch(cacheUrl);
-          if (!cResp.ok) continue;
+          var kDirsC = ["kode", "Kode"];
+          var cResp = null;
+          for (var kc = 0; kc < kDirsC.length; kc++) {
+            var cacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/" + kDirsC[kc] + "/pages_cache.json";
+            var cTry = await fetch(cacheUrl);
+            if (cTry.ok) { cResp = cTry; break; }
+          }
+          if (!cResp) continue;
           var cJson = await cResp.json();
           var cPages = cJson[chapterId] || cJson[routeId];
           if ((!cPages || !cPages.length) && !isNaN(nVal)) {
@@ -5595,6 +5603,7 @@ function pageAuraBadge() {
                 String(curFolders[f4] || "").split("/").filter(Boolean).map(encodeURIComponent).join("/") + "/" +
                 curKDirs[d4] + "/info.json";
               var inf2 = (typeof getJsonMem === "function") ? await getJsonMem(infUrl2) : null;
+              if (!inf2) { try { var _ir2 = await fetch(infUrl2, { cache: "no-store" }); if (_ir2.ok) inf2 = await _ir2.json(); } catch (_) {} }
               if (inf2 && typeof inf2 === "object") {
                 if (!resolvedMangaId && isUuid(inf2.manga_id)) resolvedMangaId = String(inf2.manga_id).trim();
                 if (!resolvedChapters.length && Array.isArray(inf2.chapters)) resolvedChapters = inf2.chapters;
