@@ -149,14 +149,39 @@
       .catch(function () { return null; });
   }
 
-  function loadMangaInfoJson(folderName, titleFallback) {
+  function loadMangaInfoJson(folderName, titleFallback, bucketHint) {
     var fld = String(folderName || titleFallback || "").trim();
     if (!fld) return Promise.resolve(null);
-    var url = RAW_API + "/komik/" + encodeRelPath(fld) + "/kode/info.json";
-    return fetchJsonSafe(url).then(function (data) {
-      if (!data || typeof data !== "object") return null;
-      return data;
-    });
+    var hintLow = fld.toLowerCase();
+    var fbMap = window.__fzFolderBucket || {};
+    var dynBk = Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [];
+    var rawBk = [bucketHint, fbMap[hintLow], fbMap[fld]].concat(dynBk, ["komik", "Komik1", "komik2"]);
+    var buckets = [], seenBk = {};
+    for (var i = 0; i < rawBk.length; i++) {
+      var b = String(rawBk[i] || "").trim();
+      if (b && !seenBk[b]) { seenBk[b] = 1; buckets.push(b); }
+    }
+    var kDirs = ["kode", "Kode"];
+    var cands = [];
+    for (var bi = 0; bi < buckets.length; bi++) {
+      for (var ki = 0; ki < kDirs.length; ki++) {
+        cands.push({ b: buckets[bi], url: RAW_API + "/" + encodeURIComponent(buckets[bi]) + "/" + encodeRelPath(fld) + "/" + kDirs[ki] + "/info.json" });
+      }
+    }
+    var idx = 0;
+    function nextCand() {
+      if (idx >= cands.length) return Promise.resolve(null);
+      var c = cands[idx++];
+      return fetchJsonSafe(c.url).then(function (data) {
+        if (data && typeof data === "object") {
+          if (!data.bucket) data.bucket = c.b;
+          if (!data.base) data.base = c.b;
+          return data;
+        }
+        return nextCand();
+      });
+    }
+    return nextCand();
   }
 
   var CDN_BASE = "https://storage.shngm.id";
@@ -260,7 +285,7 @@
           var tree = (resList[bi] && resList[bi].tree) || [];
           for (var i = 0; i < tree.length; i++) {
             var ent = tree[i];
-            if (ent && ent.type === "tree" && ent.path && !/^ranking$/i.test(ent.path)) folderSet[ent.path] = true; folderBucket[ent.path] = buckets[bi];
+            if (ent && ent.type === "tree" && ent.path && !/^ranking$/i.test(ent.path)) { folderSet[ent.path] = true; folderBucket[ent.path] = buckets[bi]; }
           }
         }
       } catch (e) {}
@@ -361,10 +386,11 @@
         while (nextIdx < folders.length) {
           var k = nextIdx++, fld = folders[k];
           try {
-            var _bk2 = RAW_API + "/komik/" + encodeRelPath(fld);
+            var _bName2 = folderBucket[fld] || "komik";
+            var _bk2 = RAW_API + "/" + encodeURIComponent(_bName2) + "/" + encodeRelPath(fld);
             var ir = await origFetch(_bk2 + "/kode/info.json");
             if (!ir.ok) ir = await origFetch(_bk2 + "/Kode/info.json");
-            if (ir.ok) items[k] = hydrateSeriesFromInfo(fld, await ir.json());
+            if (ir.ok) { var _it2 = hydrateSeriesFromInfo(fld, await ir.json()); if (_it2 && !_it2.bucket) _it2.bucket = _bName2; items[k] = _it2; }
           } catch (e) {}
         }
       }
