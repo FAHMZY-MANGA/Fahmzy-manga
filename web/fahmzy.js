@@ -823,6 +823,31 @@ function fzRenderFrameOverlay(container, frameObj) {
 
       function loadFromShinigami() {
         var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
+        if (!cid && s && (s.folder || s.title)) {
+          var _f = String(s.folder || s.title).trim();
+          var _fk = _f.toLowerCase();
+          var _bk = String((s.bucket || s.base) || (window.__fzFolderBucket && window.__fzFolderBucket[_fk]) || 'komik').trim();
+          var _kd = String(s.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[_fk]) || 'kode').trim();
+          var _num = (c && c.no != null) ? Number(c.no) : NaN;
+          var _cp = String((c && (c.folder || c.id)) || '').trim();
+          return fetch('https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/' + encodeURIComponent(_bk) + '/' + encodeURIComponent(_f) + '/' + _kd + '/info.json')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (inf) {
+              var arr = (inf && Array.isArray(inf.chapters)) ? inf.chapters : [];
+              var hit = arr.find(function (x) {
+                var xn = x && (x.chapter_number != null ? Number(x.chapter_number) : (x.number != null ? Number(x.number) : NaN));
+                var xf = String((x && (x.folder || x.folder_chapter || '')) || '').trim();
+                return (_cp && xf === _cp) || (!isNaN(_num) && !isNaN(xn) && xn === _num);
+              });
+              var rcid = hit && (hit.chapter_id || hit.id);
+              if (rcid && /^[0-9a-f-]{16,}$/i.test(String(rcid))) {
+                c.chapter_id = String(rcid);
+                cid = String(rcid);
+                return tryBase(0);
+              }
+              return [];
+            }).catch(function () { return []; });
+        }
         if (!cid) return Promise.resolve([]);
         var bases = isLocal ? ['/shngm-api', 'https://api.shinigami.io/v1', 'https://api-dev.shinigami.io/v1'] : ['https://api.shinigami.io/v1', 'https://api-dev.shinigami.io/v1'];
         function tryBase(idx) {
