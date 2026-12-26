@@ -515,6 +515,17 @@
 
     if (pathOnly === "/repo-api/index.json" || pathOnly === "/api/komik" || pathOnly === "/index.json") {
       var idx = await buildIndexFromGitHub();
+      try {
+        var _ka = Array.isArray(idx) ? idx : ((idx && (idx.items || idx.data)) || []);
+        window.__fzFolderKDir = window.__fzFolderKDir || {};
+        for (var _ki = 0; _ki < _ka.length; _ki++) {
+          var _itk = _ka[_ki];
+          if (_itk && _itk.kode_dir) {
+            var _fkk = String(_itk.folder || _itk.title || "").trim().toLowerCase();
+            if (_fkk) window.__fzFolderKDir[_fkk] = _itk.kode_dir;
+          }
+        }
+      } catch (_ek) {}
       return jsonResponse(idx);
     }
 
@@ -782,7 +793,19 @@
     function __fzEnsureBuckets() {
       if (__fzIdxBucketPromise) return __fzIdxBucketPromise;
       __fzIdxBucketPromise = origFetch(RAW_API + "/index.json?_t=" + Math.floor(Date.now() / 60000))
-        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (r) {
+        try {
+          var _ka2 = Array.isArray(r) ? r : ((r && (r.items || r.data)) || []);
+          window.__fzFolderKDir = window.__fzFolderKDir || {};
+          for (var _k2 = 0; _k2 < _ka2.length; _k2++) {
+            var _i2 = _ka2[_k2];
+            if (_i2 && _i2.kode_dir) {
+              var _f2 = String(_i2.folder || _i2.title || "").trim().toLowerCase();
+              if (_f2) window.__fzFolderKDir[_f2] = _i2.kode_dir;
+            }
+          }
+        } catch (_e2) {}
+ return r.ok ? r.json() : null; })
         .then(function (j) {
           if (!j) { __fzIdxBucketPromise = null; return; }
           var arr = Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : []);
@@ -804,9 +827,11 @@
       if (hint) order.push(hint);
       __fzBuckets.forEach(function (bk) { if (order.indexOf(bk) === -1) order.push(bk); });
       for (var bi = 0; bi < order.length; bi++) {
-        for (var di = 0; di < __fzKDirs.length; di++) {
+        var _kdHint = (window.__fzFolderKDir && window.__fzFolderKDir[String(fld || "").trim().toLowerCase()]) || "";
+        var _kdOrd = _kdHint === "Kode" ? ["Kode", "kode"] : (_kdHint === "kode" ? ["kode", "Kode"] : __fzKDirs);
+        for (var di = 0; di < _kdOrd.length; di++) {
           try {
-            var rr = await origFetch(RAW_API + "/" + encodeURIComponent(order[bi]) + "/" + encF + "/" + __fzKDirs[di] + "/" + fileName, { cache: "no-store" });
+            var rr = await origFetch(RAW_API + "/" + encodeURIComponent(order[bi]) + "/" + encF + "/" + _kdOrd[di] + "/" + fileName, { cache: "no-store" });
             if (rr.ok) return rr;
           } catch (_) {}
         }
