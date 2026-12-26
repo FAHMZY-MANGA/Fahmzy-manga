@@ -835,9 +835,10 @@
           }
           if (!cid) return jsonResponse({ ok: false, pages: [] }, 404);
           var sr;
-          try { sr = await window.__fzShiniFetch("https://api.shngm.io/v1", "/chapter/detail/" + encodeURIComponent(cid)); } catch (e) { return jsonResponse({ ok: false, pages: [], source_down: !!window.__fzShiniDown }, 404); }
-          if (!sr.ok) return jsonResponse({ ok: false, pages: [] }, 404);
-          var sj = await sr.json();
+          try { sr = await window.__fzShiniFetch("https://api.shinigami.io/v1", "/chapter/detail/" + encodeURIComponent(cid)); } catch (e) { return jsonResponse({ ok: false, pages: [], source_down: !!window.__fzShiniDown }, 404); }
+          if (!sr || sr.ok === false) return jsonResponse({ ok: false, pages: [] }, 404);
+          var sj = (typeof sr.json === "function") ? await sr.json() : sr;
+          if (!sj || typeof sj !== "object") return jsonResponse({ ok: false, pages: [] }, 404);
           var d = (sj && sj.data) || {};
           var ch = d.chapter || {};
           var base = String(d.base_url || ch.base_url || "https://cdn.shinigami.gg").replace(/\/+$/, "");
