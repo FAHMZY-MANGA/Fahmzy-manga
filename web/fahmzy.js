@@ -63,12 +63,17 @@ window.__fzThumb = function (url, w) {
   try {
     url = String(url || "");
     if (!/^https?:\/\//i.test(url) || /^https?:\/\/(wsrv\.nl|images\.weserv\.nl|uploads\.mangadex\.org|[^\/]*mangadex\.network)\//i.test(url) || /\.(gif|svg)(\?|$)/i.test(url)) return url;
-    return "https://wsrv.nl/?url=" + encodeURIComponent(url) + "&w=" + (w || 220) + "&output=webp&q=62";
+    return url; /* bypass wsrv.nl 400/403 */
   } catch (e) { return url; }
 };
 window.__FAHMZY_IMG_ERR__ = function (img) {
   if (!img) return;
   var cur = String(img.src || "");
+  if (!img.dataset.fzCdnMir && /^https:\/\/assets\.shngm\.id\/thumbnail\/cover\/([^/?#]+)/i.test(cur)) {
+    img.dataset.fzCdnMir = "1";
+    img.src = "https://cdn.shinigami.gg/assets/cover/" + RegExp.$1;
+    return;
+  }
   if (!img.dataset.fhO) {
     var mo = /^https:\/\/wsrv\.nl\/\?url=([^&]+)/.exec(cur);
     if (mo) {
@@ -812,7 +817,7 @@ function fzRenderFrameOverlay(container, frameObj) {
       function loadFromShinigami() {
         var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
         if (!cid) return Promise.resolve([]);
-        var bases = isLocal ? ['/shngm-api', 'https://api.shngm.io/v1'] : ['https://api.shngm.io/v1'];
+        var bases = isLocal ? ['/shngm-api', 'https://api.shinigami.io/v1', 'https://api-dev.shinigami.io/v1'] : ['https://api.shinigami.io/v1', 'https://api-dev.shinigami.io/v1'];
         function tryBase(idx) {
           if (idx >= bases.length) return Promise.resolve([]);
           return (window.__fzShiniFetch || function (b, p) { return fetch(b + p); })(bases[idx], '/chapter/detail/' + encodeURIComponent(String(cid)))
@@ -820,7 +825,7 @@ function fzRenderFrameOverlay(container, frameObj) {
             .then(function (res) {
               var d = (res && res.data) ? res.data : (res || {});
               var ch = (d && d.chapter && typeof d.chapter === 'object') ? d.chapter : d;
-              var base = String(d.base_url || ch.base_url || 'https://delivery.shngm.id').replace(/\/+$/, '');
+              var base = String(d.base_url || ch.base_url || 'https://cdn.shinigami.gg').replace(/\/+$/, '');
               var pth = String(ch.path || '').replace(/^\/+|\/+$/g, '');
               var list = (ch.data && ch.data.length) ? ch.data : ((ch.images && ch.images.length) ? ch.images : raw);
               c.base_url = base;
@@ -5517,7 +5522,7 @@ function pageAuraBadge() {
     try {
       for (var bi = 0; bi < buckets.length; bi++) {
         for (var fi = 0; fi < folders.length; fi++) {
-        var kDirs0 = ["kode", "Kode"];
+        var _kdH0 = String(curS.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[String(curS.folder || seg1 || folderTitle || "").trim().toLowerCase()]) || "").trim(); var kDirs0 = _kdH0 === "Kode" ? ["Kode", "kode"] : ["kode", "Kode"];
         for (var k0 = 0; k0 < kDirs0.length; k0++) {
           for (var ki = 0; ki < chKeys.length; ki++) {
             var cpUrl = rawApiRoot + encodeURIComponent(buckets[bi]) + "/" + encSeg(folders[fi]) + "/" + kDirs0[k0] + "/" + encodeURIComponent(chKeys[ki]) + ".json";
@@ -5572,7 +5577,7 @@ function pageAuraBadge() {
     try {
       var isUuid = function (v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "").trim()); };
       var isLoc = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
-      var apiBases = isLoc ? ["/shngm-api"] : ["https://api.shinigami.io/v1", "https://api.shngm.io/v1", "https://api-dev.shinigami.io/v1"];
+      var apiBases = isLoc ? ["/shngm-api"] : ["https://api.shinigami.io/v1", "https://api-dev.shinigami.io/v1"];
       var shiniFetchJson = async function (subPath) {
         for (var i = 0; i < apiBases.length; i++) {
           try {
@@ -5591,7 +5596,7 @@ function pageAuraBadge() {
       var curNVal = (typeof nVal !== "undefined") ? nVal : NaN;
       var curBuckets = (typeof buckets !== "undefined" && Array.isArray(buckets)) ? buckets : ["komik", "Komik1", "komik2"];
       var curFolders = (typeof folders !== "undefined" && Array.isArray(folders)) ? folders : [];
-      var curKDirs = (typeof kDirs !== "undefined" && Array.isArray(kDirs)) ? kDirs : ["kode", "Kode"];
+      var _kdH1 = String(curS.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[String(curS.folder || seg1 || folderTitle || "").trim().toLowerCase()]) || "").trim(); var curKDirs = (typeof kDirs !== "undefined" && Array.isArray(kDirs)) ? kDirs : (_kdH1 === "Kode" ? ["Kode", "kode"] : ["kode", "Kode"]);
       var curIsKn = (typeof isKn !== "undefined") ? Boolean(isKn) : false;
 
       if (!resolvedMangaId || !isUuid(curChId)) {
