@@ -105,7 +105,7 @@ window.__FAHMZY_IMG_ERR__ = function (img) {
 
 window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   try {
-    var r = await fetch("./fahmzy_local_catalog.json?v=gh78", { cache: "no-store" });
+    var r = await fetch("https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/index.json?t=" + Date.now(), { cache: "no-store" });
     if (!r.ok) return [];
     var d = await r.json();
     return Array.isArray(d) ? d : (Array.isArray(d.items) ? d.items : []);
@@ -135,7 +135,7 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
         url = rawApiBase + url.slice("/Fahmzy-manga/repo-api".length);
         input = url;
       } else if (/^\/?(Fahmzy-manga\/)?api\/(komik|catalog|list|home|index)/i.test(url)) {
-        input = "./fahmzy_local_catalog.json";
+        input = rawApiBase + "/index.json?t=" + Date.now();
       }
       return origFetch(input, init).then(function (resp) {
         if (!resp.ok && /fahmzy_local_catalog\.json/.test(String(input))) {
