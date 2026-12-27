@@ -5785,24 +5785,40 @@ function pageAuraBadge() {
   }
 
   async function resolveChapterPages() {
-  /* FAHMZY_RESOLVE_CACHE_HOOK_V2 */
+  /* FAHMZY_RESOLVE_CACHE_HOOK_V3 */
   try {
-    var __s = (typeof S !== 'undefined' && S && (S.currentSeries || S.seriesItem || S.activeSeries)) || {};
-    var __rd = (typeof rdObj !== 'undefined' && rdObj) || {};
-    var __bk = String(__s.bucket || __s.base || __rd.bucket || 'komik').trim();
+    var __rd = (window._rd && typeof window._rd === 'object') ? window._rd : {};
+    var __s = (__rd.s && typeof __rd.s === 'object' && !Array.isArray(__rd.s)) ? __rd.s :
+              ((typeof S !== 'undefined' && S && (S.currentSeries || S.seriesItem || S.activeSeries)) || {});
+    var __bk = String(__s.bucket || __s.base || __rd.bucket || 'komik4').trim();
     var __fl = String(__s.folder || __s.slug || __rd.folder || '').trim().replace(/^\/+|\/+$/g, '');
     var __ts = String(__s.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     var __cands = Array.from(new Set([__fl, __ts].filter(Boolean)));
-    var __chNum = (__rd && (__rd.curNum || __rd.chapter || __rd.cur)) || 1;
+    var __chRaw = __rd.curNum || (__rd.c && (__rd.c.no || __rd.c.chapter)) || __rd.chapter || __rd.cur || 1;
+    var __chM = String(__chRaw).match(/(\d+(?:\.\d+)?)/);
+    var __chNum = __chM ? Number(__chM[1]) : 1;
     var __chIdx = (typeof __rd.curIdx === 'number') ? __rd.curIdx : -1;
-    for (var __i = 0; __i < __cands.length; __i++) {
-      var __u = 'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/' + encodeURIComponent(__bk) + '/' + encodeURIComponent(__cands[__i]) + '/pages_cache.json';
-      var __r = await fetch(__u, { cache: 'no-store' });
-      if (!__r.ok) continue;
-      var __j = await __r.json();
-      if (typeof window.__FAHMZY_EXTRACT_CACHE_PAGES__ === 'function') {
-        var __pg = window.__FAHMZY_EXTRACT_CACHE_PAGES__(__j, __chNum, __chIdx);
-        if (__pg && __pg.length) return __pg;
+    var __bks = Array.from(new Set([__bk, 'komik4', 'komik2', 'komik', 'Komik1', 'komik3'].filter(Boolean)));
+    var __pbox = document.getElementById('pages');
+    if (__pbox && __pbox.querySelector('.empty')) {
+      for (var __bi = 0; __bi < __bks.length; __bi++) {
+        for (var __i = 0; __i < __cands.length; __i++) {
+          var __u = 'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/' + encodeURIComponent(__bks[__bi]) + '/' + encodeURIComponent(__cands[__i]) + '/pages_cache.json';
+          var __r = await fetch(__u, { cache: 'no-store' });
+          if (!__r.ok) continue;
+          var __j = await __r.json();
+          if (typeof window.__FAHMZY_EXTRACT_CACHE_PAGES__ === 'function') {
+            var __pg = window.__FAHMZY_EXTRACT_CACHE_PAGES__(__j, __chNum, __chIdx);
+            if (__pg && __pg.length) {
+              var __html = __pg.map(function (u, idx) {
+                var src = /pstatic\.net|webtoons\.com/i.test(String(u)) ? (FZ_IMG_PROXY + '/img?url=' + encodeURIComponent(u)) : u;
+                return '<img referrerpolicy="no-referrer" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" src="' + src + '" alt="">';
+              }).join('');
+              __pbox.innerHTML = __html;
+              return;
+            }
+          }
+        }
       }
     }
   } catch (_e) {}
