@@ -6201,3 +6201,23 @@ function pageAuraBadge() {
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
 })();
 })();
+
+async function loadPagesCache(item, r2BaseUrl = "https://cache.fahmzy.store") {
+  const bucket = item.bucket || "komik";
+  const folder = item.folder;
+  const candidates = [
+    item.pages_cache_url,
+    `${r2BaseUrl}/api/${bucket}/${folder}/pages_cache.json`,
+    `https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/${bucket}/${folder}/pages_cache.json`,
+  ].filter(Boolean);
+
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { cache: "force-cache" });
+      if (res.ok) return await res.json();
+    } catch (_) {
+      // lanjut ke fallback berikutnya
+    }
+  }
+  return null;
+}
