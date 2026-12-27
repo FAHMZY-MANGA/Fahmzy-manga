@@ -292,7 +292,7 @@
       // Jalur cepat: pakai api/index.json (statis) sebagai dasar, lalu tambahkan HANYA komik yang
       // ada di folder api/komik tetapi belum tercatat di index (komik baru).
       var liveCount = Object.keys(folderSet).length;
-      if (liveCount > 0) {
+      if (true) { // selalu prioritaskan api/index.json agar tidak jatuh ke scan folder/rate-limit
         try {
           var rIdx = await origFetch(RAW_API + "/index.json?_t=" + Date.now());
           if (rIdx.ok) {
