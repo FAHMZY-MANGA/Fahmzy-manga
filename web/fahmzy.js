@@ -6202,7 +6202,7 @@ function pageAuraBadge() {
 })();
 })();
 
-async function loadPagesCache(item, r2BaseUrl = "https://cache.fahmzy.store") {
+async function loadPagesCache(item, r2BaseUrl = "https://cache.fahmzymanga.my.id") {
   const bucket = item.bucket || "komik";
   const folder = item.folder;
   const candidates = [
