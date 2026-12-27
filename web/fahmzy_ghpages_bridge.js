@@ -155,7 +155,7 @@
     var hintLow = fld.toLowerCase();
     var fbMap = window.__fzFolderBucket || {};
     var dynBk = Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [];
-    var rawBk = [bucketHint, fbMap[hintLow], fbMap[fld]].concat(dynBk, ["komik", "Komik1", "komik2"]);
+    var rawBk = [bucketHint, fbMap[hintLow], fbMap[fld]].concat(dynBk, ["komik", "Komik1", "komik2", "komik3"]);
     var buckets = [], seenBk = {};
     for (var i = 0; i < rawBk.length; i++) {
       var b = String(rawBk[i] || "").trim();
@@ -266,7 +266,7 @@
       // Daftar folder komik diambil dari tree api/komik (tidak rekursif). Tree rekursif seluruh repo
       // dipotong GitHub (truncated) saat repo besar, sehingga komik baru tidak terbaca.
       try {
-        var buckets = (window.__fzBuckets && window.__fzBuckets.length) ? window.__fzBuckets.slice() : ["komik", "Komik1", "komik2"];
+        var buckets = (window.__fzBuckets && window.__fzBuckets.length) ? window.__fzBuckets.slice() : ["komik", "Komik1", "komik2", "komik3"];
         try {
           var __apiDirRes = await origFetch("https://api.github.com/repos/FAHMZY-MANGA/fahmzy-manga-api/contents/api?ref=main");
           if (__apiDirRes.ok) {
@@ -318,7 +318,7 @@
                         if (_it) {
                           _it.bucket = _bName;
                           if (!_it.cover) _it.cover = _bk + "/Label/cover.jpg";
-                          else if (/\/api\/(komik|Komik1|komik2)\//i.test(String(_it.cover))) _it.cover = String(_it.cover).replace(/\/api\/(komik|Komik1|komik2)\//i, "/api/" + _bName + "/");
+                          else if (/\/api\/(komik|Komik1|komik2|komik3)\//i.test(String(_it.cover))) _it.cover = String(_it.cover).replace(/\/api\/(komik|Komik1|komik2|komik3)\//i, "/api/" + _bName + "/");
                           else if (String(_it.cover).indexOf("http") !== 0) _it.cover = _bk + "/" + String(_it.cover).replace(/^\/+/, "");
                         }
                         added[q] = _it;
@@ -758,7 +758,7 @@
       return jsonResponse({ ok: true, posts: posts });
     }
 
-    var __fzBuckets = ["komik", "Komik1", "komik2"];
+    var __fzBuckets = ["komik", "Komik1", "komik2", "komik3"];
     var __fzFolderBucket = Object.create(null);
     var __fzIdxBucketPromise = null;
     var __fzKDirs = ["kode", "Kode"];
@@ -893,10 +893,11 @@
           var ch = d.chapter || {};
           var base = String(d.base_url || ch.base_url || "https://cdn.shinigami.gg").replace(/\/+$/, "");
           var pth = String(ch.path || "").replace(/^\/+|\/+$/g, "");
-          var pages = (ch.data || []).map(function (fn) {
-            var s = String(fn || "").trim();
+          var pages = (ch.data || ch.images || ch.pages || []).map(function (fn) {
+            var s = String((fn && typeof fn === "object") ? (fn.url || fn.image || fn.src || fn.file || fn.filename || "") : (fn || "")).trim();
             if (!s) return "";
-            return /^https?:\/\//i.test(s) ? s : (base + "/" + pth + "/" + s.replace(/^\/+/, ""));
+            var u = /^https?:\/\//i.test(s) ? s : (pth ? (base + "/" + pth + "/" + s.replace(/^\/+/, "")) : (base + "/" + s.replace(/^\/+/, "")));
+            return /page-\d+-999-|page-0001-000-|\.gif(\?|$)/i.test(u) ? "" : u;
           }).filter(Boolean);
           return jsonResponse({ ok: true, chapter_id: cid, pages: pages, images: pages }, 200);
         })
@@ -1100,10 +1101,10 @@
   /* __FZ_COVER_AUTORETRY__ */
   (function () {
     function buildCandidates(src) {
-      var m = src.match(/^(https:\/\/raw\.githubusercontent\.com\/FAHMZY-MANGA\/fahmzy-manga-api\/[^/]+\/api\/)(komik|Komik1|komik2)(\/.+?)\/(Label|label)(\/cover\.(?:jpg|jpeg|png|webp))(\?.*)?$/i);
+      var m = src.match(/^(https:\/\/raw\.githubusercontent\.com\/FAHMZY-MANGA\/fahmzy-manga-api\/[^/]+\/api\/)(komik|Komik1|komik2|komik3)(\/.+?)\/(Label|label)(\/cover\.(?:jpg|jpeg|png|webp))(\?.*)?$/i);
       if (!m) return [];
       var pre = m[1], curB = m[2], mid = m[3], curL = m[4], tail = m[5], qs = m[6] || "";
-      var buckets = ["Komik1", "komik", "komik2"];
+      var buckets = ["Komik1", "komik", "komik2", "komik3"];
       var labels = [curL, curL === "Label" ? "label" : "Label"];
       var out = [];
       for (var bi = 0; bi < buckets.length; bi++) {
