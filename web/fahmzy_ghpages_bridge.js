@@ -973,6 +973,7 @@
 
   function applyCatalogItems(items) {
     if (!Array.isArray(items) || !items.length) return;
+    if (typeof window.__FAHMZY_DEDUP_ITEMS__ === 'function') items = window.__FAHMZY_DEDUP_ITEMS__(items);
     window.__FAHMZY_CATALOG_ITEMS = items;
     window.ALL_SERIES = items;
     if (!Array.isArray(window.comicsData) || items.length > window.comicsData.length) {
