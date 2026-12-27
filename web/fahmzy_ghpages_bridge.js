@@ -303,7 +303,7 @@
               baseList.forEach(function (it) {
                 [it && it.folder, it && it.title].forEach(function (v) { if (v) known[String(v).trim().toLowerCase()] = true; });
               });
-              var missing = Object.keys(folderSet).filter(function (f) { return !known[f.trim().toLowerCase()]; }).sort();
+              var missing = []; // hanya pakai index.json
               var added = new Array(missing.length), mi = 0;
               var mWorker = async function () {
                 while (mi < missing.length) {
