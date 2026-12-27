@@ -943,7 +943,7 @@ function fzRenderFrameOverlay(container, frameObj) {
           var _fk = _f.toLowerCase();
           var _bkHint = String((s.bucket || s.base) || (window.__fzFolderBucket && window.__fzFolderBucket[_fk]) || '').trim();
           var _bks = [];
-          [_bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3', 'komik4']).forEach(function (b) {
+          [_bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3']).forEach(function (b) {
             if (b && _bks.indexOf(b) === -1) _bks.push(b);
           });
           var _kdHint = String(s.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[_fk]) || '').trim();
@@ -1002,7 +1002,7 @@ function fzRenderFrameOverlay(container, frameObj) {
           var fKey = fldRaw.toLowerCase();
           var bkHint = String((s && (s.bucket || s.base)) || (window.__fzFolderBucket && window.__fzFolderBucket[fKey]) || '').trim();
           var bks = [];
-          [bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3', 'komik4']).forEach(function (b) {
+          [bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3']).forEach(function (b) {
             if (b && bks.indexOf(b) === -1) bks.push(b);
           });
           var kdHint = String((s && s.kode_dir) || (window.__fzFolderKDir && window.__fzFolderKDir[fKey]) || '').trim();
@@ -4140,10 +4140,10 @@ function pageAuraBadge() {
     }
     var localCandidates = [
       '/repo-api/index.json',
-      'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/index.json',
-      'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/index.json',
-      'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/index.json',
-      'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/index.json'
+      'fahmzy_local_catalog.json',
+      '/fahmzy_local_catalog.json',
+      'web/fahmzy_local_catalog.json',
+      'public/fahmzy_local_catalog.json'
     ];
     function tryNext(idx) {
       if (idx >= localCandidates.length) return Promise.resolve([]);
