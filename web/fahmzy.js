@@ -5530,11 +5530,36 @@ function pageAuraBadge() {
 
 
 
-/* FAHMZY_FORCE_97_OVERRIDE_START */
+
+/* FAHMZY_DEDUP_COUNT_GUARD_V1 */
+(function () {
+  if (window.__FAHMZY_COUNT_GUARD__) return;
+  window.__FAHMZY_COUNT_GUARD__ = true;
+  function normKey(it) {
+    var b = String((it && (it.bucket || it.base)) || '').toLowerCase().trim();
+    var t = String((it && (it.title || it.folder || it.slug)) || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    return (b ? b + ':' : '') + t;
+  }
+  window.__FAHMZY_DEDUP_ITEMS__ = function (arr) {
+    if (!Array.isArray(arr)) return [];
+    var seen = new Set(), out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      if (!it) continue;
+      var k = normKey(it);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      out.push(it);
+    }
+    return out;
+  };
+})();
+
+/* DISABLED_LOCAL_97_OVERRIDE: /* FAHMZY_FORCE_97_OVERRIDE_START */
 (function () {
   var CACHED_97 = null;
 
-  async function loadLocal97() {
+  async function loadLocal97() { return []; /* bypassed */
     if (Array.isArray(CACHED_97) && CACHED_97.length) return CACHED_97;
     try {
       var res = await fetch("./fahmzy_local_catalog.json?v=gh78", { cache: "no-store" });
