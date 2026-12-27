@@ -32,7 +32,7 @@ const FZ_IMG_PROXY = "https://fz-proxy.storefahmzy7.workers.dev";
 function wrapProxyUrl(url) {
   var u = String(url || "").trim();
   if (!/^https?:\/\//i.test(u) || u.indexOf(FZ_IMG_PROXY) === 0) return u;
-  if (/komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(u)) {
+  if (/komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik|pstatic\.net|webtoons\.com/i.test(u)) {
     return FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(u);
   }
   return u;
@@ -92,7 +92,7 @@ window.__FAHMZY_IMG_ERR__ = function (img) {
     }
     if (/^https?:\/\//i.test(cur) && cur.indexOf("wsrv.nl") === -1) {
       img.dataset.fhO = "1";
-      img.src = (/komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i.test(cur) ? FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(cur) : "https://wsrv.nl/?url=" + encodeURIComponent(cur) + "&output=jpg&q=80");
+      img.src = (/komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik|pstatic\.net|webtoons\.com/i.test(cur) ? FZ_IMG_PROXY + "/img?url=" + encodeURIComponent(cur) : "https://wsrv.nl/?url=" + encodeURIComponent(cur) + "&output=jpg&q=80");
       return;
     }
   }
@@ -2954,7 +2954,7 @@ function pageAuraBadge() {
         window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer) };
         var isNarrow = S.narrow || S.prefs.pageWidth === 'fit';
         return '<div class="rbar"><button class="ib" data-act="back-series" data-v="' + esc(s.id) + '" aria-label="Kembali">' + ic('back') + '</button><div class="tl"><b>' + esc(s.title) + '</b><span>' + esc(c.title) + '</span></div></div>' +
-          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img referrerpolicy="no-referrer" onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" alt="">'; }); })(pg).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
+          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr).map(function(u){ return /pstatic\.net|webtoons\.com/i.test(String(u)) ? (FZ_IMG_PROXY + '/img?url=' + encodeURIComponent(u)) : u; }); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img referrerpolicy="no-referrer" onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" alt="">'; }); })(pg).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
           '<div class="tbar"><button data-act="rprev"' + (older ? '' : ' disabled') + '>' + ic('prev') + '<span>Lalu</span></button><button data-act="rlist">' + ic('list') + '<span>Chapter</span></button>' +
           '<button data-act="rauto" class="' + (auto ? 'on' : '') + '" id="autob">' + ic(auto ? 'pause' : 'play') + '<span>Auto</span></button><button data-act="rmode" class="' + (isNarrow ? 'on' : '') + '">' + ic('sliders') + '<span>Mode</span></button>' +
           '<button data-act="rnext"' + (newer ? '' : ' disabled') + '>' + ic('next') + '<span>Lanjut</span></button></div>';
@@ -6168,7 +6168,7 @@ function pageAuraBadge() {
 
 
 (function () {
-  var RE = /komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik/i;
+  var RE = /komiknesia|kiryuu|komikcast|shngm|shinigami|westmanga|komiku|bacakomik|pstatic\.net|webtoons\.com/i;
   function fixImg(img) {
     if (!img || img.tagName !== "IMG") return;
     var cur = img.getAttribute("src") || img.src || "";
