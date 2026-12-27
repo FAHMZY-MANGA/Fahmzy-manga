@@ -12,6 +12,8 @@
     "safe_read",
     "notice_",
     "1753432159177dvz8e",
+    "luacomic",
+    "luacomics",
   ];
 
   function isBanner(u) {
