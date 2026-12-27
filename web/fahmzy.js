@@ -1,4 +1,87 @@
 
+/* FAHMZY_SHARDED_CACHE_PATCH_V1 */
+(function () {
+  if (window.__FAHMZY_SHARDED_PATCHED__) return;
+  window.__FAHMZY_SHARDED_PATCHED__ = true;
+
+  const BANNER_KEYS = [
+    "6id_warning",
+    "warning",
+    "peringatan",
+    "piracy",
+    "safe_read",
+    "notice_",
+    "1753432159177dvz8e",
+  ];
+
+  function isBanner(u) {
+    const s = String(u || "").toLowerCase();
+    return !s || BANNER_KEYS.some((k) => s.includes(k));
+  }
+
+  const origClean = window.__FAHMZY_CLEAN_PAGES__;
+  window.__FAHMZY_CLEAN_PAGES__ = function (arr) {
+    const base = typeof origClean === "function" ? origClean(arr) : (Array.isArray(arr) ? arr : []);
+    const seen = new Set();
+    const out = [];
+    for (const item of base) {
+      const u = typeof item === "string" ? item.trim() : String((item && (item.url || item.src)) || "").trim();
+      if (!u || isBanner(u) || seen.has(u)) continue;
+      seen.add(u);
+      out.push(u);
+    }
+    return out;
+  };
+
+  function parseEpNum(v) {
+    const m = String(v || "").match(/(?:episode|ep|chapter|ch|cp)[\s._-]*(\d+(?:\.\d+)?)/i);
+    if (m) return Number(m[1]);
+    const n = String(v || "").match(/(\d+(?:\.\d+)?)/);
+    return n ? Number(n[1]) : NaN;
+  }
+
+  window.__FAHMZY_EXTRACT_CACHE_PAGES__ = function (cacheJson, targetCh, targetIdx) {
+    if (!cacheJson) return [];
+    const list = Array.isArray(cacheJson.chapters) ? cacheJson.chapters : null;
+    if (!list) return [];
+    const tNum = Number(targetCh);
+    const norm = list.map((entry, idx) => ({
+      idx,
+      ch: Number(entry && entry.chapter),
+      ep: parseEpNum(entry && entry.title),
+      pages: window.__FAHMZY_CLEAN_PAGES__(
+        []
+          .concat(Array.isArray(entry && entry.images) ? entry.images : [])
+          .concat(Array.isArray(entry && entry.pages) ? entry.pages : [])
+      ),
+    }));
+
+    let hit = null;
+    if (Number.isFinite(tNum)) {
+      hit =
+        norm.find((x) => x.ch === tNum && x.pages.length) ||
+        norm.find((x) => x.ep === tNum && x.pages.length) ||
+        norm.find((x) => Math.abs(x.ch - tNum) === 1 && x.ep === tNum && x.pages.length);
+    }
+    if (!hit && Number.isInteger(targetIdx) && targetIdx >= 0 && targetIdx < norm.length) {
+      hit = norm[targetIdx];
+    }
+    return hit ? hit.pages : [];
+  };
+
+  const origSort = window.sortFahmzyNewestFirst;
+  window.sortFahmzyNewestFirst = function (items) {
+    const arr = Array.isArray(items) ? items.slice() : (typeof origSort === "function" ? origSort(items) : []);
+    return arr.sort((a, b) => {
+      const ta = Number(a && a.updated_at) || Date.parse((a && (a.updated_at || a.synced_at)) || 0) || 0;
+      const tb = Number(b && b.updated_at) || Date.parse((b && (b.updated_at || b.synced_at)) || 0) || 0;
+      if (tb !== ta) return tb - ta;
+      return String((b && b.bucket) || "").localeCompare(String((a && a.bucket) || ""));
+    });
+  };
+})();
+
+
 ;(function () {
   window.__fzIsLocalDevProxy = function () {
     var h = String(location.hostname || '');
