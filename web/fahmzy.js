@@ -1545,6 +1545,30 @@ function card(s, i) {
         h += '<div class="sec"><span class="pill">' + (S.nav === 'komik' ? 'Daftar komik' : 'Hasil pencarian') + '</span><span class="mute">' + l.length + ' judul</span></div>';
       }
       if (S.nav === 'komik') {
+        
+window.fzApply = function (list, f, sort) {
+  var arr = (Array.isArray(list) ? list : []).slice();
+  if (sort === 'new' || sort === 'newest') {
+    var hasTs = arr.some(function (x) { return Number(x.added_at || x.created_at || 0) > 0; });
+    if (hasTs) {
+      arr.sort(function (a, b) {
+        return Number(b.added_at || b.created_at || 0) - Number(a.added_at || a.created_at || 0);
+      });
+    } else {
+      arr.reverse();
+    }
+  } else if (sort === 'pop' || sort === 'popular') {
+    arr.sort(function (a, b) {
+      return Number(b.views || b.rating || 0) - Number(a.views || a.rating || 0);
+    });
+  } else if (sort === 'az') {
+    arr.sort(function (a, b) {
+      return String(a.title || '').localeCompare(String(b.title || ''));
+    });
+  }
+  return arr;
+};
+
         var kl = (typeof fzApply === 'function') ? fzApply(l, FZ_UI.f, FZ_UI.sort) : (window.fzApply ? window.fzApply(l, FZ_UI.f, FZ_UI.sort) : l);
         h += (typeof fzRenderKomikFilterBar === 'function')
           ? fzRenderKomikFilterBar(kl.length)
