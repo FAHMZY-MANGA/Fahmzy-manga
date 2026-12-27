@@ -5760,6 +5760,28 @@ function pageAuraBadge() {
   }
 
   async function resolveChapterPages() {
+  /* FAHMZY_RESOLVE_CACHE_HOOK_V2 */
+  try {
+    var __s = (typeof S !== 'undefined' && S && (S.currentSeries || S.seriesItem || S.activeSeries)) || {};
+    var __rd = (typeof rdObj !== 'undefined' && rdObj) || {};
+    var __bk = String(__s.bucket || __s.base || __rd.bucket || 'komik').trim();
+    var __fl = String(__s.folder || __s.slug || __rd.folder || '').trim().replace(/^\/+|\/+$/g, '');
+    var __ts = String(__s.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    var __cands = Array.from(new Set([__fl, __ts].filter(Boolean)));
+    var __chNum = (__rd && (__rd.curNum || __rd.chapter || __rd.cur)) || 1;
+    var __chIdx = (typeof __rd.curIdx === 'number') ? __rd.curIdx : -1;
+    for (var __i = 0; __i < __cands.length; __i++) {
+      var __u = 'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/' + encodeURIComponent(__bk) + '/' + encodeURIComponent(__cands[__i]) + '/pages_cache.json';
+      var __r = await fetch(__u, { cache: 'no-store' });
+      if (!__r.ok) continue;
+      var __j = await __r.json();
+      if (typeof window.__FAHMZY_EXTRACT_CACHE_PAGES__ === 'function') {
+        var __pg = window.__FAHMZY_EXTRACT_CACHE_PAGES__(__j, __chNum, __chIdx);
+        if (__pg && __pg.length) return __pg;
+      }
+    }
+  } catch (_e) {}
+
     var pagesBox = document.getElementById("pages");
     if (!pagesBox) return;
     var emptyEl = pagesBox.querySelector(".empty");
