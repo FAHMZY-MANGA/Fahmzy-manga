@@ -1,4 +1,16 @@
 
+;(function () {
+  window.__fzIsLocalDevProxy = function () {
+    var h = String(location.hostname || '');
+    if (!/^(127\.0\.0\.1|localhost)$/i.test(h)) return false;
+    if (location.protocol === 'capacitor:' || location.protocol === 'file:') return false;
+    if (window.Capacitor && (typeof window.Capacitor.isNativePlatform !== 'function' || window.Capacitor.isNativePlatform())) return false;
+    if (/; wv\)/i.test(navigator.userAgent || '')) return false;
+    if (!location.port || location.port === '80' || location.port === '443') return false;
+    return true;
+  };
+})();
+
 if (typeof window.esc !== "function") { window.esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }; }
 var esc = window.esc;
 (function () {
@@ -822,47 +834,70 @@ function fzRenderFrameOverlay(container, frameObj) {
       }
 
       function loadFromShinigami() {
-        var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
-        if (!cid && s && (s.folder || s.title)) {
-          var _f = String(s.folder || s.title).trim();
-          var _fk = _f.toLowerCase();
-          var _bk = String((s.bucket || s.base) || (window.__fzFolderBucket && window.__fzFolderBucket[_fk]) || 'komik').trim();
-          var _kd = String(s.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[_fk]) || 'kode').trim();
-          var _num = (c && c.no != null) ? Number(c.no) : NaN;
-          var _cp = String((c && (c.folder || c.id)) || '').trim();
-          return fetch('https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/' + encodeURIComponent(_bk) + '/' + encodeURIComponent(_f) + '/' + _kd + '/info.json')
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (inf) {
-              var arr = (inf && Array.isArray(inf.chapters)) ? inf.chapters : [];
-              var hit = arr.find(function (x) {
-                var xn = x && (x.chapter_number != null ? Number(x.chapter_number) : (x.number != null ? Number(x.number) : NaN));
-                var xf = String((x && (x.folder || x.folder_chapter || '')) || '').trim();
-                return (_cp && xf === _cp) || (!isNaN(_num) && !isNaN(xn) && xn === _num);
-              });
-              if (!hit && arr.length) {
-                if (!isNaN(_num)) {
-                  hit = arr.find(function (x) {
-                    var xn = x && (x.chapter_number != null ? Number(x.chapter_number) : (x.number != null ? Number(x.number) : NaN));
-                    return !isNaN(xn) && Math.floor(xn) === Math.floor(_num);
-                  }) || null;
-                }
-                if (!hit && (_num === 1 || _cp === 'cp1')) hit = arr[0];
-              }
-              var rcid = hit && (hit.chapter_id || hit.id);
-              if (rcid && /^[0-9a-f-]{16,}$/i.test(String(rcid))) {
-                c.chapter_id = String(rcid);
-                cid = String(rcid);
-                return tryBase(0);
-              }
-              return [];
-            }).catch(function () { return []; });
+        var __fzUuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        var __fzSerRe = /\/series\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+        var _isLocDev = window.__fzIsLocalDevProxy();
+        var bases = _isLocDev
+          ? ['/shngm-api', 'https://api.shinigami.io/v1', 'https://api-dev.shinigami.io/v1']
+          : (typeof window.__fzShiniFetch === 'function'
+              ? ['https://api.shinigami.io/v1']
+              : ['https://api.shinigami.io/v1', 'https://api-dev.shinigami.io/v1']);
+
+        function shiniReq(subPath) {
+          if (!_isLocDev && typeof window.__fzShiniFetch === 'function') {
+            return window.__fzShiniFetch('https://api.shinigami.io/v1', subPath)
+              .then(function (r) { if (!r || !r.ok) throw new Error('HTTP'); return r.json(); });
+          }
+          function step(i) {
+            if (i >= bases.length) return Promise.reject(new Error('shini_fail'));
+            return fetch(bases[i] + subPath)
+              .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+              .catch(function () { return step(i + 1); });
+          }
+          return step(0);
         }
-        if (!cid) return Promise.resolve([]);
-        var bases = isLocal ? ['/shngm-api', 'https://api.shinigami.io/v1', 'https://api-dev.shinigami.io/v1'] : ['https://api.shinigami.io/v1', 'https://api-dev.shinigami.io/v1'];
+
+        function findCidFromList(mUuid, numVal, cpStr) {
+          if (!mUuid || !__fzUuidRe.test(mUuid)) return Promise.resolve('');
+          var sortOrder = (!isNaN(numVal) && numVal <= 100) ? 'asc' : 'desc';
+          function scan(pg) {
+            if (pg > 15) return Promise.resolve('');
+            var sp = '/chapter/' + encodeURIComponent(mUuid) + '/list?page=' + pg + '&page_size=100&sort_by=chapter_number&sort_order=' + sortOrder;
+            return shiniReq(sp).then(function (res) {
+              var arr = (res && Array.isArray(res.data)) ? res.data : [];
+              if (!arr.length) return '';
+              var hit = arr.find(function (x) {
+                if (!x) return false;
+                var xid = String(x.chapter_id || x.id || '');
+                var xn = x.chapter_number != null ? Number(x.chapter_number) : NaN;
+                return (cpStr && xid === cpStr) || (!isNaN(numVal) && !isNaN(xn) && xn === numVal);
+              });
+              if (hit && __fzUuidRe.test(String(hit.chapter_id || hit.id || ''))) {
+                return String(hit.chapter_id || hit.id);
+              }
+              var tp = (res && res.meta && res.meta.total_page != null) ? Number(res.meta.total_page) : 0;
+              if ((tp && pg >= tp) || arr.length < 100) return '';
+              return scan(pg + 1);
+            }).catch(function () { return ''; });
+          }
+          return scan(1);
+        }
+
+        function extractSeriesId(obj) {
+          if (!obj) return '';
+          var m1 = String(obj.manga_id || obj.mangaId || '').trim();
+          if (__fzUuidRe.test(m1)) return m1;
+          var u1 = String(obj.source_url || obj.url || '');
+          var ms = u1.match(__fzSerRe);
+          return ms ? ms[1] : '';
+        }
+
+        var cid = (c && (c.chapter_id || (/^[0-9a-f-]{16,}$/i.test(String(c.id || '')) ? c.id : ''))) || (/^[0-9a-f-]{16,}$/i.test(String(fallbackCid || '')) ? String(fallbackCid) : '');
+
         function tryBase(idx) {
           if (idx >= bases.length) return Promise.resolve([]);
           return (window.__fzShiniFetch || function (b, p) { return fetch(b + p); })(bases[idx], '/chapter/detail/' + encodeURIComponent(String(cid)))
-            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (r) { if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0)); return r.json(); })
             .then(function (res) {
               var d = (res && res.data) ? res.data : (res || {});
               var ch = (d && d.chapter && typeof d.chapter === 'object') ? d.chapter : d;
@@ -874,9 +909,9 @@ function fzRenderFrameOverlay(container, frameObj) {
               var out = (list || []).map(function (fn) {
                 var fstr = String((fn && typeof fn === 'object') ? (fn.url || fn.image || fn.src || fn.file || fn.filename || '') : (fn || '')).trim();
                 if (!fstr) return '';
-                var fullU = /^https?:\/\//i.test(fstr) ? fstr : (pth ? (base + '/' + pth + '/' + encodeURIComponent(fstr.replace(/^\/+/, ''))) : '');
-                if (!fullU) return '';
-                return isLocal ? ('/shngm-img/' + encodeURIComponent(fullU)) : fullU;
+                var fullU = /^https?:\/\//i.test(fstr) ? fstr : (pth ? (base + '/' + pth + '/' + encodeURIComponent(fstr.replace(/^\/+/, ''))) : (base + '/' + encodeURIComponent(fstr.replace(/^\/+/, ''))));
+                if (!fullU || /page-\d+-999-|page-0001-000-|\.gif(\?|$)/i.test(fullU)) return '';
+                return _isLocDev ? ('/shngm-img/' + encodeURIComponent(fullU)) : fullU;
               }).filter(Boolean);
               if (!out.length) return tryBase(idx + 1);
               c.pages = out;
@@ -884,7 +919,78 @@ function fzRenderFrameOverlay(container, frameObj) {
             })
             .catch(function () { return tryBase(idx + 1); });
         }
-        return tryBase(0);
+
+        if (cid) return tryBase(0);
+
+        var _num = (c && c.no != null) ? Number(c.no) : NaN;
+        var _cp = String((c && (c.folder || c.id)) || '').trim();
+        var _mUuid = extractSeriesId(s) || extractSeriesId(c);
+
+        function tryListFallback(mId) {
+          if (!mId) return Promise.resolve([]);
+          return findCidFromList(mId, _num, _cp).then(function (rcid) {
+            if (rcid) {
+              c.chapter_id = rcid;
+              cid = rcid;
+              return tryBase(0);
+            }
+            return [];
+          });
+        }
+
+        if (s && (s.folder || s.title)) {
+          var _f = String(s.folder || s.title).trim();
+          var _fk = _f.toLowerCase();
+          var _bkHint = String((s.bucket || s.base) || (window.__fzFolderBucket && window.__fzFolderBucket[_fk]) || '').trim();
+          var _bks = [];
+          [_bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3']).forEach(function (b) {
+            if (b && _bks.indexOf(b) === -1) _bks.push(b);
+          });
+          var _kdHint = String(s.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[_fk]) || '').trim();
+          var _kds = _kdHint === 'kode' ? ['kode', 'Kode'] : ['Kode', 'kode'];
+          var _tries = [];
+          for (var bi = 0; bi < _bks.length; bi++) {
+            for (var ki = 0; ki < _kds.length; ki++) {
+              _tries.push('https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/' + encodeURIComponent(_bks[bi]) + '/' + encodeURIComponent(_f) + '/' + _kds[ki] + '/info.json');
+            }
+          }
+          function tryInfo(ti) {
+            if (ti >= _tries.length) return tryListFallback(_mUuid);
+            return fetch(_tries[ti])
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .catch(function () { return null; })
+              .then(function (inf) {
+                if (!inf || typeof inf !== 'object') return tryInfo(ti + 1);
+                if (!_mUuid) _mUuid = extractSeriesId(inf);
+                var arr = Array.isArray(inf.chapters) ? inf.chapters : [];
+                var hit = arr.find(function (x) {
+                  var xn = x && (x.chapter_number != null ? Number(x.chapter_number) : (x.number != null ? Number(x.number) : NaN));
+                  var xf = String((x && (x.folder || x.folder_chapter || '')) || '').trim();
+                  return (_cp && xf === _cp) || (!isNaN(_num) && !isNaN(xn) && xn === _num);
+                });
+                if (!hit && arr.length) {
+                  if (!isNaN(_num)) {
+                    hit = arr.find(function (x) {
+                      var xn = x && (x.chapter_number != null ? Number(x.chapter_number) : (x.number != null ? Number(x.number) : NaN));
+                      return !isNaN(xn) && Math.floor(xn) === Math.floor(_num);
+                    }) || null;
+                  }
+                  if (!hit && (_num === 1 || _cp === 'cp1')) hit = arr[0];
+                }
+                var rcid = hit && (hit.chapter_id || hit.id);
+                if (rcid && /^[0-9a-f-]{16,}$/i.test(String(rcid))) {
+                  c.chapter_id = String(rcid);
+                  cid = String(rcid);
+                  return tryBase(0);
+                }
+                if (/komiknesia|webtoon_id/i.test(String(inf.source || '')) && !_mUuid) return [];
+                return tryListFallback(_mUuid);
+              });
+          }
+          return tryInfo(0);
+        }
+
+        return tryListFallback(_mUuid);
       }
 
             function loadFromPagesCache() {
@@ -896,14 +1002,14 @@ function fzRenderFrameOverlay(container, frameObj) {
           var fKey = fldRaw.toLowerCase();
           var bkHint = String((s && (s.bucket || s.base)) || (window.__fzFolderBucket && window.__fzFolderBucket[fKey]) || '').trim();
           var bks = [];
-          [bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2']).forEach(function (b) {
+          [bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3']).forEach(function (b) {
             if (b && bks.indexOf(b) === -1) bks.push(b);
           });
           var kdHint = String((s && s.kode_dir) || (window.__fzFolderKDir && window.__fzFolderKDir[fKey]) || '').trim();
-          var kds = kdHint === 'Kode' ? ['Kode', 'kode'] : (kdHint === 'kode' ? ['kode', 'Kode'] : ['Kode', 'kode']);
+          var kds = kdHint === 'Kode' ? ['Kode', 'kode'] : ['kode', 'Kode'];
           var encF = encodeURIComponent(fldRaw);
           var nVal = (c && c.no != null) ? Number(c.no) : NaN;
-          var cands = [c && c.chapter_url, c && c.id, c && c.chapter_id, fallbackCid, c && c.folder].filter(Boolean).map(String);
+          var cands = [c && c.chapter_url, c && c.id, c && c.chapter_id, fallbackCid, c && c.folder, !isNaN(nVal) ? String(nVal) : '', !isNaN(nVal) ? ('cp' + String(nVal).replace(/\./g, '_')) : '', !isNaN(nVal) ? ('cp' + String(nVal)) : ''].filter(Boolean).map(String);
           var tries = [];
           for (var bi = 0; bi < bks.length; bi++) {
             for (var ki = 0; ki < kds.length; ki++) {
@@ -925,7 +1031,7 @@ function fzRenderFrameOverlay(container, frameObj) {
                 });
                 if (mk && Array.isArray(pc[mk]) && pc[mk].length) arr = pc[mk];
               }
-              if (!arr || !arr.length) return Promise.resolve([]);
+              if (!arr || !arr.length) return nextTry(i + 1);
               var out = arr.map(function (p) {
                 var v = (p && typeof p === 'object') ? (p.url || p.image || p.src || p.file || p.filename || '') : p;
                 v = String(v || '').trim();
@@ -2695,8 +2801,8 @@ function pageAuraBadge() {
     })[0];
     if (hit) return Promise.resolve(hit);
     if (!/^[0-9a-f-]{16,}$/i.test(dec)) return Promise.resolve(null);
-    var isLocal = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
-    var apiBase = isLocal ? '/shngm-api' : 'https://api.shngm.io/v1';
+    var isLocal = window.__fzIsLocalDevProxy();
+    var apiBase = isLocal ? '/shngm-api' : 'https://api.shinigami.io/v1';
     return (window.__fzShiniFetch || function (b, p) { return fetch(b + p); })(apiBase, '/manga/detail/' + encodeURIComponent(dec))
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (res) {
@@ -5607,7 +5713,6 @@ function pageAuraBadge() {
 
     emptyEl.textContent = "Memuat halaman chapter...";
 
-    // 0. Fallback utama: baca kode/cp*.json langsung (semua bucket) + konversi path api/ ke raw GitHub
     var rawApiRoot = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/";
     var encSeg = function (p) { return String(p || "").split("/").filter(Boolean).map(encodeURIComponent).join("/"); };
     var toRawUrl = function (u) {
@@ -5628,46 +5733,25 @@ function pageAuraBadge() {
     };
     if (typeof window.__fzEnsureBuckets === "function") { try { await window.__fzEnsureBuckets(); } catch (_) {} }
     var fzDynBk = Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [];
-    var fzHintBk = (window.__fzFolderBucket && window.__fzFolderBucket[String(curS.folder || seg1 || folderTitle || "").trim().toLowerCase()]) || "";
-    var buckets = uniq([curS.bucket, curS.base, fzHintBk].concat(fzDynBk, ["komik", "Komik1", "komik2"]));
+    var fzHintKey = String(curS.folder || seg1 || folderTitle || "").trim().toLowerCase();
+    var fzHintBk = (window.__fzFolderBucket && window.__fzFolderBucket[fzHintKey]) || "";
+    var buckets = uniq([curS.bucket, curS.base, fzHintBk].concat(fzDynBk, ["komik", "Komik1", "komik2", "komik3"]));
     var folders = uniq([folderTitle, seg1]);
-    var chKeys = [];
-    if (/^cp\d+(?:[._]\d+)?$/i.test(routeId)) chKeys.push(routeId.replace(/\./g, "_").toLowerCase());
-    if (curC.folder && /^cp\d+(?:[._]\d+)?$/i.test(String(curC.folder))) chKeys.push(String(curC.folder).replace(/\./g, "_").toLowerCase());
-    if (chNum !== "") chKeys.push("cp" + String(chNum).trim().replace(/\./g, "_"));
-    chKeys = uniq(chKeys);
+    var nMatch = String(chNum || "").match(/(\d+(?:\.\d+)?)/);
+    var nVal = nMatch ? Number(nMatch[1]) : NaN;
+    var _kdHint = String(curS.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[fzHintKey]) || "").trim();
 
+    // 1. Utama: baca kode/pages_cache.json (semua bucket termasuk komik3)
     try {
-      for (var bi = 0; bi < buckets.length; bi++) {
-        for (var fi = 0; fi < folders.length; fi++) {
-        var _kdH0 = String(curS.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[String(curS.folder || seg1 || folderTitle || "").trim().toLowerCase()]) || "").trim(); var kDirs0 = _kdH0 === "Kode" ? ["Kode", "kode"] : ["kode", "Kode"];
-        for (var k0 = 0; k0 < kDirs0.length; k0++) {
-          for (var ki = 0; ki < chKeys.length; ki++) {
-            var cpUrl = rawApiRoot + encodeURIComponent(buckets[bi]) + "/" + encSeg(folders[fi]) + "/" + kDirs0[k0] + "/" + encodeURIComponent(chKeys[ki]) + ".json";
-            var cpResp = await fetch(cpUrl);
-            if (!cpResp.ok) continue;
-            var cpJson = await cpResp.json();
-            if (cpJson && Array.isArray(cpJson.pages) && cpJson.pages.length) {
-              var mapped = cpJson.pages.map(toRawUrl).filter(Boolean);
-              if (mapped.length) {
-                renderFallbackPages(pagesBox, mapped);
-                return;
-              }
-            }
-          }
-        }
-        }
-      }
-    } catch (_) {}
-
-    // 1. Fallback: baca dari kode/pages_cache.json (hanya cocok tepat UUID / nomor chapter, tanpa tebak indeks!)
-    try {
-      var nMatch = String(chNum || "").match(/(\d+(?:\.\d+)?)/);
-      var nVal = nMatch ? Number(nMatch[1]) : NaN;
+      var kDirsC = _kdHint === "Kode" ? ["Kode", "kode"] : ["kode", "Kode"];
+      var cands = uniq([
+        chapterId, routeId, curC.chapter_url, curC.folder,
+        !isNaN(nVal) ? String(nVal) : "",
+        !isNaN(nVal) ? ("cp" + String(nVal).replace(/\./g, "_")) : "",
+        !isNaN(nVal) ? ("cp" + String(nVal)) : ""
+      ]);
       for (var b2 = 0; b2 < buckets.length; b2++) {
         for (var f2 = 0; f2 < folders.length; f2++) {
-          var _kdHC = String(curS.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[String(curS.folder || folderTitle || seg1 || "").trim().toLowerCase()]) || "");
-          var kDirsC = _kdHC === "Kode" ? ["Kode", "kode"] : (_kdHC === "kode" ? ["kode", "Kode"] : ["Kode", "kode"]);
           var cResp = null;
           for (var kc = 0; kc < kDirsC.length; kc++) {
             var cacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/" + kDirsC[kc] + "/pages_cache.json";
@@ -5676,28 +5760,52 @@ function pageAuraBadge() {
           }
           if (!cResp) continue;
           var cJson = await cResp.json();
-          var cPages = cJson[chapterId] || cJson[routeId] || (curC.chapter_url && cJson[curC.chapter_url]) || (curC.folder && cJson[curC.folder]);
+          if (!cJson || typeof cJson !== "object") continue;
+          var cPages = null;
+          for (var ci = 0; ci < cands.length; ci++) {
+            if (Array.isArray(cJson[cands[ci]]) && cJson[cands[ci]].length) { cPages = cJson[cands[ci]]; break; }
+          }
           if ((!cPages || !cPages.length) && !isNaN(nVal)) {
             var matchKey = Object.keys(cJson).find(function (k) {
               var km = k.match(/(?:chapter|ch|cp)[-_\s]*(\d+(?:[._]\d+)?)(?:\D|$)/i);
               return km && Number(km[1].replace("_", ".")) === nVal;
             });
-            if (matchKey) cPages = cJson[matchKey];
+            if (matchKey && Array.isArray(cJson[matchKey])) cPages = cJson[matchKey];
           }
           if (Array.isArray(cPages) && cPages.length) {
-            renderFallbackPages(pagesBox, cPages.map(toRawUrl).filter(Boolean));
-            return;
+            var pcMapped = cPages.map(toRawUrl).filter(Boolean);
+            if (pcMapped.length) {
+              renderFallbackPages(pagesBox, pcMapped);
+              return;
+            }
           }
         }
       }
     } catch (_) {}
 
-    // Jalur terpisah SHINIGAMI: resolve UUID dari info.json bila perlu -> api.shinigami.io/v1 (anti nyampur KomikNesia)
+    // 2. Jalur SHINIGAMI: UUID dari manga_id / source_url / info.json -> api.shinigami.io/v1 (paginated)
     try {
       var isUuid = function (v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "").trim()); };
-      var isLoc = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
-      var apiBases = isLoc ? ["/shngm-api"] : ["https://api.shinigami.io/v1", "https://api-dev.shinigami.io/v1"];
+      var extractSerUuid = function (u) {
+        var m = String(u || "").match(/\/series\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
+        return m ? m[1] : "";
+      };
+      var isLoc = window.__fzIsLocalDevProxy();
       var shiniFetchJson = async function (subPath) {
+        if (isLoc) {
+          try {
+            var rl = await fetch("/shngm-api" + subPath, { headers: { "Accept": "application/json" } });
+            if (rl.ok) return await rl.json();
+          } catch (_) {}
+        }
+        if (typeof window.__fzShiniFetch === "function") {
+          try {
+            var rw = await window.__fzShiniFetch("https://api.shinigami.io/v1", subPath);
+            if (rw && rw.ok) return await rw.json();
+          } catch (_) {}
+          return null;
+        }
+        var apiBases = ["https://api.shinigami.io/v1", "https://api-dev.shinigami.io/v1"];
         for (var i = 0; i < apiBases.length; i++) {
           try {
             var r = await fetch(apiBases[i] + subPath, { headers: { "Accept": "application/json" } });
@@ -5707,31 +5815,24 @@ function pageAuraBadge() {
         return null;
       };
 
-      var resolvedMangaId = (typeof mangaId !== "undefined" && isUuid(mangaId)) ? String(mangaId).trim() : "";
+      var resolvedMangaId = isUuid(mangaId) ? String(mangaId).trim() : (extractSerUuid(curS.source_url) || extractSerUuid(curC.source_url) || extractSerUuid(curS.url));
       var resolvedChapters = [];
-      var curChId = (typeof chapterId !== "undefined") ? String(chapterId || "").trim() : "";
-      var curRouteId = (typeof routeId !== "undefined") ? String(routeId || "").trim() : "";
-      var curChNum = (typeof chNum !== "undefined") ? chNum : "";
-      var curNVal = (typeof nVal !== "undefined") ? nVal : NaN;
-      var curBuckets = (typeof buckets !== "undefined" && Array.isArray(buckets)) ? buckets : ["komik", "Komik1", "komik2"];
-      var curFolders = (typeof folders !== "undefined" && Array.isArray(folders)) ? folders : [];
-      var _kdH1 = String(curS.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[String(curS.folder || seg1 || folderTitle || "").trim().toLowerCase()]) || "").trim(); var curKDirs = (typeof kDirs !== "undefined" && Array.isArray(kDirs)) ? kDirs : (_kdH1 === "Kode" ? ["Kode", "kode"] : ["kode", "Kode"]);
-      var curIsKn = (typeof isKn !== "undefined") ? Boolean(isKn) : false;
+      var curChId = String(chapterId || "").trim();
+      var curRouteId = String(routeId || "").trim();
+      var curKDirs = _kdHint === "kode" ? ["kode", "Kode"] : ["Kode", "kode"];
+      var curIsKn = /komiknesia|webtoon_id/i.test(String(curS.source || ""));
 
       if (!resolvedMangaId || !isUuid(curChId)) {
-        for (var b4 = 0; b4 < curBuckets.length && (!resolvedMangaId || !resolvedChapters.length); b4++) {
-          for (var f4 = 0; f4 < curFolders.length && (!resolvedMangaId || !resolvedChapters.length); f4++) {
+        for (var b4 = 0; b4 < buckets.length && (!resolvedMangaId || !resolvedChapters.length); b4++) {
+          for (var f4 = 0; f4 < folders.length && (!resolvedMangaId || !resolvedChapters.length); f4++) {
             for (var d4 = 0; d4 < curKDirs.length; d4++) {
-              var infUrl2 = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/" +
-                encodeURIComponent(curBuckets[b4]) + "/" +
-                String(curFolders[f4] || "").split("/").filter(Boolean).map(encodeURIComponent).join("/") + "/" +
-                curKDirs[d4] + "/info.json";
+              var infUrl2 = rawApiRoot + encodeURIComponent(buckets[b4]) + "/" + encSeg(folders[f4]) + "/" + curKDirs[d4] + "/info.json";
               var inf2 = (typeof getJsonMem === "function") ? await getJsonMem(infUrl2) : null;
               if (!inf2) { try { var _ir2 = await fetch(infUrl2, { cache: "no-store" }); if (_ir2.ok) inf2 = await _ir2.json(); } catch (_) {} }
               if (inf2 && typeof inf2 === "object") {
-                if (!resolvedMangaId && isUuid(inf2.manga_id)) resolvedMangaId = String(inf2.manga_id).trim();
+                if (!resolvedMangaId) resolvedMangaId = isUuid(inf2.manga_id) ? String(inf2.manga_id).trim() : extractSerUuid(inf2.source_url);
                 if (!resolvedChapters.length && Array.isArray(inf2.chapters)) resolvedChapters = inf2.chapters;
-                if (/komiknesia/i.test(String(inf2.source || ""))) curIsKn = true;
+                if (/komiknesia|webtoon_id/i.test(String(inf2.source || "")) && !resolvedMangaId) curIsKn = true;
                 break;
               }
             }
@@ -5747,7 +5848,7 @@ function pageAuraBadge() {
           var xfol = String(x.folder_chapter || x.folder || "");
           var xnum = x.chapter_number != null ? x.chapter_number : (x.number != null ? x.number : x.no);
           return (curRouteId && (xid === curRouteId || xfol === curRouteId)) ||
-            (!isNaN(curNVal) && xnum != null && Number(xnum) === curNVal);
+            (!isNaN(nVal) && xnum != null && Number(xnum) === nVal);
         });
         if (foundCh2 && isUuid(foundCh2.chapter_id || foundCh2.id)) {
           targetCid = String(foundCh2.chapter_id || foundCh2.id).trim();
@@ -5755,14 +5856,21 @@ function pageAuraBadge() {
       }
 
       if (!curIsKn && !targetCid && resolvedMangaId) {
-        var listJson = await shiniFetchJson("/chapter/" + encodeURIComponent(resolvedMangaId) + "/list?limit=12&sort_by=chapter_number&sort_order=desc");
-        var arr = (listJson && listJson.data) || [];
-        var picked = arr.find(function (x) {
-          return String(x.chapter_id || x.id) === curRouteId ||
-            (curChNum !== "" && Number(x.chapter_number) === Number(curChNum));
-        });
-        if (picked && isUuid(picked.chapter_id || picked.id)) {
-          targetCid = String(picked.chapter_id || picked.id).trim();
+        var sortOrder = (!isNaN(nVal) && nVal <= 100) ? "asc" : "desc";
+        for (var pg = 1; pg <= 15 && !targetCid; pg++) {
+          var listJson = await shiniFetchJson("/chapter/" + encodeURIComponent(resolvedMangaId) + "/list?page=" + pg + "&page_size=100&sort_by=chapter_number&sort_order=" + sortOrder);
+          var arr = (listJson && Array.isArray(listJson.data)) ? listJson.data : [];
+          if (!arr.length) break;
+          var picked = arr.find(function (x) {
+            return x && (String(x.chapter_id || x.id) === curRouteId ||
+              (!isNaN(nVal) && x.chapter_number != null && Number(x.chapter_number) === nVal));
+          });
+          if (picked && isUuid(picked.chapter_id || picked.id)) {
+            targetCid = String(picked.chapter_id || picked.id).trim();
+            break;
+          }
+          var metaTp = (listJson && listJson.meta && listJson.meta.total_page != null) ? Number(listJson.meta.total_page) : 0;
+          if ((metaTp && pg >= metaTp) || arr.length < 100) break;
         }
       }
 
@@ -5778,13 +5886,42 @@ function pageAuraBadge() {
       }
     } catch (_) {}
 
+    // 3. Cadangan terakhir: legacy kode/cp*.json
+    try {
+      var chKeys = [];
+      if (/^cp\d+(?:[._]\d+)?$/i.test(routeId)) chKeys.push(routeId.replace(/\./g, "_").toLowerCase());
+      if (curC.folder && /^cp\d+(?:[._]\d+)?$/i.test(String(curC.folder))) chKeys.push(String(curC.folder).replace(/\./g, "_").toLowerCase());
+      if (chNum !== "") chKeys.push("cp" + String(chNum).trim().replace(/\./g, "_"));
+      chKeys = uniq(chKeys);
+      var kDirs0 = _kdHint === "Kode" ? ["Kode", "kode"] : ["kode", "Kode"];
+      for (var bi = 0; bi < buckets.length; bi++) {
+        for (var fi = 0; fi < folders.length; fi++) {
+          for (var k0 = 0; k0 < kDirs0.length; k0++) {
+            for (var ki = 0; ki < chKeys.length; ki++) {
+              var cpUrl = rawApiRoot + encodeURIComponent(buckets[bi]) + "/" + encSeg(folders[fi]) + "/" + kDirs0[k0] + "/" + encodeURIComponent(chKeys[ki]) + ".json";
+              var cpResp = await fetch(cpUrl);
+              if (!cpResp.ok) continue;
+              var cpJson = await cpResp.json();
+              if (cpJson && Array.isArray(cpJson.pages) && cpJson.pages.length) {
+                var mapped = cpJson.pages.map(toRawUrl).filter(Boolean);
+                if (mapped.length) {
+                  renderFallbackPages(pagesBox, mapped);
+                  return;
+                }
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
     if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
       document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum tersedia (data lokal kosong dan sumber tidak mengembalikan gambar).";
     }
   }
 
   function renderFallbackPages(pagesBox, arr) {
-    var isLoc = /^(127\.0\.0\.1|localhost)$/i.test(location.hostname);
+    var isLoc = window.__fzIsLocalDevProxy();
     arr = (arr || []).map(function(u){ return (isLoc && /^https?:\/\//i.test(u)) ? ("/shngm-img/" + encodeURIComponent(u)) : u; });
     var clean = (typeof window.__FAHMZY_CLEAN_PAGES__ === "function") ? window.__FAHMZY_CLEAN_PAGES__(arr) : arr;
     if (!clean || !clean.length) return;
