@@ -1,0 +1,4997 @@
+[
+  {
+    "title": "The Maid With a Child",
+    "bucket": "Komik1",
+    "folder": "The Maid With a Child",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1789745934523_ggmz6j.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "35c3d371-dadf-40b3-83d7-745ad3436477",
+      "title": "The Maid With a Child",
+      "folder": "The Maid With a Child",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1789745934523_ggmz6j.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "shinigami",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-maid-with-a-child",
+      "source_url": "https://komiku.org/manga/the-maid-with-a-child/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/The Maid With a Child/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-27T01:12:52Z",
+      "lang": "id",
+      "latest_chapter": 43
+    }
+  },
+  {
+    "title": "Disastrous Necromancer",
+    "bucket": "komik",
+    "folder": "Disastrous Necromancer",
+    "cover": "https://images.komiknesia.biz.id/komiku/upload5/disastrous-necromancer/328/2026-12-07/1.webp",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "ea32dfb4-08cf-4d21-b470-d2ac6b2219a2",
+      "title": "Disastrous Necromancer",
+      "folder": "Disastrous Necromancer",
+      "cover": "https://images.komiknesia.biz.id/komiku/upload5/disastrous-necromancer/328/2026-12-07/1.webp",
+      "country_id": "CN",
+      "rating": "7.5",
+      "total_chapters": 0,
+      "source": "shinigami",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "latest_chapter": 331,
+      "updated_at": "2026-12-26T21:26:46Z"
+    }
+  },
+  {
+    "title": "The Villainess I Possessed Is Raising Hell",
+    "bucket": "Komik1",
+    "folder": "The Villainess I Possessed Is Raising Hell",
+    "cover": "api/komik/The Villainess I Possessed Is Raising Hell/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "5208efe2-2cb5-4319-80ad-743f1ad04616",
+      "title": "The Villainess I Possessed Is Raising Hell",
+      "folder": "The Villainess I Possessed Is Raising Hell",
+      "cover": "api/komik/The Villainess I Possessed Is Raising Hell/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7.5",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-villainess-i-possessed-is-raising-hell",
+      "source_url": "https://komiku.org/manga/the-villainess-i-possessed-is-raising-hell/",
+      "status": "Dropped",
+      "cover_url": "api/komik/The Villainess I Possessed Is Raising Hell/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:06:17Z",
+      "lang": "id",
+      "latest_chapter": 58
+    }
+  },
+  {
+    "title": "The Eldest Daughter Walks the Flower Path",
+    "bucket": "Komik1",
+    "folder": "The Eldest Daughter Walks the Flower Path",
+    "cover": "api/Komik1/The Eldest Daughter Walks the Flower Path/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Eldest Daughter Walks the Flower Path",
+      "folder": "The Eldest Daughter Walks the Flower Path",
+      "slug": "the-eldest-daughter-walks-the-flower-path",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-eldest-daughter-walks-down-the-flower-path/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Eldest Daughter Walks the Flower Path/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Eldest Daughter Walks the Flower Path/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:05:55Z",
+      "added_at": "2026-12-26T09:38:41Z",
+      "lang": "id",
+      "latest_chapter": 49
+    }
+  },
+  {
+    "title": "I Tried to Debut My Kid, But Ended Up Debuting Myself",
+    "bucket": "komik2",
+    "folder": "I Tried to Debut My Kid, But Ended Up Debuting Myself",
+    "cover": "api/komik2/I Tried to Debut My Kid, But Ended Up Debuting Myself/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Tried to Debut My Kid, But Ended Up Debuting Myself",
+      "folder": "I Tried to Debut My Kid, But Ended Up Debuting Myself",
+      "slug": "i-tried-to-debut-my-kid-but-ended-up-debuting-myself",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/i-tried-to-debut-my-kid-but-ended-up-debuting-myself/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Dropped",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Tried to Debut My Kid, But Ended Up Debuting Myself/kode/cover.jpg",
+      "cover_url": "api/komik2/I Tried to Debut My Kid, But Ended Up Debuting Myself/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:05:45Z",
+      "added_at": "2026-12-26T10:39:43Z",
+      "lang": "id",
+      "latest_chapter": 45
+    }
+  },
+  {
+    "title": "Rita and the Oracle",
+    "bucket": "Komik1",
+    "folder": "Rita and the Oracle",
+    "cover": "api/komik/Rita and the Oracle/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "9d346ad5-f356-48ed-b718-2b6d0628b9b1",
+      "title": "Rita and the Oracle",
+      "folder": "Rita and the Oracle",
+      "cover": "api/komik/Rita and the Oracle/Label/cover.jpg",
+      "country_id": "JP",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "rita-and-the-oracle",
+      "source_url": "https://komiku.org/manga/rita-and-the-oracle/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/Rita and the Oracle/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:05:35Z",
+      "lang": "id",
+      "latest_chapter": 29
+    }
+  },
+  {
+    "title": "The Villainess’s Blind Date Is Too Perfect",
+    "bucket": "Komik1",
+    "folder": "The Villainess’s Blind Date Is Too Perfect",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1784711567308_abkhs6.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "9cc7ecb6-b11b-4dea-8bdb-5901599fb5cd",
+      "title": "The Villainess’s Blind Date Is Too Perfect",
+      "folder": "The Villainess’s Blind Date Is Too Perfect",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1784711567308_abkhs6.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "latest_chapter": 152,
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-villainesss-blind-date-is-too-perfect",
+      "source_url": "https://komiku.org/manga/the-villainesss-blind-date-is-too-perfect/",
+      "status": "Ongoing",
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1784711567308_abkhs6.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:05:23Z",
+      "lang": "id"
+    }
+  },
+  {
+    "title": "A Baby Cat Who Commands the Dog Clan",
+    "bucket": "komik2",
+    "folder": "A Baby Cat Who Commands the Dog Clan",
+    "cover": "api/komik2/A Baby Cat Who Commands the Dog Clan/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "A Baby Cat Who Commands the Dog Clan",
+      "folder": "A Baby Cat Who Commands the Dog Clan",
+      "slug": "a-baby-cat-who-commands-the-dog-clan",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/a-baby-cat-who-commands-the-dog-clan/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/A Baby Cat Who Commands the Dog Clan/kode/cover.jpg",
+      "cover_url": "api/komik2/A Baby Cat Who Commands the Dog Clan/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:05:04Z",
+      "added_at": "2026-12-26T10:02:35Z",
+      "lang": "id",
+      "latest_chapter": 42
+    }
+  },
+  {
+    "title": "The Black Market Is a Golden Workplace",
+    "bucket": "komik2",
+    "folder": "The Black Market Is a Golden Workplace",
+    "cover": "api/komik2/The Black Market Is a Golden Workplace/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Black Market Is a Golden Workplace",
+      "folder": "The Black Market Is a Golden Workplace",
+      "slug": "the-black-market-is-a-golden-workplace",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-black-market-is-a-golden-workplace/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Black Market Is a Golden Workplace/kode/cover.jpg",
+      "cover_url": "api/komik2/The Black Market Is a Golden Workplace/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:04:44Z",
+      "added_at": "2026-12-26T09:54:20Z",
+      "lang": "id",
+      "latest_chapter": 17
+    }
+  },
+  {
+    "title": "I Became the Daughter of the Ghost Duke",
+    "bucket": "komik2",
+    "folder": "I Became the Daughter of the Ghost Duke",
+    "cover": "api/komik2/I Became the Daughter of the Ghost Duke/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Became the Daughter of the Ghost Duke",
+      "folder": "I Became the Daughter of the Ghost Duke",
+      "slug": "i-became-the-daughter-of-the-ghost-duke",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/i-became-the-daughter-of-a-ghost-duke/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Became the Daughter of the Ghost Duke/kode/cover.jpg",
+      "cover_url": "api/komik2/I Became the Daughter of the Ghost Duke/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:04:34Z",
+      "added_at": "2026-12-26T09:53:06Z",
+      "lang": "id",
+      "latest_chapter": 42
+    }
+  },
+  {
+    "title": "24 hour Rebirth Consultation Centre",
+    "bucket": "komik2",
+    "folder": "24 hour Rebirth Consultation Centre",
+    "cover": "api/komik2/24 hour Rebirth Consultation Centre/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "24 hour Rebirth Consultation Centre",
+      "folder": "24 hour Rebirth Consultation Centre",
+      "slug": "24-hour-rebirth-consultation-centre",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/24-hour-rebirth-consultation-centre/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/24 hour Rebirth Consultation Centre/kode/cover.jpg",
+      "cover_url": "api/komik2/24 hour Rebirth Consultation Centre/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:04:25Z",
+      "added_at": "2026-12-26T11:07:32Z",
+      "lang": "id",
+      "latest_chapter": 21
+    }
+  },
+  {
+    "title": "Let’s Pretend We Don’t Know Each Other",
+    "bucket": "komik",
+    "folder": "Let’s Pretend We Don’t Know Each Other",
+    "cover": "api/komik/Let’s Pretend We Don’t Know Each Other/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "1f326e1b-2f36-4558-9bab-85fc55d44dd2",
+      "title": "Let’s Pretend We Don’t Know Each Other",
+      "folder": "Let’s Pretend We Don’t Know Each Other",
+      "cover": "api/komik/Let’s Pretend We Don’t Know Each Other/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "lets-pretend-we-dont-know-each-other",
+      "source_url": "https://komiku.org/manga/lets-pretend-we-dont-know-each-other/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/Let’s Pretend We Don’t Know Each Other/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:04:15Z",
+      "lang": "id",
+      "latest_chapter": 44
+    }
+  },
+  {
+    "title": "The Villain’s Daughter in law is Inherently Powerful",
+    "bucket": "Komik1",
+    "folder": "The Villain’s Daughter in law is Inherently Powerful",
+    "cover": "api/komik/The Villain’s Daughter in law is Inherently Powerful/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "3a77b638-407c-44ac-a842-3722ce664126",
+      "title": "The Villain’s Daughter in law is Inherently Powerful",
+      "folder": "The Villain’s Daughter in law is Inherently Powerful",
+      "cover": "api/komik/The Villain’s Daughter in law is Inherently Powerful/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-villains-daughter-in-law-is-inherently-powerful",
+      "source_url": "https://komiku.org/manga/the-villains-daughter-in-law-is-inherently-powerful/",
+      "status": "Hiatus",
+      "cover_url": "api/komik/The Villain’s Daughter in law is Inherently Powerful/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:04:03Z",
+      "lang": "id",
+      "latest_chapter": 77
+    }
+  },
+  {
+    "title": "Perhaps Invincible",
+    "bucket": "komik",
+    "folder": "Perhaps Invincible",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1770006635928_rsncqp.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "090f5e8e-0581-42c7-bfd9-90b64df07138",
+      "title": "Perhaps Invincible",
+      "folder": "Perhaps Invincible",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1770006635928_rsncqp.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "8.8",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "latest_chapter": 90,
+      "slug": "perhaps-invincible",
+      "source_url": "https://komiku.org/manga/perhaps-invincible/",
+      "status": "Ongoing",
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1770006635928_rsncqp.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:03:41Z",
+      "lang": "id"
+    }
+  },
+  {
+    "title": "You Are at the End of the Downfall",
+    "bucket": "Komik1",
+    "folder": "You Are at the End of the Downfall",
+    "cover": "api/komik/You Are at the End of the Downfall/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "589de99a-7488-409e-ab31-92c71d0edfe2",
+      "title": "You Are at the End of the Downfall",
+      "folder": "You Are at the End of the Downfall",
+      "cover": "api/komik/You Are at the End of the Downfall/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "you-are-at-the-end-of-the-downfall",
+      "source_url": "https://komiku.org/manga/you-are-at-the-end-of-the-downfall/",
+      "status": "Dropped",
+      "cover_url": "api/komik/You Are at the End of the Downfall/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:03:30Z",
+      "lang": "id",
+      "latest_chapter": 10
+    }
+  },
+  {
+    "title": "The Mad Princess Reclaims the Throne",
+    "bucket": "komik2",
+    "folder": "The Mad Princess Reclaims the Throne",
+    "cover": "api/komik2/The Mad Princess Reclaims the Throne/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Mad Princess Reclaims the Throne",
+      "folder": "The Mad Princess Reclaims the Throne",
+      "slug": "the-mad-princess-reclaims-the-throne",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-mad-princess-reclaims-the-throne/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Mad Princess Reclaims the Throne/kode/cover.jpg",
+      "cover_url": "api/komik2/The Mad Princess Reclaims the Throne/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:03:22Z",
+      "added_at": "2026-12-26T10:26:18Z",
+      "lang": "id",
+      "latest_chapter": 21
+    }
+  },
+  {
+    "title": "I Accidentally Resurrected My Dead Husband",
+    "bucket": "komik2",
+    "folder": "I Accidentally Resurrected My Dead Husband",
+    "cover": "api/komik2/I Accidentally Resurrected My Dead Husband/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Accidentally Resurrected My Dead Husband",
+      "folder": "I Accidentally Resurrected My Dead Husband",
+      "slug": "i-accidentally-resurrected-my-dead-husband",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/i-accidentally-resurrected-my-dead-husband/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Accidentally Resurrected My Dead Husband/kode/cover.jpg",
+      "cover_url": "api/komik2/I Accidentally Resurrected My Dead Husband/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:03:12Z",
+      "added_at": "2026-12-26T09:54:04Z",
+      "lang": "id",
+      "latest_chapter": 32
+    }
+  },
+  {
+    "title": "About Perfect Revenge",
+    "bucket": "komik",
+    "folder": "About Perfect Revenge",
+    "cover": "api/komik/About Perfect Revenge/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "About Perfect Revenge",
+      "folder": "About Perfect Revenge",
+      "source": "komiku",
+      "manga_id": "431a2339-eb2c-4840-82c1-c00529fe9c3a",
+      "cover": "api/komik/About Perfect Revenge/Label/cover.jpg",
+      "total_chapters": 0,
+      "status": "Hiatus",
+      "type": "Manhwa",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "Kode",
+      "country_id": "KR",
+      "rating": "7",
+      "kind": "Comic",
+      "genres": [
+        "romance",
+        "fantasy",
+        "drama",
+        "josei"
+      ],
+      "slug": "about-perfect-revenge",
+      "source_url": "https://komiku.org/manga/about-perfect-revenge/",
+      "cover_url": "api/komik/About Perfect Revenge/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:03:02Z",
+      "lang": "id",
+      "latest_chapter": 37.2
+    }
+  },
+  {
+    "title": "I Will Raise the Villain Properly",
+    "bucket": "komik",
+    "folder": "I Will Raise the Villain Properly",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1780386419893_721kba.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "dfc9765d-4047-4dd4-a677-c02aeb315b3e",
+      "title": "I Will Raise the Villain Properly",
+      "folder": "I Will Raise the Villain Properly",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1780386419893_721kba.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "latest_chapter": 46,
+      "updated_at": "2026-12-26T14:02:43Z",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "i-will-raise-the-villain-properly",
+      "source_url": "https://komiku.org/manga/i-will-raise-the-villain-properly/",
+      "status": "Ongoing",
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1780386419893_721kba.jpg",
+      "is_new": true,
+      "lang": "id"
+    }
+  },
+  {
+    "title": "For the Goddesses for Daphne",
+    "bucket": "komik2",
+    "folder": "For the Goddesses for Daphne",
+    "cover": "api/komik2/For the Goddesses for Daphne/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "For the Goddesses for Daphne",
+      "folder": "For the Goddesses for Daphne",
+      "slug": "for-the-goddesses-for-daphne",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/daphne/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/For the Goddesses for Daphne/kode/cover.jpg",
+      "cover_url": "api/komik2/For the Goddesses for Daphne/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:02:32Z",
+      "added_at": "2026-12-26T10:49:51Z",
+      "lang": "id",
+      "latest_chapter": 49
+    }
+  },
+  {
+    "title": "The Runaway Countess Has Returned",
+    "bucket": "komik2",
+    "folder": "The Runaway Countess Has Returned",
+    "cover": "api/komik2/The Runaway Countess Has Returned/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Runaway Countess Has Returned",
+      "folder": "The Runaway Countess Has Returned",
+      "slug": "the-runaway-countess-has-returned",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-runaway-countess-has-returned/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Runaway Countess Has Returned/kode/cover.jpg",
+      "cover_url": "api/komik2/The Runaway Countess Has Returned/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:02:21Z",
+      "added_at": "2026-12-26T09:56:52Z",
+      "lang": "id",
+      "latest_chapter": 63
+    }
+  },
+  {
+    "title": "Can I Cry Now",
+    "bucket": "komik",
+    "folder": "Can I Cry Now",
+    "cover": "api/komik/Can I Cry Now/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "0a88988d-7829-44fd-846e-0d5971f0b47e",
+      "title": "Can I Cry Now",
+      "folder": "Can I Cry Now",
+      "cover": "api/komik/Can I Cry Now/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "can-i-cry-now",
+      "source_url": "https://komiku.org/manga/can-i-cry-now/",
+      "status": "Hiatus",
+      "cover_url": "api/komik/Can I Cry Now/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:02:09Z",
+      "lang": "id",
+      "latest_chapter": 65
+    }
+  },
+  {
+    "title": "Fortune-Telling Lady",
+    "bucket": "Komik1",
+    "folder": "Fortune-Telling Lady",
+    "cover": "api/Komik1/Fortune-Telling Lady/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Fortune-Telling Lady",
+      "folder": "Fortune-Telling Lady",
+      "slug": "fortune-telling-lady",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/fortune-telling-lady/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Fortune-Telling Lady/kode/cover.jpg",
+      "cover_url": "api/Komik1/Fortune-Telling Lady/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:01:55Z",
+      "added_at": "2026-12-26T08:30:42Z",
+      "lang": "id",
+      "latest_chapter": 184
+    }
+  },
+  {
+    "title": "Villains Are Destined to Die",
+    "bucket": "Komik1",
+    "folder": "Villains Are Destined to Die",
+    "cover": "api/Komik1/Villains Are Destined to Die/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Villains Are Destined to Die",
+      "folder": "Villains Are Destined to Die",
+      "slug": "villains-are-destined-to-die",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/villains-are-destined-to-die/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Villains Are Destined to Die/kode/cover.jpg",
+      "cover_url": "api/Komik1/Villains Are Destined to Die/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:01:25Z",
+      "added_at": "2026-12-26T08:33:31Z",
+      "lang": "id",
+      "latest_chapter": 214
+    }
+  },
+  {
+    "title": "I Shall Master This Family",
+    "bucket": "komik",
+    "folder": "I Shall Master This Family",
+    "cover": "api/komik/I Shall Master This Family/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "fdb57dfc-c699-4838-8e20-8ff2af9fd1f8",
+      "title": "I Shall Master This Family",
+      "folder": "I Shall Master This Family",
+      "cover": "api/komik/I Shall Master This Family/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "i-shall-master-this-family",
+      "source_url": "https://komiku.org/manga/i-shall-master-this-family/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/I Shall Master This Family/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:01:01Z",
+      "lang": "id",
+      "latest_chapter": 245
+    }
+  },
+  {
+    "title": "The Strongest Family Has Arrived!",
+    "bucket": "komik2",
+    "folder": "The Strongest Family Has Arrived!",
+    "cover": "api/komik2/The Strongest Family Has Arrived!/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Strongest Family Has Arrived!",
+      "folder": "The Strongest Family Has Arrived!",
+      "slug": "the-strongest-family-has-arrived-comic",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-strongest-family-has-arrived/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Strongest Family Has Arrived!/kode/cover.jpg",
+      "cover_url": "api/komik2/The Strongest Family Has Arrived!/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:00:39Z",
+      "added_at": "2026-12-26T09:59:46Z",
+      "lang": "id",
+      "latest_chapter": 21
+    }
+  },
+  {
+    "title": "A King is Born on the Road",
+    "bucket": "komik2",
+    "folder": "A King is Born on the Road",
+    "cover": "api/komik2/A King is Born on the Road/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "A King is Born on the Road",
+      "folder": "A King is Born on the Road",
+      "slug": "a-king-is-born-on-the-road",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/a-king-is-born-on-the-road/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/A King is Born on the Road/kode/cover.jpg",
+      "cover_url": "api/komik2/A King is Born on the Road/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:00:30Z",
+      "added_at": "2026-12-26T09:55:46Z",
+      "lang": "id",
+      "latest_chapter": 23
+    }
+  },
+  {
+    "title": "The Squirrel Will Raise The Baby Tiger",
+    "bucket": "Komik1",
+    "folder": "The Squirrel Will Raise The Baby Tiger",
+    "cover": "api/Komik1/The Squirrel Will Raise The Baby Tiger/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Squirrel Will Raise The Baby Tiger",
+      "folder": "The Squirrel Will Raise The Baby Tiger",
+      "slug": "the-squirrel-will-raise-the-baby-tiger",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-squirrel-will-raise-the-baby-tiger/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Squirrel Will Raise The Baby Tiger/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Squirrel Will Raise The Baby Tiger/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:00:21Z",
+      "added_at": "2026-12-26T09:28:43Z",
+      "lang": "id",
+      "latest_chapter": 26
+    }
+  },
+  {
+    "title": "The Baddest Villainess Is Back",
+    "bucket": "Komik1",
+    "folder": "The Baddest Villainess Is Back",
+    "cover": "api/komik/The Baddest Villainess Is Back/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "e5c6c4e5-959e-4de4-9549-db50fa76cacd",
+      "title": "The Baddest Villainess Is Back",
+      "folder": "The Baddest Villainess Is Back",
+      "cover": "api/komik/The Baddest Villainess Is Back/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-baddest-villainess-is-back",
+      "source_url": "https://komiku.org/manga/the-baddest-villainess-is-back/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/The Baddest Villainess Is Back/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T14:00:03Z",
+      "lang": "id",
+      "latest_chapter": 36
+    }
+  },
+  {
+    "title": "Marked as the Tyrant’s Daughter-in-law",
+    "bucket": "komik",
+    "folder": "Marked as the Tyrant’s Daughter-in-law",
+    "cover": "api/komik/Marked as the Tyrant’s Daughter-in-law/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "c000ea73-2e66-44d9-bc25-075fa1939cbe",
+      "title": "Marked as the Tyrant’s Daughter-in-law",
+      "folder": "Marked as the Tyrant’s Daughter-in-law",
+      "cover": "api/komik/Marked as the Tyrant’s Daughter-in-law/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "marked-as-the-tyrants-daughter-in-law",
+      "source_url": "https://komiku.org/manga/marked-as-the-tyrants-daughter-in-law/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/Marked as the Tyrant’s Daughter-in-law/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:59:53Z",
+      "lang": "id",
+      "latest_chapter": 35
+    }
+  },
+  {
+    "title": "Get Out of My Romance Fantasy",
+    "bucket": "komik",
+    "folder": "Get Out of My Romance Fantasy",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1787843288731_yjgtf6.png",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "1f3f9ba6-e784-4145-b99d-50422709b70f",
+      "title": "Get Out of My Romance Fantasy",
+      "folder": "Get Out of My Romance Fantasy",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1787843288731_yjgtf6.png",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "latest_chapter": 33,
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "get-out-of-my-romance-fantasy",
+      "source_url": "https://komiku.org/manga/get-out-of-my-romance-fantasy/",
+      "status": "Hiatus",
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1787843288731_yjgtf6.png",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:59:43Z",
+      "lang": "id"
+    }
+  },
+  {
+    "title": "I’m Going to Become the Dark Duke’s Family",
+    "bucket": "komik",
+    "folder": "I’m Going to Become the Dark Duke’s Family",
+    "cover": "https://assets.shngm.id/thumbnail/cover/banner_1782980007895_0qju03.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "29251534-edae-4fa2-bd74-54029f50c7f6",
+      "title": "I’m Going to Become the Dark Duke’s Family",
+      "folder": "I’m Going to Become the Dark Duke’s Family",
+      "cover": "https://assets.shngm.id/thumbnail/cover/banner_1782980007895_0qju03.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "latest_chapter": 44,
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "updated_at": "2026-12-26T13:59:34Z",
+      "slug": "im-going-to-become-the-dark-dukes-family",
+      "source_url": "https://komiku.org/manga/im-going-to-become-the-dark-dukes-family/",
+      "status": "Ongoing",
+      "cover_url": "https://assets.shngm.id/thumbnail/cover/banner_1782980007895_0qju03.jpg",
+      "is_new": true,
+      "lang": "id"
+    }
+  },
+  {
+    "title": "I Faked a Pregnancy, but My Husband Returned",
+    "bucket": "komik",
+    "folder": "I Faked a Pregnancy, but My Husband Returned",
+    "cover": "api/komik/I Faked a Pregnancy, but My Husband Returned/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "bdfa64ce-9e83-4118-a472-7ea8e12bca7f",
+      "title": "I Faked a Pregnancy, but My Husband Returned",
+      "folder": "I Faked a Pregnancy, but My Husband Returned",
+      "cover": "api/komik/I Faked a Pregnancy, but My Husband Returned/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "i-faked-a-pregnancy-but-my-husband-returned",
+      "source_url": "https://komiku.org/manga/i-faked-a-pregnancy-but-my-husband-returned/",
+      "status": "Hiatus",
+      "cover_url": "api/komik/I Faked a Pregnancy, but My Husband Returned/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:59:23Z",
+      "lang": "id",
+      "latest_chapter": 48
+    }
+  },
+  {
+    "title": "The Obsessive Maniac Is Trying to Confine Me",
+    "bucket": "Komik1",
+    "folder": "The Obsessive Maniac Is Trying to Confine Me",
+    "cover": "api/komik/The Obsessive Maniac Is Trying to Confine Me/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "7beac381-36ac-40b8-8d1a-911f3a35442b",
+      "title": "The Obsessive Maniac Is Trying to Confine Me",
+      "folder": "The Obsessive Maniac Is Trying to Confine Me",
+      "cover": "api/komik/The Obsessive Maniac Is Trying to Confine Me/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-obsessive-maniac-is-trying-to-confine-me",
+      "source_url": "https://komiku.org/manga/the-obsessive-maniac-is-trying-to-confine-me/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/The Obsessive Maniac Is Trying to Confine Me/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:59:04Z",
+      "lang": "id",
+      "latest_chapter": 49
+    }
+  },
+  {
+    "title": "Do Your Best and Regret",
+    "bucket": "komik2",
+    "folder": "Do Your Best and Regret",
+    "cover": "api/komik2/Do Your Best and Regret/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Do Your Best and Regret",
+      "folder": "Do Your Best and Regret",
+      "slug": "do-your-best-and-regret",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/do-your-best-and-regret/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Do Your Best and Regret/kode/cover.jpg",
+      "cover_url": "api/komik2/Do Your Best and Regret/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:58:52Z",
+      "added_at": "2026-12-26T09:57:22Z",
+      "lang": "id",
+      "latest_chapter": 52
+    }
+  },
+  {
+    "title": "I’m a Contract Stepmother, but the Tyrant Is Way Too Overprotective",
+    "bucket": "komik",
+    "folder": "I’m a Contract Stepmother, but the Tyrant Is Way Too Overprotective",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1785860545719_1j2eld.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "8ffc9e44-5211-4057-b92c-9d7040633a2e",
+      "title": "I’m a Contract Stepmother, but the Tyrant Is Way Too Overprotective",
+      "folder": "I’m a Contract Stepmother, but the Tyrant Is Way Too Overprotective",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1785860545719_1j2eld.jpg",
+      "country_id": "JP",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "latest_chapter": 65,
+      "updated_at": "2026-12-26T13:58:41Z",
+      "slug": "im-a-contract-stepmother-but-the-tyrant-is-way-too-overprotective",
+      "source_url": "https://komiku.org/manga/im-a-contract-stepmother-but-the-tyrant-is-way-too-overprotective/",
+      "status": "Ongoing",
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1785860545719_1j2eld.jpg",
+      "is_new": true,
+      "lang": "id"
+    }
+  },
+  {
+    "title": "How to Dial Down a Gangster Male Lead",
+    "bucket": "komik",
+    "folder": "How to Dial Down a Gangster Male Lead",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1785514196578_kkun78.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "de04be31-6da1-4795-b5e7-bd580afeaad8",
+      "title": "How to Dial Down a Gangster Male Lead",
+      "folder": "How to Dial Down a Gangster Male Lead",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1785514196578_kkun78.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "how-to-dial-down-a-gangster-male-lead",
+      "source_url": "https://komiku.org/manga/how-to-dial-down-a-gangster-male-lead/",
+      "status": "Completed",
+      "cover_url": "api/komik/How to Dial Down a Gangster Male Lead/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:58:28Z",
+      "latest_chapter": 65,
+      "lang": "id"
+    }
+  },
+  {
+    "title": "As the Heart Leads",
+    "bucket": "komik2",
+    "folder": "As the Heart Leads",
+    "cover": "api/komik2/As the Heart Leads/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "As the Heart Leads",
+      "folder": "As the Heart Leads",
+      "slug": "as-the-heart-leads",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/as-the-heart-leads/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/As the Heart Leads/kode/cover.jpg",
+      "cover_url": "api/komik2/As the Heart Leads/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:58:09Z",
+      "added_at": "2026-12-26T10:08:44Z",
+      "lang": "id",
+      "latest_chapter": 67
+    }
+  },
+  {
+    "title": "The Golden-Handed Baby Fixes Everything!",
+    "bucket": "Komik1",
+    "folder": "The Golden-Handed Baby Fixes Everything!",
+    "cover": "api/Komik1/The Golden-Handed Baby Fixes Everything!/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Golden-Handed Baby Fixes Everything!",
+      "folder": "The Golden-Handed Baby Fixes Everything!",
+      "slug": "the-golden-handed-baby-fixes-everything",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-golden-handed-baby-fixes-everything/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Golden-Handed Baby Fixes Everything!/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Golden-Handed Baby Fixes Everything!/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:57:50Z",
+      "added_at": "2026-12-26T09:31:00Z",
+      "lang": "id",
+      "latest_chapter": 24
+    }
+  },
+  {
+    "title": "The Baby Dragon Only Wants to Live Alone With the Princess",
+    "bucket": "Komik1",
+    "folder": "The Baby Dragon Only Wants to Live Alone With the Princess",
+    "cover": "api/Komik1/The Baby Dragon Only Wants to Live Alone With the Princess/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Baby Dragon Only Wants to Live Alone With the Princess",
+      "folder": "The Baby Dragon Only Wants to Live Alone With the Princess",
+      "slug": "the-baby-dragon-only-wants-to-live-alone-with-the-princess",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-baby-dragon-only-wants-to-live-alone-with-the-princess/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Baby Dragon Only Wants to Live Alone With the Princess/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Baby Dragon Only Wants to Live Alone With the Princess/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:57:40Z",
+      "added_at": "2026-12-26T09:11:05Z",
+      "lang": "id",
+      "latest_chapter": 25
+    }
+  },
+  {
+    "title": "Baby Lynx of the Tiger Family",
+    "bucket": "komik2",
+    "folder": "Baby Lynx of the Tiger Family",
+    "cover": "api/komik2/Baby Lynx of the Tiger Family/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Baby Lynx of the Tiger Family",
+      "folder": "Baby Lynx of the Tiger Family",
+      "slug": "baby-lynx-of-the-tiger-family",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/baby-lynx-of-the-tiger-family/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Baby Lynx of the Tiger Family/kode/cover.jpg",
+      "cover_url": "api/komik2/Baby Lynx of the Tiger Family/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:57:30Z",
+      "added_at": "2026-12-26T10:02:17Z",
+      "lang": "id",
+      "latest_chapter": 28
+    }
+  },
+  {
+    "title": "I'm The Male Lead's Biological Daughter, But I Want To Live With The Second Male Lead!",
+    "bucket": "komik2",
+    "folder": "I'm The Male Lead's Biological Daughter, But I Want To Live With The Second Male Lead!",
+    "cover": "api/komik2/I'm The Male Lead's Biological Daughter, But I Want To Live With The Second Male Lead!/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I'm The Male Lead's Biological Daughter, But I Want To Live With The Second Male Lead!",
+      "folder": "I'm The Male Lead's Biological Daughter, But I Want To Live With The Second Male Lead!",
+      "slug": "im-the-male-leads-biological-daughter-but-i-want-to-live-with-the-second-male-lead",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/im-the-male-leads-biological-daughter-but-i-want-to-live-with-the-second-male-lead/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I'm The Male Lead's Biological Daughter, But I Want To Live With The Second Male Lead!/kode/cover.jpg",
+      "cover_url": "api/komik2/I'm The Male Lead's Biological Daughter, But I Want To Live With The Second Male Lead!/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:57:21Z",
+      "added_at": "2026-12-26T09:45:14Z",
+      "lang": "id",
+      "latest_chapter": 30
+    }
+  },
+  {
+    "title": "The Calamity Prince Desires the Fake Princess",
+    "bucket": "Komik1",
+    "folder": "The Calamity Prince Desires the Fake Princess",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1787070412717_596aex.webp",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "aa401d0d-53c7-4ba4-8fa2-cd816ee3f93e",
+      "title": "The Calamity Prince Desires the Fake Princess",
+      "folder": "The Calamity Prince Desires the Fake Princess",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1787070412717_596aex.webp",
+      "country_id": "JP",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-calamity-prince-desires-the-fake-princess",
+      "source_url": "https://komiku.org/manga/the-calamity-prince-desires-the-fake-princess/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/The Calamity Prince Desires the Fake Princess/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:57:12Z",
+      "latest_chapter": 33,
+      "lang": "id"
+    }
+  },
+  {
+    "title": "Erica, When a Friend Is Obsessed With Me",
+    "bucket": "komik",
+    "folder": "Erica, When a Friend Is Obsessed With Me",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1788110155315_uq08x9.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "8380dc08-f2dc-442d-8a57-d5e2e11edd0f",
+      "title": "Erica, When a Friend Is Obsessed With Me",
+      "folder": "Erica, When a Friend Is Obsessed With Me",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1788110155315_uq08x9.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "erica-when-a-friend-is-obsessed-with-me",
+      "source_url": "https://komiku.org/manga/erica-when-a-friend-is-obsessed-with-me/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/Erica, When a Friend Is Obsessed With Me/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:56:54Z",
+      "latest_chapter": 36,
+      "lang": "id"
+    }
+  },
+  {
+    "title": "Wasn’t I the Female Lead of a Regret Novel",
+    "bucket": "Komik1",
+    "folder": "Wasn’t I the Female Lead of a Regret Novel",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1788102002908_m0u425.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "1ffc8c36-f2be-4b5c-9c69-0cd4594431c4",
+      "title": "Wasn’t I the Female Lead of a Regret Novel",
+      "folder": "Wasn’t I the Female Lead of a Regret Novel",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1788102002908_m0u425.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "latest_chapter": 37,
+      "updated_at": "2026-12-26T13:56:43Z",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "wasnt-i-the-female-lead-of-a-regret-novel",
+      "source_url": "https://komiku.org/manga/wasnt-i-the-female-lead-of-a-regret-novel/",
+      "status": "Ongoing",
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1788102002908_m0u425.jpg",
+      "is_new": true,
+      "lang": "id"
+    }
+  },
+  {
+    "title": "I Am the 5-Year-Old Spy Who Kidnapped the Villain",
+    "bucket": "komik2",
+    "folder": "I Am the 5-Year-Old Spy Who Kidnapped the Villain",
+    "cover": "api/komik2/I Am the 5-Year-Old Spy Who Kidnapped the Villain/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Am the 5-Year-Old Spy Who Kidnapped the Villain",
+      "folder": "I Am the 5-Year-Old Spy Who Kidnapped the Villain",
+      "slug": "i-am-the-5-year-old-spy-who-kidnapped-the-villain",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/i-am-the-5-year-old-spy-who-kidnapped-the-villain/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Am the 5-Year-Old Spy Who Kidnapped the Villain/kode/cover.jpg",
+      "cover_url": "api/komik2/I Am the 5-Year-Old Spy Who Kidnapped the Villain/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:56:33Z",
+      "added_at": "2026-12-26T10:06:59Z",
+      "lang": "id",
+      "latest_chapter": 40
+    }
+  },
+  {
+    "title": "Once an Assassin, Now a Royal Nanny",
+    "bucket": "komik",
+    "folder": "Once an Assassin, Now a Royal Nanny",
+    "cover": "https://assets.shngm.id/thumbnail/cover/banner_1779616328341_yqaags.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "d79bf910-8a51-4bdc-8ffa-3663d083b25e",
+      "title": "Once an Assassin, Now a Royal Nanny",
+      "folder": "Once an Assassin, Now a Royal Nanny",
+      "cover": "https://assets.shngm.id/thumbnail/cover/banner_1779616328341_yqaags.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "latest_chapter": 42,
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "once-an-assassin-now-a-royal-nanny",
+      "source_url": "https://komiku.org/manga/once-an-assassin-now-a-royal-nanny/",
+      "status": "Ongoing",
+      "cover_url": "https://assets.shngm.id/thumbnail/cover/banner_1779616328341_yqaags.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:56:11Z",
+      "lang": "id"
+    }
+  },
+  {
+    "title": "I Want to Trick You",
+    "bucket": "komik2",
+    "folder": "I Want to Trick You",
+    "cover": "api/komik2/I Want to Trick You/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Want to Trick You",
+      "folder": "I Want to Trick You",
+      "slug": "i-want-to-trick-you",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/i-want-to-trick-you/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Want to Trick You/kode/cover.jpg",
+      "cover_url": "api/komik2/I Want to Trick You/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:55:51Z",
+      "added_at": "2026-12-26T11:12:55Z",
+      "lang": "id",
+      "latest_chapter": 46
+    }
+  },
+  {
+    "title": "The Pearl of Albrecht",
+    "bucket": "komik2",
+    "folder": "The Pearl of Albrecht",
+    "cover": "api/komik2/The Pearl of Albrecht/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Pearl of Albrecht",
+      "folder": "The Pearl of Albrecht",
+      "slug": "the-pearl-of-albrecht",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-pearl-of-albrecht/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Pearl of Albrecht/kode/cover.jpg",
+      "cover_url": "api/komik2/The Pearl of Albrecht/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:55:41Z",
+      "added_at": "2026-12-26T10:44:12Z",
+      "lang": "id",
+      "latest_chapter": 49.2
+    }
+  },
+  {
+    "title": "Roxana",
+    "bucket": "Komik1",
+    "folder": "Roxana",
+    "cover": "api/Komik1/Roxana/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Roxana",
+      "folder": "Roxana",
+      "slug": "roxana",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/roxana/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Roxana/kode/cover.jpg",
+      "cover_url": "api/Komik1/Roxana/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:55:22Z",
+      "added_at": "2026-12-26T08:49:16Z",
+      "lang": "id",
+      "latest_chapter": 50
+    }
+  },
+  {
+    "title": "I May Be a Sickly Mom, but I’ll Raise My Fallen Son!",
+    "bucket": "komik",
+    "folder": "I May Be a Sickly Mom, but I’ll Raise My Fallen Son!",
+    "cover": "api/komik/I May Be a Sickly Mom, but I’ll Raise My Fallen Son!/kode/cover.avif",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I May Be a Sickly Mom, but I’ll Raise My Fallen Son!",
+      "folder": "I May Be a Sickly Mom, but I’ll Raise My Fallen Son!",
+      "source": "komiku",
+      "manga_id": "8da1db7b-aeb3-43e9-a04c-d5f63e1c55bc",
+      "cover": "api/komik/I May Be a Sickly Mom, but I’ll Raise My Fallen Son!/kode/cover.avif",
+      "total_chapters": 0,
+      "base": "komik",
+      "bucket": "komik",
+      "latest_chapter": 54,
+      "updated_at": "2026-12-26T13:55:11Z",
+      "kode_dir": "kode",
+      "country_id": "JP",
+      "rating": "7",
+      "kind": "Comic",
+      "slug": "i-may-be-a-sickly-mom-but-ill-raise-my-fallen-son",
+      "source_url": "https://komiku.org/manga/i-may-be-a-sickly-mom-but-ill-raise-my-fallen-son/",
+      "status": "Ongoing",
+      "genres": [],
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1784710794817_j94p5h.avif",
+      "is_new": true,
+      "lang": "id"
+    }
+  },
+  {
+    "title": "I Live With My Villain Uncle",
+    "bucket": "komik",
+    "folder": "I Live With My Villain Uncle",
+    "cover": "api/komik/I Live With My Villain Uncle/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "b94d5724-f5b0-40c1-933c-29c00353199a",
+      "title": "I Live With My Villain Uncle",
+      "folder": "I Live With My Villain Uncle",
+      "cover": "api/komik/I Live With My Villain Uncle/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "i-live-with-my-villain-uncle",
+      "source_url": "https://komiku.org/manga/i-live-with-my-villain-uncle/",
+      "status": "Hiatus",
+      "cover_url": "api/komik/I Live With My Villain Uncle/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:54:59Z",
+      "lang": "id",
+      "latest_chapter": 65
+    }
+  },
+  {
+    "title": "The Terminally Ill Baby Healer Doesn’t Hide Her Genius",
+    "bucket": "Komik1",
+    "folder": "The Terminally Ill Baby Healer Doesn’t Hide Her Genius",
+    "cover": "api/komik/The Terminally Ill Baby Healer Doesn’t Hide Her Genius/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "c09e113a-bbf8-423a-b1eb-71613049dcd4",
+      "title": "The Terminally Ill Baby Healer Doesn’t Hide Her Genius",
+      "folder": "The Terminally Ill Baby Healer Doesn’t Hide Her Genius",
+      "cover": "api/komik/The Terminally Ill Baby Healer Doesn’t Hide Her Genius/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "8.8",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-terminally-ill-baby-healer-doesnt-hide-her-genius",
+      "source_url": "https://komiku.org/manga/the-terminally-ill-baby-healer-doesnt-hide-her-genius/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/The Terminally Ill Baby Healer Doesn’t Hide Her Genius/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:54:19Z",
+      "lang": "id",
+      "latest_chapter": 68.5
+    }
+  },
+  {
+    "title": "A Strange But Effective Villainess Life",
+    "bucket": "Komik1",
+    "folder": "A Strange But Effective Villainess Life",
+    "cover": "api/Komik1/A Strange But Effective Villainess Life/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "A Strange But Effective Villainess Life",
+      "folder": "A Strange But Effective Villainess Life",
+      "slug": "a-strange-but-effective-villainess-life",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/a-strange-but-effective-villainess-life/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/A Strange But Effective Villainess Life/kode/cover.jpg",
+      "cover_url": "api/Komik1/A Strange But Effective Villainess Life/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:53:59Z",
+      "added_at": "2026-12-26T08:42:53Z",
+      "lang": "id",
+      "latest_chapter": 72
+    }
+  },
+  {
+    "title": "The Male Leads Trapped in My House",
+    "bucket": "Komik1",
+    "folder": "The Male Leads Trapped in My House",
+    "cover": "api/Komik1/The Male Leads Trapped in My House/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Male Leads Trapped in My House",
+      "folder": "The Male Leads Trapped in My House",
+      "slug": "the-male-leads-trapped-in-my-house",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-male-leads-are-trapped-in-my-house/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Male Leads Trapped in My House/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Male Leads Trapped in My House/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:53:45Z",
+      "added_at": "2026-12-26T08:33:09Z",
+      "lang": "id",
+      "latest_chapter": 78
+    }
+  },
+  {
+    "title": "This Marriage Will Surely Succeed",
+    "bucket": "Komik1",
+    "folder": "This Marriage Will Surely Succeed",
+    "cover": "api/Komik1/This Marriage Will Surely Succeed/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "This Marriage Will Surely Succeed",
+      "folder": "This Marriage Will Surely Succeed",
+      "slug": "this-marriage-will-surely-succeed",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/this-marriage-will-surely-succeed/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/This Marriage Will Surely Succeed/kode/cover.jpg",
+      "cover_url": "api/Komik1/This Marriage Will Surely Succeed/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:53:24Z",
+      "added_at": "2026-12-26T09:12:41Z",
+      "lang": "id",
+      "latest_chapter": 81
+    }
+  },
+  {
+    "title": "The Male Lead's Little Lion Daughter",
+    "bucket": "Komik1",
+    "folder": "The Male Lead's Little Lion Daughter",
+    "cover": "api/Komik1/The Male Lead's Little Lion Daughter/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Male Lead's Little Lion Daughter",
+      "folder": "The Male Lead's Little Lion Daughter",
+      "slug": "the-male-leads-little-lion-daughter",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-male-leads-little-lion-daughter/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Male Lead's Little Lion Daughter/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Male Lead's Little Lion Daughter/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:53:10Z",
+      "added_at": "2026-12-26T08:25:46Z",
+      "lang": "id",
+      "latest_chapter": 175
+    }
+  },
+  {
+    "title": "The Forgotten Field",
+    "bucket": "Komik1",
+    "folder": "The Forgotten Field",
+    "cover": "api/komik/The Forgotten Field/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "fb324635-d138-451e-8e24-8feca0bb6380",
+      "title": "The Forgotten Field",
+      "folder": "The Forgotten Field",
+      "cover": "api/komik/The Forgotten Field/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-forgotten-field",
+      "source_url": "https://komiku.org/manga/the-forgotten-field/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/The Forgotten Field/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:41:01Z",
+      "lang": "id",
+      "latest_chapter": 45
+    }
+  },
+  {
+    "title": "The Baby Raises the Villain",
+    "bucket": "Komik1",
+    "folder": "The Baby Raises the Villain",
+    "cover": "api/Komik1/The Baby Raises the Villain/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Baby Raises the Villain",
+      "folder": "The Baby Raises the Villain",
+      "slug": "the-baby-raises-the-villain",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-baby-raises-a-villain/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Baby Raises the Villain/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Baby Raises the Villain/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:40:38Z",
+      "added_at": "2026-12-26T09:11:12Z",
+      "lang": "id",
+      "latest_chapter": 67
+    }
+  },
+  {
+    "title": "The Beloved Gardener of the World Tree",
+    "bucket": "Komik1",
+    "folder": "The Beloved Gardener of the World Tree",
+    "cover": "api/komik/The Beloved Gardener of the World Tree/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "96b418d0-dee4-4ef7-bde0-ec9faa913729",
+      "title": "The Beloved Gardener of the World Tree",
+      "folder": "The Beloved Gardener of the World Tree",
+      "cover": "api/komik/The Beloved Gardener of the World Tree/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-beloved-gardener-of-the-world-tree",
+      "source_url": "https://komiku.org/manga/the-beloved-gardener-of-the-world-tree/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/The Beloved Gardener of the World Tree/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:40:14Z",
+      "lang": "id",
+      "latest_chapter": 69
+    }
+  },
+  {
+    "title": "The Baby Fairy is a Villain",
+    "bucket": "Komik1",
+    "folder": "The Baby Fairy is a Villain",
+    "cover": "api/Komik1/The Baby Fairy is a Villain/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Baby Fairy is a Villain",
+      "folder": "The Baby Fairy is a Villain",
+      "slug": "the-baby-fairy-is-a-villain",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-baby-fairy-is-a-villain/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Baby Fairy is a Villain/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Baby Fairy is a Villain/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:39:53Z",
+      "added_at": "2026-12-26T08:42:23Z",
+      "lang": "id",
+      "latest_chapter": 80
+    }
+  },
+  {
+    "title": "Baby Tyrant",
+    "bucket": "komik",
+    "folder": "Baby Tyrant",
+    "cover": "api/komik/Baby Tyrant/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "9889aa4d-ca70-465c-83f4-19316baedabc",
+      "title": "Baby Tyrant",
+      "folder": "Baby Tyrant",
+      "cover": "api/komik/Baby Tyrant/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7.5",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "latest_chapter": 131,
+      "slug": "baby-tyrant",
+      "source_url": "https://komiku.org/manga/baby-tyrant/",
+      "status": "Hiatus",
+      "cover_url": "api/komik/Baby Tyrant/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:39:32Z",
+      "lang": "id"
+    }
+  },
+  {
+    "title": "Author of My Own Destiny",
+    "bucket": "Komik1",
+    "folder": "Author of My Own Destiny",
+    "cover": "api/Komik1/Author of My Own Destiny/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Author of My Own Destiny",
+      "folder": "Author of My Own Destiny",
+      "slug": "author-of-my-own-destiny",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/author-of-my-own-destiny/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Author of My Own Destiny/kode/cover.jpg",
+      "cover_url": "api/Komik1/Author of My Own Destiny/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:39:13Z",
+      "added_at": "2026-12-26T08:31:23Z",
+      "lang": "id",
+      "latest_chapter": 150
+    }
+  },
+  {
+    "title": "Save the Sunfish Princess!",
+    "bucket": "komik2",
+    "folder": "Save the Sunfish Princess!",
+    "cover": "api/komik2/Save the Sunfish Princess!/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Save the Sunfish Princess!",
+      "folder": "Save the Sunfish Princess!",
+      "slug": "save-the-sunfish-princess",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/save-the-sunfish-princess/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Save the Sunfish Princess!/kode/cover.jpg",
+      "cover_url": "api/komik2/Save the Sunfish Princess!/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:38:40Z",
+      "added_at": "2026-12-26T11:16:49Z",
+      "lang": "id",
+      "latest_chapter": 12
+    }
+  },
+  {
+    "title": "In the Garden of May",
+    "bucket": "komik2",
+    "folder": "In the Garden of May",
+    "cover": "api/komik2/In the Garden of May/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "In the Garden of May",
+      "folder": "In the Garden of May",
+      "slug": "in-the-garden-of-may",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/in-the-garden-of-may/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Dropped",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/In the Garden of May/kode/cover.jpg",
+      "cover_url": "api/komik2/In the Garden of May/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:38:26Z",
+      "added_at": "2026-12-26T11:04:40Z",
+      "lang": "id",
+      "latest_chapter": 39
+    }
+  },
+  {
+    "title": "This Young Lady Hates Being Productive!",
+    "bucket": "komik2",
+    "folder": "This Young Lady Hates Being Productive!",
+    "cover": "api/komik2/This Young Lady Hates Being Productive!/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "This Young Lady Hates Being Productive!",
+      "folder": "This Young Lady Hates Being Productive!",
+      "slug": "this-young-lady-hates-being-productive",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/this-young-lady-hates-being-productive/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/This Young Lady Hates Being Productive!/kode/cover.jpg",
+      "cover_url": "api/komik2/This Young Lady Hates Being Productive!/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:38:16Z",
+      "added_at": "2026-12-26T11:03:55Z",
+      "lang": "id",
+      "latest_chapter": 17
+    }
+  },
+  {
+    "title": "The Nerd Next Door Turned Out to Be the Magic Tower Master",
+    "bucket": "Komik1",
+    "folder": "The Nerd Next Door Turned Out to Be the Magic Tower Master",
+    "cover": "api/komik/The Nerd Next Door Turned Out to Be the Magic Tower Master/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "ca39359e-3359-4d20-a050-7361e9fd39c8",
+      "title": "The Nerd Next Door Turned Out to Be the Magic Tower Master",
+      "folder": "The Nerd Next Door Turned Out to Be the Magic Tower Master",
+      "cover": "api/komik/The Nerd Next Door Turned Out to Be the Magic Tower Master/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "the-nerd-next-door-turned-out-to-be-the-magic-tower-master",
+      "source_url": "https://komiku.org/manga/the-nerd-next-door-turned-out-to-be-the-magic-tower-master/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/The Nerd Next Door Turned Out to Be the Magic Tower Master/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:37:59Z",
+      "lang": "id",
+      "latest_chapter": 49
+    }
+  },
+  {
+    "title": "The Villain Tyrant Has Returned",
+    "bucket": "Komik1",
+    "folder": "The Villain Tyrant Has Returned",
+    "cover": "api/Komik1/The Villain Tyrant Has Returned/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Villain Tyrant Has Returned",
+      "folder": "The Villain Tyrant Has Returned",
+      "slug": "the-villain-tyrant-has-returned",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/the-villainous-tyrant-has-returned/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Villain Tyrant Has Returned/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Villain Tyrant Has Returned/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T13:37:45Z",
+      "added_at": "2026-12-26T09:36:40Z",
+      "lang": "id",
+      "latest_chapter": 86
+    }
+  },
+  {
+    "title": "Solo Leveling",
+    "bucket": "Komik1",
+    "folder": "Solo Leveling",
+    "cover": "api/komik/Solo Leveling/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "5c612573-fe38-42df-8618-dc3de1c9d04a",
+      "title": "Solo Leveling",
+      "folder": "Solo Leveling",
+      "cover": "api/komik/Solo Leveling/Label/cover.jpg",
+      "country_id": "KR",
+      "rating": "9.9",
+      "total_chapters": 0,
+      "source": "shinigami",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Manhwa",
+      "latest_chapter": 179,
+      "slug": "solo-leveling",
+      "source_url": "https://s1.shinigami.mx/series/5c612573-fe38-42df-8618-dc3de1c9d04a",
+      "status": "Ongoing",
+      "genres": [
+        "Action",
+        "Adventure",
+        "Fantasy",
+        "Drama",
+        "Supernatural"
+      ],
+      "updated_at": "2026-12-26T13:11:29Z",
+      "cover_url": "api/komik/Solo Leveling/Label/cover.jpg",
+      "description": "Manhwa Solo Leveling yang dibuat oleh komikus bernama Chugong ini bercerita tentang 10 tahun yang lalu setelah Gerbang yang menghubungkan dunia nyata dengan dunia monster terbuka beberapa orang biasa setiap hari menerima kekuatan untuk berb"
+    }
+  },
+  {
+    "title": "Trash Of The Count’s Family",
+    "bucket": "Komik1",
+    "folder": "Trash Of The Count’s Family",
+    "cover": "api/Komik1/Trash Of The Count’s Family/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "5b4a479f-37ed-41b3-8cb0-0358f4b8fdfc",
+      "title": "Trash Of The Count’s Family",
+      "folder": "Trash Of The Count’s Family",
+      "cover": "api/Komik1/Trash Of The Count’s Family/kode/cover.jpg",
+      "country_id": "KR",
+      "rating": "8.8",
+      "total_chapters": 0,
+      "source": "shinigami",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Manhwa",
+      "latest_chapter": 200,
+      "updated_at": "2026-12-26T12:02:11Z",
+      "slug": "trash-of-the-counts-family",
+      "source_url": "https://s1.shinigami.mx/series/5b4a479f-37ed-41b3-8cb0-0358f4b8fdfc",
+      "status": "Ongoing",
+      "genres": [
+        "Comedy",
+        "Action",
+        "Adventure",
+        "Fantasy",
+        "Drama",
+        "Isekai"
+      ],
+      "cover_url": "api/Komik1/Trash Of The Count’s Family/kode/cover.jpg",
+      "description": "Manhwa Trash of the Counts Family yang dibuat oleh komikus bernama ini bercerita tentang Ketika saya membuka mata saya berada di dalam sebuah novel Kelahiran Pahlawan The Birth of a Hero adalah novel yang berfokus pada petualangan karakter "
+    }
+  },
+  {
+    "title": "Frost",
+    "bucket": "komik2",
+    "folder": "Frost",
+    "cover": "api/komik2/Frost/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Frost",
+      "folder": "Frost",
+      "slug": "frost",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-frostbound-warrior/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Frost/kode/cover.jpg",
+      "cover_url": "api/komik2/Frost/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T11:20:12Z",
+      "added_at": "2026-12-26T11:20:12Z"
+    }
+  },
+  {
+    "title": "Reborn as the Wicked Stepsister of the Darkened Villain",
+    "bucket": "komik2",
+    "folder": "Reborn as the Wicked Stepsister of the Darkened Villain",
+    "cover": "api/komik2/Reborn as the Wicked Stepsister of the Darkened Villain/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Reborn as the Wicked Stepsister of the Darkened Villain",
+      "folder": "Reborn as the Wicked Stepsister of the Darkened Villain",
+      "slug": "reborn-as-the-wicked-stepsister-of-the-darkened-villain",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/reborn-as-the-wicked-stepsister-of-the-darkened-villain/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Reborn as the Wicked Stepsister of the Darkened Villain/kode/cover.jpg",
+      "cover_url": "api/komik2/Reborn as the Wicked Stepsister of the Darkened Villain/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T11:19:57Z",
+      "added_at": "2026-12-26T11:19:57Z"
+    }
+  },
+  {
+    "title": "My Devil Won't Let His Saintess Escape",
+    "bucket": "komik2",
+    "folder": "My Devil Won't Let His Saintess Escape",
+    "cover": "api/komik2/My Devil Won't Let His Saintess Escape/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "My Devil Won't Let His Saintess Escape",
+      "folder": "My Devil Won't Let His Saintess Escape",
+      "slug": "my-devil-wont-let-his-saintess-escape",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-demon-i-raised-wont-let-the-saintess-escape/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Dropped",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/My Devil Won't Let His Saintess Escape/kode/cover.jpg",
+      "cover_url": "api/komik2/My Devil Won't Let His Saintess Escape/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T11:18:47Z",
+      "added_at": "2026-12-26T11:18:47Z"
+    }
+  },
+  {
+    "title": "I Debuted as an Exorcist, Not an Idol",
+    "bucket": "komik2",
+    "folder": "I Debuted as an Exorcist, Not an Idol",
+    "cover": "api/komik2/I Debuted as an Exorcist, Not an Idol/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Debuted as an Exorcist, Not an Idol",
+      "folder": "I Debuted as an Exorcist, Not an Idol",
+      "slug": "i-debuted-as-an-exorcist-not-an-idol",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/i-debuted-as-an-exorcist-instead-of-an-idol/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Dropped",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Debuted as an Exorcist, Not an Idol/kode/cover.jpg",
+      "cover_url": "api/komik2/I Debuted as an Exorcist, Not an Idol/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T11:15:55Z",
+      "added_at": "2026-12-26T11:15:55Z"
+    }
+  },
+  {
+    "title": "Jailbreaker",
+    "bucket": "komik2",
+    "folder": "Jailbreaker",
+    "cover": "api/komik2/Jailbreaker/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Jailbreaker",
+      "folder": "Jailbreaker",
+      "slug": "jailbreaker",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/infinite-jailbreaker/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Dropped",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Jailbreaker/kode/cover.jpg",
+      "cover_url": "api/komik2/Jailbreaker/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T11:15:22Z",
+      "added_at": "2026-12-26T11:15:22Z"
+    }
+  },
+  {
+    "title": "Truck Driver Tag Team Match",
+    "bucket": "komik2",
+    "folder": "Truck Driver Tag Team Match",
+    "cover": "api/komik2/Truck Driver Tag Team Match/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Truck Driver Tag Team Match",
+      "folder": "Truck Driver Tag Team Match",
+      "slug": "truck-driver-tag-team-match",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/truck-driver-tag-team-match/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Truck Driver Tag Team Match/kode/cover.jpg",
+      "cover_url": "api/komik2/Truck Driver Tag Team Match/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T11:13:53Z",
+      "added_at": "2026-12-26T11:13:53Z"
+    }
+  },
+  {
+    "title": "After the Possessor Left",
+    "bucket": "komik2",
+    "folder": "After the Possessor Left",
+    "cover": "api/komik2/After the Possessor Left/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "After the Possessor Left",
+      "folder": "After the Possessor Left",
+      "slug": "after-the-possessor-left",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/after-the-possessor-left/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Dropped",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/After the Possessor Left/kode/cover.jpg",
+      "cover_url": "api/komik2/After the Possessor Left/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T11:13:05Z",
+      "added_at": "2026-12-26T11:13:05Z"
+    }
+  },
+  {
+    "title": "The Young Werther's Fraudulent Marriage",
+    "bucket": "komik2",
+    "folder": "The Young Werther's Fraudulent Marriage",
+    "cover": "api/komik2/The Young Werther's Fraudulent Marriage/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Young Werther's Fraudulent Marriage",
+      "folder": "The Young Werther's Fraudulent Marriage",
+      "slug": "the-young-werthers-fraudulent-marriage",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-young-werthers-fraudulent-marriage/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Young Werther's Fraudulent Marriage/kode/cover.jpg",
+      "cover_url": "api/komik2/The Young Werther's Fraudulent Marriage/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T11:06:08Z",
+      "added_at": "2026-12-26T11:06:08Z"
+    }
+  },
+  {
+    "title": "Girl's Baduk",
+    "bucket": "komik2",
+    "folder": "Girl's Baduk",
+    "cover": "api/komik2/Girl's Baduk/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Girl's Baduk",
+      "folder": "Girl's Baduk",
+      "slug": "girls-baduk",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/girl-go/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Girl's Baduk/kode/cover.jpg",
+      "cover_url": "api/komik2/Girl's Baduk/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T11:05:51Z",
+      "added_at": "2026-12-26T11:05:51Z"
+    }
+  },
+  {
+    "title": "I Am the Youngest Disciple of the Martial Arts World's Mastermind",
+    "bucket": "komik2",
+    "folder": "I Am the Youngest Disciple of the Martial Arts World's Mastermind",
+    "cover": "api/komik2/I Am the Youngest Disciple of the Martial Arts World's Mastermind/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Am the Youngest Disciple of the Martial Arts World's Mastermind",
+      "folder": "I Am the Youngest Disciple of the Martial Arts World's Mastermind",
+      "slug": "i-am-the-youngest-disciple-of-the-martial-arts-worlds-mastermind",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/i-am-the-youngest-disciple-of-the-martial-arts-worlds-mastermind/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Am the Youngest Disciple of the Martial Arts World's Mastermind/kode/cover.jpg",
+      "cover_url": "api/komik2/I Am the Youngest Disciple of the Martial Arts World's Mastermind/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:59:31Z",
+      "added_at": "2026-12-26T10:59:31Z"
+    }
+  },
+  {
+    "title": "See You in Court Next Time",
+    "bucket": "komik2",
+    "folder": "See You in Court Next Time",
+    "cover": "api/komik2/See You in Court Next Time/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "See You in Court Next Time",
+      "folder": "See You in Court Next Time",
+      "slug": "see-you-in-court-next-time",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/see-you-in-court-next-time/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/See You in Court Next Time/kode/cover.jpg",
+      "cover_url": "api/komik2/See You in Court Next Time/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:58:18Z",
+      "added_at": "2026-12-26T10:58:18Z"
+    }
+  },
+  {
+    "title": "I Punished the Villainous Young Master, and He Became Obsessed with Me",
+    "bucket": "komik2",
+    "folder": "I Punished the Villainous Young Master, and He Became Obsessed with Me",
+    "cover": "api/komik2/I Punished the Villainous Young Master, and He Became Obsessed with Me/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Punished the Villainous Young Master, and He Became Obsessed with Me",
+      "folder": "I Punished the Villainous Young Master, and He Became Obsessed with Me",
+      "slug": "i-punished-the-villainous-young-master-and-he-became-obsessed-with-me",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/kumaku-obocchama-ni-oshioki-wo-shitara-shuuchakusarete-shimaimashita/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Dropped",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Punished the Villainous Young Master, and He Became Obsessed with Me/kode/cover.jpg",
+      "cover_url": "api/komik2/I Punished the Villainous Young Master, and He Became Obsessed with Me/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:44:37Z",
+      "added_at": "2026-12-26T10:44:37Z"
+    }
+  },
+  {
+    "title": "I Bought the Villains With Money",
+    "bucket": "komik2",
+    "folder": "I Bought the Villains With Money",
+    "cover": "api/komik2/I Bought the Villains With Money/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Bought the Villains With Money",
+      "folder": "I Bought the Villains With Money",
+      "slug": "i-bought-the-villains-with-money",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/i-bought-the-villains-with-money/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Bought the Villains With Money/kode/cover.jpg",
+      "cover_url": "api/komik2/I Bought the Villains With Money/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:42:45Z",
+      "added_at": "2026-12-26T10:42:45Z"
+    }
+  },
+  {
+    "title": "I Will Repay You with Marriage!",
+    "bucket": "komik2",
+    "folder": "I Will Repay You with Marriage!",
+    "cover": "api/komik2/I Will Repay You with Marriage!/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Will Repay You with Marriage!",
+      "folder": "I Will Repay You with Marriage!",
+      "slug": "i-will-repay-you-with-marriage",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/i-will-repay-you-with-marriage/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Will Repay You with Marriage!/kode/cover.jpg",
+      "cover_url": "api/komik2/I Will Repay You with Marriage!/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:40:37Z",
+      "added_at": "2026-12-26T10:40:37Z"
+    }
+  },
+  {
+    "title": "Hiding My Identity From My Husband",
+    "bucket": "komik2",
+    "folder": "Hiding My Identity From My Husband",
+    "cover": "api/komik2/Hiding My Identity From My Husband/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Hiding My Identity From My Husband",
+      "folder": "Hiding My Identity From My Husband",
+      "slug": "hiding-my-identity-from-my-husband",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/hiding-my-identity-from-my-husband/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Hiding My Identity From My Husband/kode/cover.jpg",
+      "cover_url": "api/komik2/Hiding My Identity From My Husband/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:33:53Z",
+      "added_at": "2026-12-26T10:33:53Z"
+    }
+  },
+  {
+    "title": "How to Survive as the Villain's Younger Sibling",
+    "bucket": "komik2",
+    "folder": "How to Survive as the Villain's Younger Sibling",
+    "cover": "api/komik2/How to Survive as the Villain's Younger Sibling/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "How to Survive as the Villain's Younger Sibling",
+      "folder": "How to Survive as the Villain's Younger Sibling",
+      "slug": "how-to-survive-as-the-villains-younger-sibling",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/how-to-survive-as-the-villains-younger-sibling/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/How to Survive as the Villain's Younger Sibling/kode/cover.jpg",
+      "cover_url": "api/komik2/How to Survive as the Villain's Younger Sibling/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:31:01Z",
+      "added_at": "2026-12-26T10:31:01Z"
+    }
+  },
+  {
+    "title": "The Heroine Takes Everything",
+    "bucket": "komik2",
+    "folder": "The Heroine Takes Everything",
+    "cover": "api/komik2/The Heroine Takes Everything/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Heroine Takes Everything",
+      "folder": "The Heroine Takes Everything",
+      "slug": "the-heroine-takes-everything",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-female-lead-does-it-all/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Heroine Takes Everything/kode/cover.jpg",
+      "cover_url": "api/komik2/The Heroine Takes Everything/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:23:02Z",
+      "added_at": "2026-12-26T10:23:02Z"
+    }
+  },
+  {
+    "title": "The Terminally Ill Lady Fakes a Job with the Villain Family",
+    "bucket": "komik2",
+    "folder": "The Terminally Ill Lady Fakes a Job with the Villain Family",
+    "cover": "api/komik2/The Terminally Ill Lady Fakes a Job with the Villain Family/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Terminally Ill Lady Fakes a Job with the Villain Family",
+      "folder": "The Terminally Ill Lady Fakes a Job with the Villain Family",
+      "slug": "the-terminally-ill-lady-fakes-a-job-with-the-villain-family",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-terminally-ill-lady-fakes-a-job-with-the-villain-family/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Dropped",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Terminally Ill Lady Fakes a Job with the Villain Family/kode/cover.jpg",
+      "cover_url": "api/komik2/The Terminally Ill Lady Fakes a Job with the Villain Family/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:19:53Z",
+      "added_at": "2026-12-26T10:19:53Z"
+    }
+  },
+  {
+    "title": "The Princess Has the Constitution of an Eagle Workshop",
+    "bucket": "komik2",
+    "folder": "The Princess Has the Constitution of an Eagle Workshop",
+    "cover": "api/komik2/The Princess Has the Constitution of an Eagle Workshop/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Princess Has the Constitution of an Eagle Workshop",
+      "folder": "The Princess Has the Constitution of an Eagle Workshop",
+      "slug": "the-princess-has-the-constitution-of-an-eagle-workshop",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/i-want-my-bad-happy-ending/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Princess Has the Constitution of an Eagle Workshop/kode/cover.jpg",
+      "cover_url": "api/komik2/The Princess Has the Constitution of an Eagle Workshop/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:16:20Z",
+      "added_at": "2026-12-26T10:16:20Z"
+    }
+  },
+  {
+    "title": "There is No Such Thing as a Bad Golden Child in The World",
+    "bucket": "komik2",
+    "folder": "There is No Such Thing as a Bad Golden Child in The World",
+    "cover": "api/komik2/There is No Such Thing as a Bad Golden Child in The World/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "There is No Such Thing as a Bad Golden Child in The World",
+      "folder": "There is No Such Thing as a Bad Golden Child in The World",
+      "slug": "there-is-no-such-thing-as-a-bad-golden-child-in-the-world",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/there-is-no-such-thing-as-a-bad-golden-child-in-the-world/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/There is No Such Thing as a Bad Golden Child in The World/kode/cover.jpg",
+      "cover_url": "api/komik2/There is No Such Thing as a Bad Golden Child in The World/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:15:00Z",
+      "added_at": "2026-12-26T10:15:00Z"
+    }
+  },
+  {
+    "title": "Food Truck Owner Inside the Dungeon",
+    "bucket": "komik2",
+    "folder": "Food Truck Owner Inside the Dungeon",
+    "cover": "api/komik2/Food Truck Owner Inside the Dungeon/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Food Truck Owner Inside the Dungeon",
+      "folder": "Food Truck Owner Inside the Dungeon",
+      "slug": "food-truck-owner-inside-the-dungeon",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/dungeon-food-truck-owner/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Dropped",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Food Truck Owner Inside the Dungeon/kode/cover.jpg",
+      "cover_url": "api/komik2/Food Truck Owner Inside the Dungeon/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:13:37Z",
+      "added_at": "2026-12-26T10:13:37Z"
+    }
+  },
+  {
+    "title": "One Day, the Male Lead Fell Into Our House",
+    "bucket": "komik2",
+    "folder": "One Day, the Male Lead Fell Into Our House",
+    "cover": "api/komik2/One Day, the Male Lead Fell Into Our House/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "One Day, the Male Lead Fell Into Our House",
+      "folder": "One Day, the Male Lead Fell Into Our House",
+      "slug": "one-day-the-male-lead-fell-into-our-house",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/one-day-the-male-lead-fell-into-our-house/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/One Day, the Male Lead Fell Into Our House/kode/cover.jpg",
+      "cover_url": "api/komik2/One Day, the Male Lead Fell Into Our House/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:09:34Z",
+      "added_at": "2026-12-26T10:09:34Z"
+    }
+  },
+  {
+    "title": "The Time-Limited Villainess Who Makes Medicine",
+    "bucket": "komik2",
+    "folder": "The Time-Limited Villainess Who Makes Medicine",
+    "cover": "api/komik2/The Time-Limited Villainess Who Makes Medicine/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Time-Limited Villainess Who Makes Medicine",
+      "folder": "The Time-Limited Villainess Who Makes Medicine",
+      "slug": "the-time-limited-villainess-who-makes-medicine",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-time-limited-villainess-who-makes-medicine/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Time-Limited Villainess Who Makes Medicine/kode/cover.jpg",
+      "cover_url": "api/komik2/The Time-Limited Villainess Who Makes Medicine/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:08:00Z",
+      "added_at": "2026-12-26T10:08:00Z"
+    }
+  },
+  {
+    "title": "She is the Daughter of the Villainess in a Trashy Melodrama",
+    "bucket": "komik2",
+    "folder": "She is the Daughter of the Villainess in a Trashy Melodrama",
+    "cover": "api/komik2/She is the Daughter of the Villainess in a Trashy Melodrama/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "She is the Daughter of the Villainess in a Trashy Melodrama",
+      "folder": "She is the Daughter of the Villainess in a Trashy Melodrama",
+      "slug": "she-is-the-daughter-of-the-villainess-in-a-trashy-melodrama",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/she-is-the-daughter-of-the-villainess-in-a-ridiculous-novel/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/She is the Daughter of the Villainess in a Trashy Melodrama/kode/cover.jpg",
+      "cover_url": "api/komik2/She is the Daughter of the Villainess in a Trashy Melodrama/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:07:30Z",
+      "added_at": "2026-12-26T10:07:30Z"
+    }
+  },
+  {
+    "title": "The Harvest Mouse Exits the Fairytale Together with Cinderella",
+    "bucket": "komik2",
+    "folder": "The Harvest Mouse Exits the Fairytale Together with Cinderella",
+    "cover": "api/komik2/The Harvest Mouse Exits the Fairytale Together with Cinderella/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Harvest Mouse Exits the Fairytale Together with Cinderella",
+      "folder": "The Harvest Mouse Exits the Fairytale Together with Cinderella",
+      "slug": "the-harvest-mouse-exits-the-fairytale-together-with-cinderella",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/this-field-mouse-has-taken-cinderella/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Harvest Mouse Exits the Fairytale Together with Cinderella/kode/cover.jpg",
+      "cover_url": "api/komik2/The Harvest Mouse Exits the Fairytale Together with Cinderella/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:07:08Z",
+      "added_at": "2026-12-26T10:07:08Z"
+    }
+  },
+  {
+    "title": "I'm the Only Granddaughter of the Strongest Duke",
+    "bucket": "komik2",
+    "folder": "I'm the Only Granddaughter of the Strongest Duke",
+    "cover": "api/komik2/I'm the Only Granddaughter of the Strongest Duke/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I'm the Only Granddaughter of the Strongest Duke",
+      "folder": "I'm the Only Granddaughter of the Strongest Duke",
+      "slug": "im-the-only-granddaughter-of-the-strongest-duke",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/im-the-only-granddaughter-of-the-strongest-duke-2/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I'm the Only Granddaughter of the Strongest Duke/kode/cover.jpg",
+      "cover_url": "api/komik2/I'm the Only Granddaughter of the Strongest Duke/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:06:44Z",
+      "added_at": "2026-12-26T10:06:44Z"
+    }
+  },
+  {
+    "title": "The Baby Sprout Who Bloomed in the Villain Duke's Family",
+    "bucket": "komik2",
+    "folder": "The Baby Sprout Who Bloomed in the Villain Duke's Family",
+    "cover": "api/komik2/The Baby Sprout Who Bloomed in the Villain Duke's Family/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Baby Sprout Who Bloomed in the Villain Duke's Family",
+      "folder": "The Baby Sprout Who Bloomed in the Villain Duke's Family",
+      "slug": "the-baby-sprout-who-bloomed-in-the-villain-dukes-family",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-little-sprout-who-bloomed-in-the-villainous-dukes-family/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Baby Sprout Who Bloomed in the Villain Duke's Family/kode/cover.jpg",
+      "cover_url": "api/komik2/The Baby Sprout Who Bloomed in the Villain Duke's Family/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:05:16Z",
+      "added_at": "2026-12-26T10:05:16Z"
+    }
+  },
+  {
+    "title": "I Adopted the Main Character, and the Genre Changed",
+    "bucket": "komik2",
+    "folder": "I Adopted the Main Character, and the Genre Changed",
+    "cover": "api/komik2/I Adopted the Main Character, and the Genre Changed/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Adopted the Main Character, and the Genre Changed",
+      "folder": "I Adopted the Main Character, and the Genre Changed",
+      "slug": "i-adopted-the-main-character-and-the-genre-changed",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/adopting-the-male-protagonist-changed-the-genre/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Adopted the Main Character, and the Genre Changed/kode/cover.jpg",
+      "cover_url": "api/komik2/I Adopted the Main Character, and the Genre Changed/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:04:57Z",
+      "added_at": "2026-12-26T10:04:57Z"
+    }
+  },
+  {
+    "title": "I Became A Married Man in Another World",
+    "bucket": "komik2",
+    "folder": "I Became A Married Man in Another World",
+    "cover": "api/komik2/I Became A Married Man in Another World/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Became A Married Man in Another World",
+      "folder": "I Became A Married Man in Another World",
+      "slug": "i-became-a-married-man-in-another-world",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-story-of-becoming-a-married-man-in-another-world/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Became A Married Man in Another World/kode/cover.jpg",
+      "cover_url": "api/komik2/I Became A Married Man in Another World/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:03:17Z",
+      "added_at": "2026-12-26T10:03:17Z"
+    }
+  },
+  {
+    "title": "BJ Villainess",
+    "bucket": "komik2",
+    "folder": "BJ Villainess",
+    "cover": "api/komik2/BJ Villainess/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "BJ Villainess",
+      "folder": "BJ Villainess",
+      "slug": "bj-villainess",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/villainess-streamer/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/BJ Villainess/kode/cover.jpg",
+      "cover_url": "api/komik2/BJ Villainess/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T10:00:42Z",
+      "added_at": "2026-12-26T10:00:42Z"
+    }
+  },
+  {
+    "title": "The Great Mage Is the Youngest Daughter of the Swordmaster Family",
+    "bucket": "komik2",
+    "folder": "The Great Mage Is the Youngest Daughter of the Swordmaster Family",
+    "cover": "api/komik2/The Great Mage Is the Youngest Daughter of the Swordmaster Family/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Great Mage Is the Youngest Daughter of the Swordmaster Family",
+      "folder": "The Great Mage Is the Youngest Daughter of the Swordmaster Family",
+      "slug": "the-great-mage-is-the-youngest-daughter-of-the-swordmaster-family",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-youngest-daughter-of-the-great-magician-of-a-famous-swordsmanship-family/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Great Mage Is the Youngest Daughter of the Swordmaster Family/kode/cover.jpg",
+      "cover_url": "api/komik2/The Great Mage Is the Youngest Daughter of the Swordmaster Family/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:59:03Z",
+      "added_at": "2026-12-26T09:59:03Z"
+    }
+  },
+  {
+    "title": "I'm Being Chased By My Husband",
+    "bucket": "komik2",
+    "folder": "I'm Being Chased By My Husband",
+    "cover": "api/komik2/I'm Being Chased By My Husband/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I'm Being Chased By My Husband",
+      "folder": "I'm Being Chased By My Husband",
+      "slug": "im-being-chased-by-my-husband",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/i-am-being-chased-by-my-husband/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I'm Being Chased By My Husband/kode/cover.jpg",
+      "cover_url": "api/komik2/I'm Being Chased By My Husband/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:51:49Z",
+      "added_at": "2026-12-26T09:51:49Z"
+    }
+  },
+  {
+    "title": "Things I Learned After Death",
+    "bucket": "komik2",
+    "folder": "Things I Learned After Death",
+    "cover": "api/komik2/Things I Learned After Death/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Things I Learned After Death",
+      "folder": "Things I Learned After Death",
+      "slug": "things-i-learned-after-death",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/things-i-learned-after-death/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/Things I Learned After Death/kode/cover.jpg",
+      "cover_url": "api/komik2/Things I Learned After Death/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:50:38Z",
+      "added_at": "2026-12-26T09:50:38Z"
+    }
+  },
+  {
+    "title": "I Tamed a Tyrant and Ran Away",
+    "bucket": "komik2",
+    "folder": "I Tamed a Tyrant and Ran Away",
+    "cover": "api/komik2/I Tamed a Tyrant and Ran Away/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Tamed a Tyrant and Ran Away",
+      "folder": "I Tamed a Tyrant and Ran Away",
+      "slug": "i-tamed-a-tyrant-and-ran-away",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/i-tamed-a-tyrant-and-ran-away/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Tamed a Tyrant and Ran Away/kode/cover.jpg",
+      "cover_url": "api/komik2/I Tamed a Tyrant and Ran Away/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:47:47Z",
+      "added_at": "2026-12-26T09:47:47Z"
+    }
+  },
+  {
+    "title": "The Villain Baby Makes a Prophecy",
+    "bucket": "komik2",
+    "folder": "The Villain Baby Makes a Prophecy",
+    "cover": "api/komik2/The Villain Baby Makes a Prophecy/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Villain Baby Makes a Prophecy",
+      "folder": "The Villain Baby Makes a Prophecy",
+      "slug": "the-villain-baby-makes-a-prophecy",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-oracle-of-the-villainous-baby/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/The Villain Baby Makes a Prophecy/kode/cover.jpg",
+      "cover_url": "api/komik2/The Villain Baby Makes a Prophecy/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:46:47Z",
+      "added_at": "2026-12-26T09:46:47Z"
+    }
+  },
+  {
+    "title": "I Became The Wife Of The Monstrous Crown Prince",
+    "bucket": "komik2",
+    "folder": "I Became The Wife Of The Monstrous Crown Prince",
+    "cover": "api/komik2/I Became The Wife Of The Monstrous Crown Prince/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Became The Wife Of The Monstrous Crown Prince",
+      "folder": "I Became The Wife Of The Monstrous Crown Prince",
+      "slug": "i-became-the-wife-of-the-monstrous-crown-prince",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/i-became-the-wife-of-the-monstrous-crown-prince/",
+      "bucket": "komik2",
+      "base": "komik2",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/komik2/I Became The Wife Of The Monstrous Crown Prince/kode/cover.jpg",
+      "cover_url": "api/komik2/I Became The Wife Of The Monstrous Crown Prince/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:41:18Z",
+      "added_at": "2026-12-26T09:41:18Z"
+    }
+  },
+  {
+    "title": "Baby Dragon",
+    "bucket": "Komik1",
+    "folder": "Baby Dragon",
+    "cover": "api/Komik1/Baby Dragon/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Baby Dragon",
+      "folder": "Baby Dragon",
+      "slug": "baby-dragon",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-baby-dragon-only-wants-to-live-alone-with-the-princess/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Baby Dragon/kode/cover.jpg",
+      "cover_url": "api/Komik1/Baby Dragon/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:38:54Z",
+      "added_at": "2026-12-26T09:38:54Z"
+    }
+  },
+  {
+    "title": "Even the Almighty Is a First-Time Dad",
+    "bucket": "Komik1",
+    "folder": "Even the Almighty Is a First-Time Dad",
+    "cover": "api/Komik1/Even the Almighty Is a First-Time Dad/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Even the Almighty Is a First-Time Dad",
+      "folder": "Even the Almighty Is a First-Time Dad",
+      "slug": "even-the-almighty-is-a-first-time-dad",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/even-the-absolute-being-is-a-first-time-dad/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Even the Almighty Is a First-Time Dad/kode/cover.jpg",
+      "cover_url": "api/Komik1/Even the Almighty Is a First-Time Dad/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:37:25Z",
+      "added_at": "2026-12-26T09:37:25Z"
+    }
+  },
+  {
+    "title": "The Troublemaker Daughter of the Grand Duke Wants To Live Alone",
+    "bucket": "Komik1",
+    "folder": "The Troublemaker Daughter of the Grand Duke Wants To Live Alone",
+    "cover": "api/Komik1/The Troublemaker Daughter of the Grand Duke Wants To Live Alone/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Troublemaker Daughter of the Grand Duke Wants To Live Alone",
+      "folder": "The Troublemaker Daughter of the Grand Duke Wants To Live Alone",
+      "slug": "the-troublemaker-daughter-of-the-grand-duke-wants-to-live-alone",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-troublemaker-daughter-of-the-grand-duke-wants-to-live-alone/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Troublemaker Daughter of the Grand Duke Wants To Live Alone/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Troublemaker Daughter of the Grand Duke Wants To Live Alone/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:37:07Z",
+      "added_at": "2026-12-26T09:37:07Z"
+    }
+  },
+  {
+    "title": "I Possessed a Body and Became an Urban Legend",
+    "bucket": "Komik1",
+    "folder": "I Possessed a Body and Became an Urban Legend",
+    "cover": "api/Komik1/I Possessed a Body and Became an Urban Legend/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Possessed a Body and Became an Urban Legend",
+      "folder": "I Possessed a Body and Became an Urban Legend",
+      "slug": "i-possessed-a-body-and-became-an-urban-legend",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/after-transmigrating-i-became-an-urban-legend/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/I Possessed a Body and Became an Urban Legend/kode/cover.jpg",
+      "cover_url": "api/Komik1/I Possessed a Body and Became an Urban Legend/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:31:11Z",
+      "added_at": "2026-12-26T09:31:11Z"
+    }
+  },
+  {
+    "title": "Are You Saying I'm Going to Become the Favorite Daughter-In-Law",
+    "bucket": "Komik1",
+    "folder": "Are You Saying I'm Going to Become the Favorite Daughter-In-Law",
+    "cover": "api/Komik1/Are You Saying I'm Going to Become the Favorite Daughter-In-Law/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Are You Saying I'm Going to Become the Favorite Daughter-In-Law",
+      "folder": "Are You Saying I'm Going to Become the Favorite Daughter-In-Law",
+      "slug": "are-you-saying-im-going-to-become-the-favorite-daughter-in-law",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/are-you-saying-im-going-to-become-the-favorite-daughter-in-law/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Are You Saying I'm Going to Become the Favorite Daughter-In-Law/kode/cover.jpg",
+      "cover_url": "api/Komik1/Are You Saying I'm Going to Become the Favorite Daughter-In-Law/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:30:11Z",
+      "added_at": "2026-12-26T09:30:11Z"
+    }
+  },
+  {
+    "title": "Welcome to Dungeon Hotel",
+    "bucket": "Komik1",
+    "folder": "Welcome to Dungeon Hotel",
+    "cover": "api/Komik1/Welcome to Dungeon Hotel/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Welcome to Dungeon Hotel",
+      "folder": "Welcome to Dungeon Hotel",
+      "slug": "welcome-to-dungeon-hotel",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/welcome-to-dungeon-hotel/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Welcome to Dungeon Hotel/kode/cover.jpg",
+      "cover_url": "api/Komik1/Welcome to Dungeon Hotel/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:27:24Z",
+      "added_at": "2026-12-26T09:27:24Z"
+    }
+  },
+  {
+    "title": "24 Hours Resurrection of the Villainess",
+    "bucket": "Komik1",
+    "folder": "24 Hours Resurrection of the Villainess",
+    "cover": "api/Komik1/24 Hours Resurrection of the Villainess/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "24 Hours Resurrection of the Villainess",
+      "folder": "24 Hours Resurrection of the Villainess",
+      "slug": "24-hours-resurrection-of-the-villainess",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/24-hours-resurrection-of-the-villainess/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/24 Hours Resurrection of the Villainess/kode/cover.jpg",
+      "cover_url": "api/Komik1/24 Hours Resurrection of the Villainess/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:25:51Z",
+      "added_at": "2026-12-26T09:25:51Z"
+    }
+  },
+  {
+    "title": "Who Made Me a Princess",
+    "bucket": "Komik1",
+    "folder": "Who Made Me a Princess",
+    "cover": "api/Komik1/Who Made Me a Princess/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Who Made Me a Princess",
+      "folder": "Who Made Me a Princess",
+      "slug": "who-made-me-a-princess",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/who-made-me-a-princess/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Who Made Me a Princess/kode/cover.jpg",
+      "cover_url": "api/Komik1/Who Made Me a Princess/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:25:10Z",
+      "added_at": "2026-12-26T09:25:10Z"
+    }
+  },
+  {
+    "title": "Starting The Villainess Life With 0 Gold",
+    "bucket": "Komik1",
+    "folder": "Starting The Villainess Life With 0 Gold",
+    "cover": "api/Komik1/Starting The Villainess Life With 0 Gold/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Starting The Villainess Life With 0 Gold",
+      "folder": "Starting The Villainess Life With 0 Gold",
+      "slug": "starting-the-villainess-life-with-0-gold",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/starting-the-villainess-life-with-0-gold/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Starting The Villainess Life With 0 Gold/kode/cover.jpg",
+      "cover_url": "api/Komik1/Starting The Villainess Life With 0 Gold/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:20:54Z",
+      "added_at": "2026-12-26T09:20:54Z"
+    }
+  },
+  {
+    "title": "Lady Baby",
+    "bucket": "Komik1",
+    "folder": "Lady Baby",
+    "cover": "api/Komik1/Lady Baby/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Lady Baby",
+      "folder": "Lady Baby",
+      "slug": "lady-baby",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/lady-baby/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Lady Baby/kode/cover.jpg",
+      "cover_url": "api/Komik1/Lady Baby/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:20:26Z",
+      "added_at": "2026-12-26T09:20:26Z"
+    }
+  },
+  {
+    "title": "Do You Repay The Kindness I Raised You With Your Obsession",
+    "bucket": "Komik1",
+    "folder": "Do You Repay The Kindness I Raised You With Your Obsession",
+    "cover": "api/Komik1/Do You Repay The Kindness I Raised You With Your Obsession/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Do You Repay The Kindness I Raised You With Your Obsession",
+      "folder": "Do You Repay The Kindness I Raised You With Your Obsession",
+      "slug": "do-you-repay-the-kindness-i-raised-you-with-your-obsession",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/how-can-you-pay-back-the-kindness-i-raised-with-obsession/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Do You Repay The Kindness I Raised You With Your Obsession/kode/cover.jpg",
+      "cover_url": "api/Komik1/Do You Repay The Kindness I Raised You With Your Obsession/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:17:32Z",
+      "added_at": "2026-12-26T09:17:32Z"
+    }
+  },
+  {
+    "title": "Housekeeper in a dungeon",
+    "bucket": "Komik1",
+    "folder": "Housekeeper in a dungeon",
+    "cover": "api/Komik1/Housekeeper in a dungeon/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Housekeeper in a dungeon",
+      "folder": "Housekeeper in a dungeon",
+      "slug": "housekeeper-in-a-dungeon",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-housekeeper-of-the-dungeon/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Housekeeper in a dungeon/kode/cover.jpg",
+      "cover_url": "api/Komik1/Housekeeper in a dungeon/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:14:27Z",
+      "added_at": "2026-12-26T09:14:27Z"
+    }
+  },
+  {
+    "title": "The Wicked Little Princess",
+    "bucket": "Komik1",
+    "folder": "The Wicked Little Princess",
+    "cover": "api/Komik1/The Wicked Little Princess/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Wicked Little Princess",
+      "folder": "The Wicked Little Princess",
+      "slug": "the-wicked-little-princess",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-wicked-little-princess/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Wicked Little Princess/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Wicked Little Princess/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:14:11Z",
+      "added_at": "2026-12-26T09:14:11Z"
+    }
+  },
+  {
+    "title": "Do All Mothers in Childcare Novels have to Die",
+    "bucket": "Komik1",
+    "folder": "Do All Mothers in Childcare Novels have to Die",
+    "cover": "api/Komik1/Do All Mothers in Childcare Novels have to Die/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Do All Mothers in Childcare Novels have to Die",
+      "folder": "Do All Mothers in Childcare Novels have to Die",
+      "slug": "do-all-mothers-in-childcare-novels-have-to-die",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/do-all-mothers-in-childcare-novels-have-to-die/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Do All Mothers in Childcare Novels have to Die/kode/cover.jpg",
+      "cover_url": "api/Komik1/Do All Mothers in Childcare Novels have to Die/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T09:06:33Z",
+      "added_at": "2026-12-26T09:06:33Z"
+    }
+  },
+  {
+    "title": "I'm the Youngest Daughter of the Snake Family",
+    "bucket": "Komik1",
+    "folder": "I'm the Youngest Daughter of the Snake Family",
+    "cover": "api/Komik1/I'm the Youngest Daughter of the Snake Family/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I'm the Youngest Daughter of the Snake Family",
+      "folder": "I'm the Youngest Daughter of the Snake Family",
+      "slug": "im-the-youngest-daughter-of-the-snake-family",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-youngest-daughter-of-the-snake-family/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/I'm the Youngest Daughter of the Snake Family/kode/cover.jpg",
+      "cover_url": "api/Komik1/I'm the Youngest Daughter of the Snake Family/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:50:06Z",
+      "added_at": "2026-12-26T08:50:06Z"
+    }
+  },
+  {
+    "title": "My Life as an Internet Novel",
+    "bucket": "Komik1",
+    "folder": "My Life as an Internet Novel",
+    "cover": "api/Komik1/My Life as an Internet Novel/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "My Life as an Internet Novel",
+      "folder": "My Life as an Internet Novel",
+      "slug": "my-life-as-an-internet-novel",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/my-life-as-an-internet-novel/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/My Life as an Internet Novel/kode/cover.jpg",
+      "cover_url": "api/Komik1/My Life as an Internet Novel/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:48:43Z",
+      "added_at": "2026-12-26T08:48:43Z"
+    }
+  },
+  {
+    "title": "I Will Become the Ex-Wife of the Beast",
+    "bucket": "Komik1",
+    "folder": "I Will Become the Ex-Wife of the Beast",
+    "cover": "api/Komik1/I Will Become the Ex-Wife of the Beast/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Will Become the Ex-Wife of the Beast",
+      "folder": "I Will Become the Ex-Wife of the Beast",
+      "slug": "i-will-become-the-ex-wife-of-the-beast",
+      "source": "komiku",
+      "source_url": "https://komiku.org/manga/i-will-become-the-ex-wife-of-the-beast/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/I Will Become the Ex-Wife of the Beast/kode/cover.jpg",
+      "cover_url": "api/Komik1/I Will Become the Ex-Wife of the Beast/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:47:48Z",
+      "added_at": "2026-12-26T08:47:48Z"
+    }
+  },
+  {
+    "title": "I Reincarnated as the Daughter of a Runaway Sub Heroine",
+    "bucket": "Komik1",
+    "folder": "I Reincarnated as the Daughter of a Runaway Sub Heroine",
+    "cover": "api/Komik1/I Reincarnated as the Daughter of a Runaway Sub Heroine/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Reincarnated as the Daughter of a Runaway Sub Heroine",
+      "folder": "I Reincarnated as the Daughter of a Runaway Sub Heroine",
+      "slug": "i-reincarnated-as-the-daughter-of-a-runaway-sub-heroine",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/i-became-the-daughter-of-the-runaway-second-female-lead/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/I Reincarnated as the Daughter of a Runaway Sub Heroine/kode/cover.jpg",
+      "cover_url": "api/Komik1/I Reincarnated as the Daughter of a Runaway Sub Heroine/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:47:21Z",
+      "added_at": "2026-12-26T08:47:21Z"
+    }
+  },
+  {
+    "title": "I Am the Real One",
+    "bucket": "Komik1",
+    "folder": "I Am the Real One",
+    "cover": "api/Komik1/I Am the Real One/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Am the Real One",
+      "folder": "I Am the Real One",
+      "slug": "i-am-the-real-one",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/actually-i-was-the-real-one/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/I Am the Real One/kode/cover.jpg",
+      "cover_url": "api/Komik1/I Am the Real One/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:44:41Z",
+      "added_at": "2026-12-26T08:44:41Z"
+    }
+  },
+  {
+    "title": "The Snow Leopard Baby of the Black Leopard Family",
+    "bucket": "Komik1",
+    "folder": "The Snow Leopard Baby of the Black Leopard Family",
+    "cover": "api/Komik1/The Snow Leopard Baby of the Black Leopard Family/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Snow Leopard Baby of the Black Leopard Family",
+      "folder": "The Snow Leopard Baby of the Black Leopard Family",
+      "slug": "the-snow-leopard-baby-of-the-black-leopard-family",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-snow-leopard-baby-of-the-black-leopard-family/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Hiatus",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Snow Leopard Baby of the Black Leopard Family/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Snow Leopard Baby of the Black Leopard Family/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:40:25Z",
+      "added_at": "2026-12-26T08:40:25Z"
+    }
+  },
+  {
+    "title": "Sigrid",
+    "bucket": "Komik1",
+    "folder": "Sigrid",
+    "cover": "api/Komik1/Sigrid/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Sigrid",
+      "folder": "Sigrid",
+      "slug": "sigrid",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/sigrid/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Sigrid/kode/cover.jpg",
+      "cover_url": "api/Komik1/Sigrid/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:37:48Z",
+      "added_at": "2026-12-26T08:37:48Z"
+    }
+  },
+  {
+    "title": "The Saintess Became the Northern Grand Duke's Daughter",
+    "bucket": "Komik1",
+    "folder": "The Saintess Became the Northern Grand Duke's Daughter",
+    "cover": "api/Komik1/The Saintess Became the Northern Grand Duke's Daughter/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Saintess Became the Northern Grand Duke's Daughter",
+      "folder": "The Saintess Became the Northern Grand Duke's Daughter",
+      "slug": "the-saintess-became-the-northern-grand-dukes-daughter",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-saintess-became-the-northern-grand-dukes-daughter/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/The Saintess Became the Northern Grand Duke's Daughter/kode/cover.jpg",
+      "cover_url": "api/Komik1/The Saintess Became the Northern Grand Duke's Daughter/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:35:44Z",
+      "added_at": "2026-12-26T08:35:44Z"
+    }
+  },
+  {
+    "title": "Youngest Princess",
+    "bucket": "Komik1",
+    "folder": "Youngest Princess",
+    "cover": "api/Komik1/Youngest Princess/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Youngest Princess",
+      "folder": "Youngest Princess",
+      "slug": "youngest-princess",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/everyone-was-obsessed-with-me-after-i-became-the-youngest-princess-favorite/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Youngest Princess/kode/cover.jpg",
+      "cover_url": "api/Komik1/Youngest Princess/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:35:23Z",
+      "added_at": "2026-12-26T08:35:23Z"
+    }
+  },
+  {
+    "title": "Doctor Resignation",
+    "bucket": "Komik1",
+    "folder": "Doctor Resignation",
+    "cover": "api/Komik1/Doctor Resignation/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Doctor Resignation",
+      "folder": "Doctor Resignation",
+      "slug": "doctor-resignation",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/the-doctor-is-out/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/Doctor Resignation/kode/cover.jpg",
+      "cover_url": "api/Komik1/Doctor Resignation/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:33:49Z",
+      "added_at": "2026-12-26T08:33:49Z"
+    }
+  },
+  {
+    "title": "It's a Cat, Adopted By a Wolf Family",
+    "bucket": "Komik1",
+    "folder": "It's a Cat, Adopted By a Wolf Family",
+    "cover": "api/Komik1/It's a Cat, Adopted By a Wolf Family/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "It's a Cat, Adopted By a Wolf Family",
+      "folder": "It's a Cat, Adopted By a Wolf Family",
+      "slug": "its-a-cat-adopted-by-a-wolf-family",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/its-a-cat-adopted-by-a-wolf-family/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/It's a Cat, Adopted By a Wolf Family/kode/cover.jpg",
+      "cover_url": "api/Komik1/It's a Cat, Adopted By a Wolf Family/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:27:35Z",
+      "added_at": "2026-12-26T08:27:35Z"
+    }
+  },
+  {
+    "title": "I'm Being Raised by Villains",
+    "bucket": "Komik1",
+    "folder": "I'm Being Raised by Villains",
+    "cover": "api/Komik1/I'm Being Raised by Villains/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I'm Being Raised by Villains",
+      "folder": "I'm Being Raised by Villains",
+      "slug": "im-being-raised-by-villains",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/im-being-raised-by-villains/",
+      "bucket": "Komik1",
+      "base": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "status": "Completed",
+      "genres": [],
+      "total_chapters": 0,
+      "cover": "api/Komik1/I'm Being Raised by Villains/kode/cover.jpg",
+      "cover_url": "api/Komik1/I'm Being Raised by Villains/kode/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:26:05Z",
+      "added_at": "2026-12-26T08:26:05Z"
+    }
+  },
+  {
+    "title": "Looking for the Villainess’s Contract Husband",
+    "bucket": "komik",
+    "folder": "Looking for the Villainess’s Contract Husband",
+    "cover": "api/komik/Looking for the Villainess’s Contract Husband/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "a038e647-00f8-43bd-8558-4cd562cbde62",
+      "title": "Looking for the Villainess’s Contract Husband",
+      "folder": "Looking for the Villainess’s Contract Husband",
+      "cover": "api/komik/Looking for the Villainess’s Contract Husband/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "looking-for-the-villainesss-contract-husband",
+      "source_url": "https://komiku.org/manga/looking-for-the-villainesss-contract-husband/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/Looking for the Villainess’s Contract Husband/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:21:09Z"
+    }
+  },
+  {
+    "title": "I Stole the Trash Crown Prince’s First Night",
+    "bucket": "komik",
+    "folder": "I Stole the Trash Crown Prince’s First Night",
+    "cover": "api/komik/I Stole the Trash Crown Prince’s First Night/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "I Stole the Trash Crown Prince’s First Night",
+      "folder": "I Stole the Trash Crown Prince’s First Night",
+      "source": "kiryuu",
+      "manga_id": "dc4e01c6-c1ac-49bf-9515-9829a59f7783",
+      "cover": "api/komik/I Stole the Trash Crown Prince’s First Night/Label/cover.jpg",
+      "total_chapters": 0,
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "country_id": "KR",
+      "rating": "7",
+      "kind": "Comic",
+      "slug": "i-stole-the-trash-crown-princes-first-night",
+      "source_url": "https://v8.kiryuu.to/manga/i-stole-the-trash-crown-princes-first-night/",
+      "status": "Ongoing",
+      "genres": [],
+      "cover_url": "api/komik/I Stole the Trash Crown Prince’s First Night/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:19:56Z"
+    }
+  },
+  {
+    "title": "Marriage with a Suspiciously Demure Husband",
+    "bucket": "komik",
+    "folder": "Marriage with a Suspiciously Demure Husband",
+    "cover": "api/komik/Marriage with a Suspiciously Demure Husband/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "f33095cb-4bae-42f3-bad0-a80106f2962b",
+      "title": "Marriage with a Suspiciously Demure Husband",
+      "folder": "Marriage with a Suspiciously Demure Husband",
+      "cover": "api/komik/Marriage with a Suspiciously Demure Husband/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "komiku",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "latest_chapter": 39,
+      "updated_at": "2026-12-26T08:19:48Z",
+      "slug": "marriage-with-a-suspiciously-demure-husband",
+      "source_url": "https://komiku.org/manga/marriage-with-a-suspiciously-demure-husband/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/Marriage with a Suspiciously Demure Husband/Label/cover.jpg",
+      "is_new": true
+    }
+  },
+  {
+    "title": "After Resignation, I Refuse the Obsession from the Male Leads",
+    "bucket": "komik",
+    "folder": "After Resignation, I Refuse the Obsession from the Male Leads",
+    "cover": "api/komik/After Resignation, I Refuse the Obsession from the Male Leads/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "After Resignation, I Refuse the Obsession from the Male Leads",
+      "folder": "After Resignation, I Refuse the Obsession from the Male Leads",
+      "source": "kiryuu",
+      "manga_id": "4f10dbdf-9b10-4eaf-b42c-d3a34f8f5d9d",
+      "cover": "api/komik/After Resignation, I Refuse the Obsession from the Male Leads/Label/cover.jpg",
+      "total_chapters": 0,
+      "status": "Ongoing",
+      "type": "Manhwa",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "Kode",
+      "country_id": "KR",
+      "rating": "7",
+      "kind": "Comic",
+      "genres": [
+        "romance",
+        "fantasy",
+        "isekai",
+        "shoujo"
+      ],
+      "slug": "after-resignation-i-refuse-the-obsession-from-the-male-leads",
+      "source_url": "https://v8.kiryuu.to/manga/after-resignation-i-refuse-the-obsession-from-the-male-leads/",
+      "cover_url": "api/komik/After Resignation, I Refuse the Obsession from the Male Leads/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:19:13Z"
+    }
+  },
+  {
+    "title": "The Veteran Healer Is Overpowered",
+    "bucket": "Komik1",
+    "folder": "The Veteran Healer Is Overpowered",
+    "cover": "api/komik/The Veteran Healer Is Overpowered/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Veteran Healer Is Overpowered",
+      "folder": "The Veteran Healer Is Overpowered",
+      "source": "komiku",
+      "manga_id": "ffef40e5-5866-454b-b7bf-8af641c50b3e",
+      "cover": "api/komik/The Veteran Healer Is Overpowered/Label/cover.jpg",
+      "total_chapters": 0,
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "Kode",
+      "country_id": "KR",
+      "rating": "7.5",
+      "kind": "Comic",
+      "genres": [
+        "action",
+        "fantasy",
+        "drama",
+        "shounen"
+      ],
+      "slug": "the-veteran-healer-is-overpowered",
+      "source_url": "https://komiku.org/manga/the-veteran-healer-is-overpowered/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/The Veteran Healer Is Overpowered/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:19:02Z"
+    }
+  },
+  {
+    "title": "The Little Daughter-In-Law Is Doing Everything!",
+    "bucket": "Komik1",
+    "folder": "The Little Daughter-In-Law Is Doing Everything!",
+    "cover": "api/Komik1/The Little Daughter-In-Law Is Doing Everything!/kode/cover.webp",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Little Daughter-In-Law Is Doing Everything!",
+      "folder": "The Little Daughter-In-Law Is Doing Everything!",
+      "cover": "api/Komik1/The Little Daughter-In-Law Is Doing Everything!/kode/cover.webp",
+      "total_chapters": 0,
+      "source": "komiku",
+      "updated_at": "2026-12-26T08:18:56Z",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "slug": "the-little-daughter-in-law-is-doing-everything-comic",
+      "source_url": "https://komiku.org/manga/the-little-daughter-in-law-is-doing-everything/",
+      "kind": "Comic",
+      "status": "Ongoing",
+      "genres": [],
+      "cover_url": "https://images.komiknesia.biz.id/komiku/upload5/the-little-daughter-in-law-is-doing/17/2026-12-06/1_part1.webp",
+      "is_new": true
+    }
+  },
+  {
+    "title": "How to Survive as the Daughter of the Emperor Who Killed Me",
+    "bucket": "komik",
+    "folder": "How to Survive as the Daughter of the Emperor Who Killed Me",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1786720598519_2ezw94.webp",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "870f2c58-ba84-4c81-9d21-71103ad66102",
+      "title": "How to Survive as the Daughter of the Emperor Who Killed Me",
+      "folder": "How to Survive as the Daughter of the Emperor Who Killed Me",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1786720598519_2ezw94.webp",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "komik",
+      "bucket": "komik",
+      "latest_chapter": 49,
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "how-to-survive-as-the-daughter-of-the-emperor-who-killed-me",
+      "source_url": "https://v8.kiryuu.to/manga/how-to-survive-as-the-daughter-of-the-emperor-who-killed-me/",
+      "status": "Ongoing",
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1786720598519_2ezw94.webp",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:18:42Z"
+    }
+  },
+  {
+    "title": "My Favorite Idol Is Protected by the Strongest Fiancé",
+    "bucket": "komik",
+    "folder": "My Favorite Idol Is Protected by the Strongest Fiancé",
+    "cover": "api/komik/My Favorite Idol Is Protected by the Strongest Fiancé/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "564017f5-1ca3-4270-b8ce-29652a7ed003",
+      "title": "My Favorite Idol Is Protected by the Strongest Fiancé",
+      "folder": "My Favorite Idol Is Protected by the Strongest Fiancé",
+      "cover": "api/komik/My Favorite Idol Is Protected by the Strongest Fiancé/Label/cover.jpg",
+      "country_id": "JP",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "my-favorite-idol-is-protected-by-the-strongest-fiance",
+      "source_url": "https://v8.kiryuu.to/manga/my-favorite-idol-is-protected-by-the-strongest-fiance/",
+      "status": "Dropped",
+      "cover_url": "api/komik/My Favorite Idol Is Protected by the Strongest Fiancé/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:18:36Z"
+    }
+  },
+  {
+    "title": "Your Highness, Why Do You Dote on Me So Much",
+    "bucket": "Komik1",
+    "folder": "Your Highness, Why Do You Dote on Me So Much",
+    "cover": "api/komik/Your Highness, Why Do You Dote on Me So Much/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "9dad7acf-dae6-44f9-8e34-1257d76a66bf",
+      "title": "Your Highness, Why Do You Dote on Me So Much",
+      "folder": "Your Highness, Why Do You Dote on Me So Much",
+      "cover": "api/komik/Your Highness, Why Do You Dote on Me So Much/Label/cover.jpg",
+      "country_id": "JP",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "your-highness-why-do-you-dote-on-me-so-much",
+      "source_url": "https://v8.kiryuu.to/manga/your-highness-why-do-you-dote-on-me-so-much/",
+      "status": "Dropped",
+      "cover_url": "api/komik/Your Highness, Why Do You Dote on Me So Much/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:18:29Z"
+    }
+  },
+  {
+    "title": "Please Help Princess Deokhye",
+    "bucket": "komik",
+    "folder": "Please Help Princess Deokhye",
+    "cover": "api/komik/Please Help Princess Deokhye/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "06dfa569-1ae5-4baf-a546-74aba42e0812",
+      "title": "Please Help Princess Deokhye",
+      "folder": "Please Help Princess Deokhye",
+      "cover": "api/komik/Please Help Princess Deokhye/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "please-help-princess-deokhye",
+      "source_url": "https://v8.kiryuu.to/manga/please-help-princess-deokhye/",
+      "status": "Dropped",
+      "cover_url": "api/komik/Please Help Princess Deokhye/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:17:54Z"
+    }
+  },
+  {
+    "title": "The Villainess Gets Her Sponsorship",
+    "bucket": "Komik1",
+    "folder": "The Villainess Gets Her Sponsorship",
+    "cover": "api/komik/The Villainess Gets Her Sponsorship/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "The Villainess Gets Her Sponsorship",
+      "folder": "The Villainess Gets Her Sponsorship",
+      "source": "kiryuu",
+      "manga_id": "30a40b3f-b7ca-4244-a43f-2661c2d58a86",
+      "cover": "api/komik/The Villainess Gets Her Sponsorship/Label/cover.jpg",
+      "total_chapters": 0,
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "Kode",
+      "country_id": "KR",
+      "rating": "7",
+      "kind": "Comic",
+      "genres": [
+        "romance",
+        "fantasy",
+        "isekai",
+        "shoujo"
+      ],
+      "slug": "the-villainess-gets-her-sponsorship",
+      "source_url": "https://v8.kiryuu.to/manga/the-villainess-gets-her-sponsorship/",
+      "status": "Hiatus",
+      "cover_url": "api/komik/The Villainess Gets Her Sponsorship/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:17:40Z"
+    }
+  },
+  {
+    "title": "Mightiest Melee Magician",
+    "bucket": "komik",
+    "folder": "Mightiest Melee Magician",
+    "cover": "api/komik/Mightiest Melee Magician/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Mightiest Melee Magician",
+      "folder": "Mightiest Melee Magician",
+      "source": "kiryuu",
+      "manga_id": "e7d7cfe9-6527-40d3-968e-efcb7a36634c",
+      "cover": "api/komik/Mightiest Melee Magician/Label/cover.jpg",
+      "total_chapters": 0,
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "Kode",
+      "country_id": "KR",
+      "rating": "7",
+      "kind": "Comic",
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "slug": "mightiest-melee-magician",
+      "source_url": "https://v8.kiryuu.to/manga/mightiest-melee-magician/",
+      "status": "Completed",
+      "cover_url": "api/komik/Mightiest Melee Magician/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:17:07Z"
+    }
+  },
+  {
+    "title": "Obsessive Love Kills the Saintess Twice",
+    "bucket": "komik",
+    "folder": "Obsessive Love Kills the Saintess Twice",
+    "cover": "api/komik/Obsessive Love Kills the Saintess Twice/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "95854e71-395e-46c7-bf25-8355aaf3ba11",
+      "title": "Obsessive Love Kills the Saintess Twice",
+      "folder": "Obsessive Love Kills the Saintess Twice",
+      "cover": "api/komik/Obsessive Love Kills the Saintess Twice/Label/cover.jpg",
+      "country_id": "JP",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "obsessive-love-kills-the-saintess-twice",
+      "source_url": "https://v8.kiryuu.to/manga/obsessive-love-kills-the-saintess-twice/",
+      "status": "Completed",
+      "cover_url": "api/komik/Obsessive Love Kills the Saintess Twice/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:16:46Z"
+    }
+  },
+  {
+    "title": "The Beloved Incompetent Stepmom",
+    "bucket": "Komik1",
+    "folder": "The Beloved Incompetent Stepmom",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1782556378358_qwbe03.webp",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "e6675410-75e9-4ea8-a805-033573c05cdc",
+      "title": "The Beloved Incompetent Stepmom",
+      "folder": "The Beloved Incompetent Stepmom",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1782556378358_qwbe03.webp",
+      "country_id": "JP",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "latest_chapter": 72,
+      "slug": "the-beloved-incompetent-stepmom",
+      "source_url": "https://v8.kiryuu.to/manga/the-beloved-incompetent-stepmom/",
+      "status": "Ongoing",
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1782556378358_qwbe03.webp",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:16:35Z"
+    }
+  },
+  {
+    "title": "Abandoned, Is It Really Okay to Be Loved This Much",
+    "bucket": "komik",
+    "folder": "Abandoned, Is It Really Okay to Be Loved This Much",
+    "cover": "api/komik/Abandoned, Is It Really Okay to Be Loved This Much/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "a2b3340e-201d-4167-965d-9d0eac8135ed",
+      "title": "Abandoned, Is It Really Okay to Be Loved This Much",
+      "folder": "Abandoned, Is It Really Okay to Be Loved This Much",
+      "cover": "api/komik/Abandoned, Is It Really Okay to Be Loved This Much/Label/cover.jpg",
+      "country_id": "JP",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "latest_chapter": 17,
+      "slug": "abandoned-is-it-really-okay-to-be-loved-this-much",
+      "source_url": "https://v8.kiryuu.to/manga/abandoned-is-it-really-okay-to-be-loved-this-much/",
+      "status": "Hiatus",
+      "cover_url": "api/komik/Abandoned, Is It Really Okay to Be Loved This Much/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:16:12Z"
+    }
+  },
+  {
+    "title": "A Word from Violet",
+    "bucket": "komik",
+    "folder": "A Word from Violet",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1781074181463_0y0xa0.webp",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "f5b6cbe9-d397-46a2-86bf-ad42c562d01a",
+      "title": "A Word from Violet",
+      "folder": "A Word from Violet",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1781074181463_0y0xa0.webp",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "a-word-from-violet",
+      "source_url": "https://v8.kiryuu.to/manga/a-word-from-violet/",
+      "status": "Hiatus",
+      "cover_url": "api/komik/A Word from Violet/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:16:03Z",
+      "latest_chapter": 15
+    }
+  },
+  {
+    "title": "A Villain Consumed by Desire",
+    "bucket": "komik",
+    "folder": "A Villain Consumed by Desire",
+    "cover": "api/komik/A Villain Consumed by Desire/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "ca10ba24-c2c5-47d4-857b-73f02e811b87",
+      "title": "A Villain Consumed by Desire",
+      "folder": "A Villain Consumed by Desire",
+      "cover": "api/komik/A Villain Consumed by Desire/Label/cover.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "komik",
+      "bucket": "komik",
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "a-villain-consumed-by-desire",
+      "source_url": "https://v8.kiryuu.to/manga/a-villain-consumed-by-desire/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/A Villain Consumed by Desire/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:15:30Z"
+    }
+  },
+  {
+    "title": "Became a Family with the Four Duke Brothers",
+    "bucket": "komik",
+    "folder": "Became a Family with the Four Duke Brothers",
+    "cover": "api/komik/Became a Family with the Four Duke Brothers/Label/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "119b16dc-3600-4902-94c3-835a81a2bf25",
+      "title": "Became a Family with the Four Duke Brothers",
+      "folder": "Became a Family with the Four Duke Brothers",
+      "cover": "api/komik/Became a Family with the Four Duke Brothers/Label/cover.jpg",
+      "country_id": "JP",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "komik",
+      "bucket": "komik",
+      "latest_chapter": 20,
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "became-a-family-with-the-four-duke-brothers",
+      "source_url": "https://v8.kiryuu.to/manga/became-a-family-with-the-four-duke-brothers/",
+      "status": "Ongoing",
+      "cover_url": "api/komik/Became a Family with the Four Duke Brothers/Label/cover.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:15:20Z"
+    }
+  },
+  {
+    "title": "My Sister Is the Main Character",
+    "bucket": "komik",
+    "folder": "My Sister Is the Main Character",
+    "cover": "https://cdn.shinigami.gg/assets/cover/banner_1784710500680_g9trh5.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "fe3c0dfb-3951-4942-8b72-de04fe7ade63",
+      "title": "My Sister Is the Main Character",
+      "folder": "My Sister Is the Main Character",
+      "cover": "https://cdn.shinigami.gg/assets/cover/banner_1784710500680_g9trh5.jpg",
+      "country_id": "KR",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "kiryuu",
+      "base": "komik",
+      "bucket": "komik",
+      "latest_chapter": 34,
+      "kode_dir": "kode",
+      "kind": "Comic",
+      "slug": "my-sister-is-the-main-character",
+      "source_url": "https://v8.kiryuu.to/manga/my-sister-is-the-main-character/",
+      "status": "Completed",
+      "cover_url": "https://cdn.shinigami.gg/assets/cover/banner_1784710500680_g9trh5.jpg",
+      "is_new": true,
+      "updated_at": "2026-12-26T08:14:35Z"
+    }
+  },
+  {
+    "title": "Dreaming Freedom",
+    "bucket": "komik",
+    "folder": "Dreaming Freedom",
+    "cover": "api/komik/Dreaming Freedom/kode/cover.jpg",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "title": "Dreaming Freedom",
+      "folder": "Dreaming Freedom",
+      "slug": "dreaming-freedom",
+      "source": "kiryuu",
+      "source_url": "https://v8.kiryuu.to/manga/dreaming-freedom/",
+      "bucket": "komik",
+      "base": "komik",
+      "kode_dir": "kode",
+      "country_id": "KR",
+      "kind": "Comic",
+      "total_chapters": 0,
+      "cover": "api/komik/Dreaming Freedom/kode/cover.jpg",
+      "cover_url": "api/komik/Dreaming Freedom/kode/cover.jpg",
+      "is_new": true,
+      "status": "Completed",
+      "genres": [],
+      "updated_at": "2026-12-26T08:14:09Z"
+    }
+  },
+  {
+    "title": "The Eight Empresses Betrayed Me, Only to Deeply Regret It After Being Reborn",
+    "bucket": "Komik1",
+    "folder": "The Eight Empresses Betrayed Me, Only to Deeply Regret It After Being Reborn",
+    "cover": "https://images.komiknesia.biz.id/komiku/upload5/the-eight-empresses-betrayed-me-onl/50/2026-12-08/1.webp",
+    "webtoon": {
+      "found": false,
+      "url": null,
+      "matched_title": null
+    },
+    "entry_chapters_cleared": {
+      "manga_id": "38e76ae6-5cbf-4f97-ba8f-508f1e5507bb",
+      "title": "The Eight Empresses Betrayed Me, Only to Deeply Regret It After Being Reborn",
+      "folder": "The Eight Empresses Betrayed Me, Only to Deeply Regret It After Being Reborn",
+      "cover": "https://images.komiknesia.biz.id/komiku/upload5/the-eight-empresses-betrayed-me-onl/50/2026-12-08/1.webp",
+      "country_id": "CN",
+      "genres": [
+        "thriller",
+        "romance"
+      ],
+      "rating": "7",
+      "total_chapters": 0,
+      "source": "shinigami",
+      "base": "Komik1",
+      "bucket": "Komik1",
+      "kode_dir": "kode",
+      "latest_chapter": 54,
+      "updated_at": "2026-12-26T06:08:48Z"
+    }
+  }
+]
