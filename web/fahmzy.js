@@ -793,7 +793,7 @@ function fzRenderFrameOverlay(container, frameObj) {
       });
       try {
         var _ext530 = window.__FAHMZY_CATALOG_ITEMS || window.ALL_SERIES;
-        if (Array.isArray(_ext530) && _ext530.length > S.series.length) {
+        /* FAHMZY_BLOCK_EXT_OVERWRITE_V1 */ if (false && Array.isArray(_ext530) && _ext530.length > S.series.length) {
           S.series = _ext530.map(norm).filter(function (x) { return x && x.title && !/shinigami\s*rank/i.test(x.title); });
         }
       } catch (e) {}
@@ -1524,7 +1524,7 @@ function card(s, i) {
   function pageHome() {
       try {
         var _extList = window.__FAHMZY_CATALOG_ITEMS || window.ALL_SERIES;
-        if (Array.isArray(_extList) && _extList.length > (S.series || []).length) {
+        /* FAHMZY_BLOCK_EXT_OVERWRITE_V1 */ if (false && Array.isArray(_extList) && _extList.length > (S.series || []).length) {
           S.series = _extList.map(norm).filter(function (x) { return x && x.title && !/shinigami\s*rank/i.test(x.title); });
         }
       } catch (e) {}
