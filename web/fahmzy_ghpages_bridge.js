@@ -580,7 +580,8 @@
       if (!isReset && (!pass || pass.length < 6)) {
         return jsonResponse({ ok: false, error: "Password minimal 6 karakter." }, 400);
       }
-      if (!cfToken) {
+      var hasTsKey = Boolean(((window.FAHMZY_AUTH_CONFIG || {}).turnstileSiteKey || "").trim());
+      if (hasTsKey && !cfToken) {
         return jsonResponse({ ok: false, error: "Centang verifikasi keamanan Cloudflare terlebih dahulu." }, 400);
       }
       var prevOtp = null;
@@ -678,12 +679,12 @@
       if (sbEnabled() && pend.srv) {
         var made = await sbUpsertUser(usrNew, pend.srv);
         if (!made || made._sbNetwork) {
-          return jsonResponse({ ok: false, error: (made && made.error) || "Server akun tidak merespons. Coba lagi sebentar." }, 502);
-        }
-        if (!made.ok) {
+          console.warn("Supabase down, fallback simpan akun lokal di perangkat.");
+        } else if (!made.ok) {
           return jsonResponse({ ok: false, error: made.error || "Gagal menyimpan akun ke database." }, made.status || 409);
+        } else {
+          usrNew = made.user;
         }
-        usrNew = made.user;
       }
       localStorage.removeItem(otpStateKey);
       saveAccount(usrNew, pend.pw);
