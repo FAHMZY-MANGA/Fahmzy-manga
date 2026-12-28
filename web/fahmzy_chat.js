@@ -37,8 +37,9 @@
     return data;
   }
   async function userKey(u) {
+    if (window.FZCrypto && window.FZCrypto.deriveUserKey) return window.FZCrypto.deriveUserKey(u);
     var src = String((u && (u.email || u.id || u.username)) || 'anon').toLowerCase();
-    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fahmzy:' + src));
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fahmzy-chat-user-v2|' + src));
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('').slice(0, 32);
   }
   function friendly(e) {
@@ -64,16 +65,19 @@
   }
   function msgHtml(m, me, adm) {
     var mine = me && m.user_key === me.key;
-    var h = '<div class="fzc-msg' + (mine ? ' mine' : '') + (m.is_admin ? ' isadm' : '') + (m._tmp ? ' tmp' : '') + '" data-id="' + m.id + '">' + avatarHtml(m) + '<div class="fzc-bub">';
+    var safeId = esc(m.id);
+    var safeImg = (window.FZCrypto && window.FZCrypto.safeImageUrl) ? window.FZCrypto.safeImageUrl(m.image_url, BASE) : (m.image_url && /^https:\/\//.test(m.image_url) ? m.image_url : null);
+    var lockTag = m._enc ? ' <span class="fzc-lock" title="Terenkripsi AES-256-GCM">' + (m._locked ? '🔒' : '🛡') + '</span>' : '';
+    var h = '<div class="fzc-msg' + (mine ? ' mine' : '') + (m.is_admin ? ' isadm' : '') + (m._tmp ? ' tmp' : '') + '" data-id="' + safeId + '">' + avatarHtml(m) + '<div class="fzc-bub">';
     h += '<div class="fzc-top"><b class="fzc-name">' + esc(m.display_name) + '</b>' +
       (m.is_admin ? '<span class="fzc-adm">ADMIN</span>' : '') +
-      '<span class="fzc-time">' + esc(timeStr(m.created_at)) + '</span></div>';
+      '<span class="fzc-time">' + esc(timeStr(m.created_at)) + lockTag + '</span></div>';
     if (m.reply_to) h += '<div class="fzc-rep"><b>' + esc(m.reply_name || '') + '</b> ' + esc(m.reply_snip || '') + '</div>';
     if (m.body) h += '<div class="fzc-body' + (isStickerOnly(m.body) ? ' stk' : '') + '">' + fmtBody(m.body) + '</div>';
-    if (m.image_url) h += '<a class="fzc-img" href="' + esc(m.image_url) + '" target="_blank" rel="noopener"><img src="' + esc(m.image_url) + '" alt="gambar" loading="lazy"></a>';
+    if (safeImg) h += '<a class="fzc-img" href="' + esc(safeImg) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(safeImg) + '" alt="gambar" loading="lazy" referrerpolicy="no-referrer"></a>';
     h += '<div class="fzc-act">';
-    if (!m._tmp) h += '<button type="button" data-fzc="reply" data-id="' + m.id + '">Balas</button>';
-    if (adm && !m._tmp) h += '<button type="button" class="del" data-fzc="del" data-id="' + m.id + '">Hapus</button>';
+    if (!m._tmp) h += '<button type="button" data-fzc="reply" data-id="' + safeId + '">Balas</button>';
+    if (adm && !m._tmp) h += '<button type="button" class="del" data-fzc="del" data-id="' + safeId + '">Hapus</button>';
     return h + '</div></div></div>';
   }
 
@@ -119,6 +123,7 @@
     h += '<form class="fzc-form" id="fzcForm" autocomplete="off">' +
       '<button type="button" class="fzc-ib' + (cur.panel ? ' on' : '') + '" data-fzc="panel" aria-label="Stiker dan emoji">☺</button>' +
       '<input id="fzcInp" maxlength="1000" placeholder="Kirim pesan sebagai @' + esc(cur.user.username || cur.user.name) + '" enterkeyhint="send">' +
+      '<button type="button" class="fzc-ib' + (window.FZCrypto && window.FZCrypto.hasCustomPassphrase && window.FZCrypto.hasCustomPassphrase(cur.room) ? ' on' : '') + '" data-fzc="roomkey" title="Kunci E2EE Ruang" aria-label="Kunci E2EE Ruang">🔑</button>' +
       '<button type="button" class="fzc-ib" data-fzc="pick" aria-label="Kirim gambar">🖼</button>' +
       '<input type="file" id="fzcFile" accept="image/*" hidden>' +
       '<button type="submit" class="fzc-send" aria-label="Kirim"' + (cur.busy ? ' disabled' : '') + '>➤</button></form>';
@@ -136,7 +141,14 @@
       var rows = await rest('fahmzy_chat_messages?room=eq.' + encodeURIComponent(room) + '&select=' + COLS + '&order=id.desc&limit=100');
       if (!cur || cur.room !== room) return;
       var tmp = (cache[room] || []).filter(function (m) { return m._tmp; });
-      var real = (rows || []).reverse();
+      var rawRows = (rows || []).reverse();
+      var real = await Promise.all(rawRows.map(async function (m) {
+        if (m && m.body && window.FZCrypto && window.FZCrypto.isEncrypted(m.body)) {
+          var d = await window.FZCrypto.decrypt(m.body, room, m.user_key);
+          return Object.assign({}, m, { body: d.text, _enc: true, _locked: !d.ok });
+        }
+        return m;
+      }));
       // buang pesan sementara yang sudah muncul sebagai pesan asli
       tmp = tmp.filter(function (t) { return !real.some(function (m) { return m.user_key === t.user_key && m.body === t.body && m.image_url === t.image_url && Date.now() - new Date(m.created_at) < 60000; }); });
       cache[room] = real.concat(tmp);
@@ -173,7 +185,8 @@
     });
   }
   async function upload(blob) {
-    var name = 'u/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + '.jpg';
+    var rand = (window.FZCrypto && window.FZCrypto.randomHex) ? window.FZCrypto.randomHex(12) : Date.now().toString(36);
+    var name = 'u/' + Date.now().toString(36) + '-' + rand + '.jpg';
     var _f2 = window.__FZ_RAW_FETCH__ || window.fetch;
     var res = await _f2(BASE + '/storage/v1/object/fahmzy-chat/' + name, { method: 'POST', headers: hdr({ 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }), body: blob });
     if (!res.ok) throw new Error(res.status === 404 || res.status === 400 ? 'Penyimpanan gambar belum disiapkan (jalankan supabase/chat.sql).' : 'Gagal mengunggah gambar.');
@@ -182,7 +195,7 @@
 
   async function send(text) {
     if (!cur || !cur.user || cur.busy) return;
-    text = String(text || '').trim();
+    text = (window.FZCrypto && window.FZCrypto.sanitizeText ? window.FZCrypto.sanitizeText(text) : String(text || '')).trim();
     if (!text && !cur.image) return;
     var st = cur; st.busy = true; paintComposer();
     var imgUrl = null, reply = st.reply;
@@ -192,11 +205,13 @@
       var tmp = { id: 'tmp' + Date.now(), _tmp: true, user_key: st.me.key, username: st.user.username || '', display_name: st.adm ? 'Admin FAHMZY' : (st.user.name || st.user.username), avatar: null, body: text, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: reply ? reply.snip : null, is_admin: st.adm, created_at: new Date().toISOString() };
       (cache[st.room] = cache[st.room] || []).push(tmp);
       st.stick = true; paintFeed(true);
+      var wireBody = (text && window.FZCrypto && window.FZCrypto.encrypt) ? await window.FZCrypto.encrypt(text, st.room, st.me.key) : text;
+      var wireSnip = reply && reply.snip ? String(reply.snip).slice(0, 120) : null;
       if (st.adm) {
-        await rest('rpc/fahmzy_admin_post', { method: 'POST', body: JSON.stringify({ p_token: adminToken(), p_room: st.room, p_body: text, p_image: imgUrl, p_reply_to: reply ? reply.id : null, p_reply_name: reply ? reply.name : null, p_reply_snip: reply ? reply.snip : null }) });
+        await rest('rpc/fahmzy_admin_post', { method: 'POST', body: JSON.stringify({ p_token: adminToken(), p_room: st.room, p_body: wireBody, p_image: imgUrl, p_reply_to: reply ? reply.id : null, p_reply_name: reply ? reply.name : null, p_reply_snip: wireSnip }) });
       } else {
         var av = String(st.user.avatar || '');
-        await rest('fahmzy_chat_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ room: st.room, user_key: st.me.key, username: String(st.user.username || st.user.name || 'user').slice(0, 30), display_name: String(st.user.name || st.user.username || 'User').slice(0, 40), avatar: /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//.test(av) && av.length <= 300 ? av : null, body: text, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: reply ? reply.snip : null }) });
+        await rest('fahmzy_chat_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ room: st.room, user_key: st.me.key, username: String(st.user.username || st.user.name || 'user').slice(0, 30), display_name: String(st.user.name || st.user.username || 'User').slice(0, 40), avatar: /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//.test(av) && av.length <= 300 ? av : null, body: wireBody, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: wireSnip }) });
       }
       if (typeof window.__fzOnChatSent === 'function') window.__fzOnChatSent();
       st.reply = null; st.image = null; st.panel = '';
@@ -261,6 +276,11 @@
     else if (a === 'ptab') { cur.panel = b.getAttribute('data-v'); cur.draft = ($('fzcInp') || {}).value || ''; paintComposer(); }
     else if (a === 'stk') { send(b.getAttribute('data-e')); }
     else if (a === 'emo') { var i = $('fzcInp'); if (i) { i.value += b.getAttribute('data-e'); i.focus(); } }
+    else if (a === 'roomkey' && window.FZCrypto) {
+      var curPass = window.FZCrypto.hasCustomPassphrase(cur.room) ? '(aktif)' : '(default)';
+      var np = prompt('Kunci E2EE untuk ruang #' + cur.room + ' ' + curPass + '.\nKosongkan untuk kembali ke kunci default:', '');
+      if (np !== null) { window.FZCrypto.setRoomPassphrase(cur.room, np); cur.sig = ''; load(); paintComposer(); }
+    }
     else if (a === 'pick') { var f = $('fzcFile'); if (f) f.click(); }
     else if (a === 'drop-img') { cur.draft = ($('fzcInp') || {}).value || ''; cur.image = null; paintComposer(); }
     else if (a === 'cancel-reply') { cur.draft = ($('fzcInp') || {}).value || ''; cur.reply = null; paintComposer(); }

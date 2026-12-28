@@ -32,7 +32,7 @@ create table if not exists public.fahmzy_chat_messages (
   username     text not null check (char_length(username) between 1 and 30),
   display_name text not null check (char_length(display_name) between 1 and 40),
   avatar       text check (avatar is null or (char_length(avatar) <= 300 and avatar ~ '^https://[a-z0-9.-]*googleusercontent\.com/')),
-  body         text not null default '' check (char_length(body) <= 1000),
+  body         text not null default '' check (char_length(body) <= 2400),
   image_url    text check (image_url is null or (char_length(image_url) <= 400 and image_url ~ '^https://[a-z0-9]+\.supabase\.co/storage/v1/object/public/fahmzy-chat/')),
   reply_to     bigint,
   reply_name   text check (reply_name is null or char_length(reply_name) <= 40),
@@ -77,7 +77,7 @@ begin
     raise exception 'Nama yang memakai kata admin/fahmzy/moderator dilindungi.';
   end if;
   if exists (select 1 from public.fahmzy_chat_messages m
-             where m.user_key = new.user_key and m.created_at > now() - interval '1 second') then
+             where m.user_key = new.user_key and m.created_at > now() - interval '2 seconds') then
     raise exception 'Terlalu cepat, tunggu sebentar.';
   end if;
   new.is_admin := false;
@@ -158,7 +158,7 @@ begin
   perform set_config('fahmzy.admin_rpc', 'on', true);
   insert into public.fahmzy_chat_messages
     (room, user_key, username, display_name, body, image_url, reply_to, reply_name, reply_snip, is_admin)
-  values (left(p_room, 40), 'admin-fahmzy', 'admin', 'Admin FAHMZY', left(coalesce(p_body, ''), 1000),
+  values (left(p_room, 40), 'admin-fahmzy', 'admin', 'Admin FAHMZY', left(coalesce(p_body, ''), 2400),
           p_image, p_reply_to, left(p_reply_name, 40), left(p_reply_snip, 120), true)
   returning id into v_id;
   return v_id;
