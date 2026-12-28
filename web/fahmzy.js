@@ -3545,7 +3545,7 @@ function pageAuraBadge() {
           if (d && d.ok) { S.otpSent = true; S.authErr = false; S.authMsg = d.msg || 'Kode OTP terkirim ke Gmail!'; }
           else { S.authErr = true; S.authMsg = (d && d.error) || 'Gagal kirim OTP'; }
           render();
-        }).catch(function () { S.authErr = true; S.authMsg = 'Gagal terhubung ke server'; render(); });
+        }).catch(function (err) { console.warn('otp-send error:', err); S.authErr = true; S.authMsg = 'Gagal terhubung ke server: ' + ((err && err.message) || 'koneksi terputus'); render(); });
       return;
     }
 
@@ -6266,11 +6266,11 @@ function pageAuraBadge() {
     function mountWidgets() {
       var cfg = window.FAHMZY_AUTH_CONFIG || {};
       var tsMount = document.getElementById("fzTurnstileMount");
-      if (tsMount && !tsMount.dataset.mounted && window.turnstile && typeof window.turnstile.render === "function") {
+      if (tsMount && !tsMount.dataset.mounted && cfg.turnstileSiteKey && window.turnstile && typeof window.turnstile.render === "function") {
         tsMount.dataset.mounted = "1";
         window.__FZ_CF_TOKEN__ = "";
         window.turnstile.render(tsMount, {
-          sitekey: cfg.turnstileSiteKey || "1x00000000000000000000AA",
+          sitekey: cfg.turnstileSiteKey,
           theme: "dark",
           callback: function (tok) { window.__FZ_CF_TOKEN__ = tok; },
           "expired-callback": function () { window.__FZ_CF_TOKEN__ = ""; }

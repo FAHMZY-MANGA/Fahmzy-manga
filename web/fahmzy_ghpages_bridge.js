@@ -492,10 +492,21 @@
     }, opts.headers || {});
     try {
       var res = await origFetch(SB_CFG.url.replace(/\/+$/, "") + "/rest/v1/" + subpath, Object.assign({}, opts, { headers: headers }));
-      if (!res.ok) return null;
       var txt = await res.text();
+      if (!res.ok) {
+        var errMsg = "HTTP " + res.status;
+        try {
+          var errJson = JSON.parse(txt || "{}");
+          errMsg = errJson.message || errJson.error || errJson.hint || errMsg;
+        } catch (_) {}
+        console.warn("Supabase RPC error:", subpath, res.status, txt);
+        return { ok: false, error: errMsg, status: res.status, _sbErr: true };
+      }
       return txt ? JSON.parse(txt) : [];
-    } catch (e) { return null; }
+    } catch (e) {
+      console.warn("Supabase unreachable:", subpath, e);
+      return { ok: false, error: "Server akun tidak dapat dijangkau (cek URL/status Supabase).", _sbNetwork: true };
+    }
   }
   async function sbPass(pass) {
     var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("fahmzy:" + pass));
@@ -652,10 +663,10 @@
         localStorage.setItem(otpStateKey, JSON.stringify(pend));
         return jsonResponse({ ok: false, error: "Kode OTP salah! Sisa percobaan: " + (5 - pend.tries) + "x." }, 400);
       }
-      localStorage.removeItem(otpStateKey);
       if (wantReset) {
         var found = accounts()[vEmail];
         if (!found) return jsonResponse({ ok: false, error: "Akun tidak ditemukan." }, 404);
+        localStorage.removeItem(otpStateKey);
         saveAccount(found.user, await hashPw(newPass));
         localStorage.setItem(userKey, JSON.stringify(found.user));
         return jsonResponse({ ok: true, user: found.user });
@@ -666,10 +677,15 @@
       };
       if (sbEnabled() && pend.srv) {
         var made = await sbUpsertUser(usrNew, pend.srv);
-        if (!made) return jsonResponse({ ok: false, error: "Server akun tidak merespons. Minta kode baru." }, 502);
-        if (!made.ok) return jsonResponse({ ok: false, error: made.error }, 409);
+        if (!made || made._sbNetwork) {
+          return jsonResponse({ ok: false, error: (made && made.error) || "Server akun tidak merespons. Coba lagi sebentar." }, 502);
+        }
+        if (!made.ok) {
+          return jsonResponse({ ok: false, error: made.error || "Gagal menyimpan akun ke database." }, made.status || 409);
+        }
         usrNew = made.user;
       }
+      localStorage.removeItem(otpStateKey);
       saveAccount(usrNew, pend.pw);
       localStorage.setItem(userKey, JSON.stringify(usrNew));
       return jsonResponse({ ok: true, user: usrNew });
