@@ -1028,7 +1028,7 @@ function fzRenderFrameOverlay(container, frameObj) {
           var _fk = _f.toLowerCase();
           var _bkHint = String((s.bucket || s.base) || (window.__fzFolderBucket && window.__fzFolderBucket[_fk]) || '').trim();
           var _bks = [];
-          [_bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3']).forEach(function (b) {
+          [_bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3', 'komik4']).forEach(function (b) {
             if (b && _bks.indexOf(b) === -1) _bks.push(b);
           });
           var _kdHint = String(s.kode_dir || (window.__fzFolderKDir && window.__fzFolderKDir[_fk]) || '').trim();
@@ -1087,7 +1087,7 @@ function fzRenderFrameOverlay(container, frameObj) {
           var fKey = fldRaw.toLowerCase();
           var bkHint = String((s && (s.bucket || s.base)) || (window.__fzFolderBucket && window.__fzFolderBucket[fKey]) || '').trim();
           var bks = [];
-          [bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3']).forEach(function (b) {
+          [bkHint].concat(Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [], ['komik', 'Komik1', 'komik2', 'komik3', 'komik4']).forEach(function (b) {
             if (b && bks.indexOf(b) === -1) bks.push(b);
           });
           var kdHint = String((s && s.kode_dir) || (window.__fzFolderKDir && window.__fzFolderKDir[fKey]) || '').trim();
@@ -5907,7 +5907,7 @@ function pageAuraBadge() {
     var fzDynBk = Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [];
     var fzHintKey = String(curS.folder || seg1 || folderTitle || "").trim().toLowerCase();
     var fzHintBk = (window.__fzFolderBucket && window.__fzFolderBucket[fzHintKey]) || "";
-    var buckets = uniq([curS.bucket, curS.base, fzHintBk].concat(fzDynBk, ["komik", "Komik1", "komik2", "komik3"]));
+    var buckets = uniq([curS.bucket, curS.base, fzHintBk].concat(fzDynBk, ["komik", "Komik1", "komik2", "komik3", "komik4"]));
     var folders = uniq([folderTitle, seg1]);
     var nMatch = String(chNum || "").match(/(\d+(?:\.\d+)?)/);
     var nVal = nMatch ? Number(nMatch[1]) : NaN;

@@ -155,7 +155,7 @@
     var hintLow = fld.toLowerCase();
     var fbMap = window.__fzFolderBucket || {};
     var dynBk = Array.isArray(window.__fzBuckets) ? window.__fzBuckets : [];
-    var rawBk = [bucketHint, fbMap[hintLow], fbMap[fld]].concat(dynBk, ["komik", "Komik1", "komik2", "komik3"]);
+    var rawBk = [bucketHint, fbMap[hintLow], fbMap[fld]].concat(dynBk, ["komik", "Komik1", "komik2", "komik3", "komik4"]);
     var buckets = [], seenBk = {};
     for (var i = 0; i < rawBk.length; i++) {
       var b = String(rawBk[i] || "").trim();
@@ -266,7 +266,7 @@
       // Daftar folder komik diambil dari tree api/komik (tidak rekursif). Tree rekursif seluruh repo
       // dipotong GitHub (truncated) saat repo besar, sehingga komik baru tidak terbaca.
       try {
-        var buckets = (window.__fzBuckets && window.__fzBuckets.length) ? window.__fzBuckets.slice() : ["komik", "Komik1", "komik2", "komik3"];
+        var buckets = (window.__fzBuckets && window.__fzBuckets.length) ? window.__fzBuckets.slice() : ["komik", "Komik1", "komik2", "komik3", "komik4"];
         try {
           var __apiDirRes = await origFetch("https://api.github.com/repos/FAHMZY-MANGA/fahmzy-manga-api/contents/api?ref=main");
           if (__apiDirRes.ok) {
@@ -318,7 +318,7 @@
                         if (_it) {
                           _it.bucket = _bName;
                           if (!_it.cover) _it.cover = _bk + "/Label/cover.jpg";
-                          else if (/\/api\/(komik|Komik1|komik2|komik3)\//i.test(String(_it.cover))) _it.cover = String(_it.cover).replace(/\/api\/(komik|Komik1|komik2|komik3)\//i, "/api/" + _bName + "/");
+                          else if (/\/api\/(komik|Komik1|komik2|komik3|komik4)\//i.test(String(_it.cover))) _it.cover = String(_it.cover).replace(/\/api\/(komik|Komik1|komik2|komik3|komik4)\//i, "/api/" + _bName + "/");
                           else if (String(_it.cover).indexOf("http") !== 0) _it.cover = _bk + "/" + String(_it.cover).replace(/^\/+/, "");
                         }
                         added[q] = _it;
@@ -775,7 +775,7 @@
       return jsonResponse({ ok: true, posts: posts });
     }
 
-    var __fzBuckets = ["komik", "Komik1", "komik2", "komik3"];
+    var __fzBuckets = ["komik", "Komik1", "komik2", "komik3", "komik4"];
     var __fzFolderBucket = Object.create(null);
     var __fzIdxBucketPromise = null;
     var __fzKDirs = ["kode", "Kode"];
@@ -1119,7 +1119,7 @@
   /* __FZ_COVER_AUTORETRY__ */
   (function () {
     function buildCandidates(src) {
-      var m = src.match(/^(https:\/\/raw\.githubusercontent\.com\/FAHMZY-MANGA\/fahmzy-manga-api\/[^/]+\/api\/)(komik|Komik1|komik2|komik3)(\/.+?)\/(Label|label)(\/cover\.(?:jpg|jpeg|png|webp))(\?.*)?$/i);
+      var m = src.match(/^(https:\/\/raw\.githubusercontent\.com\/FAHMZY-MANGA\/fahmzy-manga-api\/[^/]+\/api\/)(komik|Komik1|komik2|komik3|komik4)(\/.+?)\/(Label|label)(\/cover\.(?:jpg|jpeg|png|webp))(\?.*)?$/i);
       if (!m) return [];
       var pre = m[1], curB = m[2], mid = m[3], curL = m[4], tail = m[5], qs = m[6] || "";
       var buckets = ["Komik1", "komik", "komik2", "komik3"];
