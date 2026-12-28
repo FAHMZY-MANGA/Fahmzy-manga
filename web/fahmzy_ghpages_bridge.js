@@ -833,6 +833,19 @@
     window.__fzFolderBucket = __fzFolderBucket;
     window.__fzEnsureBuckets = __fzEnsureBuckets;
 
+    async function __fzFetchWithTimeout(url, ms) {
+      if (typeof AbortController === "undefined") {
+        return await origFetch(url, { cache: "no-store" });
+      }
+      var ctrl = new AbortController();
+      var tid = setTimeout(function () { ctrl.abort(); }, ms || 3500);
+      try {
+        return await origFetch(url, { cache: "no-store", signal: ctrl.signal });
+      } finally {
+        clearTimeout(tid);
+      }
+    }
+
     async function __fzFetchRepoMulti(fld, fileName) {
       await __fzEnsureBuckets();
       var encF = encodeRelPath(fld);
@@ -841,14 +854,27 @@
       var order = [];
       if (hint) order.push(hint);
       __fzBuckets.forEach(function (bk) { if (order.indexOf(bk) === -1) order.push(bk); });
-      for (var bi = 0; bi < order.length; bi++) {
-        var _kdHint = (window.__fzFolderKDir && window.__fzFolderKDir[String(fld || "").trim().toLowerCase()]) || "";
-        var _kdOrd = _kdHint === "Kode" ? ["Kode", "kode"] : (_kdHint === "kode" ? ["kode", "Kode"] : __fzKDirs);
-        for (var di = 0; di < _kdOrd.length; di++) {
-          try {
-            var rr = await origFetch(RAW_API + "/" + encodeURIComponent(order[bi]) + "/" + encF + "/" + _kdOrd[di] + "/" + fileName, { cache: "no-store" });
-            if (rr.ok) return rr;
-          } catch (_) {}
+      var isPc = /^pages_cache\.json$/i.test(String(fileName || ""));
+      var roots = isPc
+        ? ["https://cache.fahmzymanga.my.id/api", RAW_API]
+        : [RAW_API];
+      for (var ri = 0; ri < roots.length; ri++) {
+        for (var bi = 0; bi < order.length; bi++) {
+          var bkEnc = encodeURIComponent(order[bi]);
+          if (isPc) {
+            try {
+              var pr = await __fzFetchWithTimeout(roots[ri] + "/" + bkEnc + "/" + encF + "/pages_cache.json", 3500);
+              if (pr && pr.ok) return pr;
+            } catch (_) {}
+          }
+          var _kdHint = (window.__fzFolderKDir && window.__fzFolderKDir[key]) || "";
+          var _kdOrd = _kdHint === "Kode" ? ["Kode", "kode"] : (_kdHint === "kode" ? ["kode", "Kode"] : __fzKDirs);
+          for (var di = 0; di < _kdOrd.length; di++) {
+            try {
+              var rr = await __fzFetchWithTimeout(roots[ri] + "/" + bkEnc + "/" + encF + "/" + _kdOrd[di] + "/" + fileName, 3500);
+              if (rr && rr.ok) return rr;
+            } catch (_) {}
+          }
         }
       }
       return null;
@@ -874,7 +900,11 @@
       return __fzFetchRepoMulti(cFld, encodeURIComponent(cKey) + ".json")
         .then(async function (cr) {
           if (cr && cr.ok) return cr;
-          if (/^pages_cache$/i.test(cKey)) return jsonResponse({}, 404);
+          if (/^pages_cache$/i.test(cKey)) {
+            var pr2 = await __fzFetchRepoMulti(cFld, "pages_cache.json");
+            if (pr2 && pr2.ok) return pr2;
+            return jsonResponse({}, 404);
+          }
           var found = null;
           var cid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cKey) ? cKey : "";
           if (!cid) {
