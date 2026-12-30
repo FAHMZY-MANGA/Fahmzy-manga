@@ -1096,14 +1096,19 @@ function fzRenderFrameOverlay(container, frameObj) {
           var nVal = (c && c.no != null) ? Number(c.no) : NaN;
           var cands = [c && c.chapter_url, c && c.id, c && c.chapter_id, fallbackCid, c && c.folder, !isNaN(nVal) ? String(nVal) : '', !isNaN(nVal) ? ('cp' + String(nVal).replace(/\./g, '_')) : '', !isNaN(nVal) ? ('cp' + String(nVal)) : ''].filter(Boolean).map(String);
           var tries = [];
+          if (s && s.pages_cache_url) tries.push(String(s.pages_cache_url));
+          for (var bi0 = 0; bi0 < bks.length; bi0++) {
+            tries.push(rawRoot + encodeURIComponent(bks[bi0]) + '/' + encF + '/pages_cache.json');
+          }
           for (var bi = 0; bi < bks.length; bi++) {
             for (var ki = 0; ki < kds.length; ki++) {
               tries.push(rawRoot + encodeURIComponent(bks[bi]) + '/' + encF + '/' + kds[ki] + '/pages_cache.json');
             }
           }
+          tries = Array.from(new Set(tries.filter(Boolean)));
           function nextTry(i) {
             if (i >= tries.length) return Promise.resolve([]);
-            return fetch(tries[i]).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (pc) {
+            return __fzFetchCacheFast(tries[i], 2500).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; }).then(function (pc) {
               if (!pc || typeof pc !== 'object') return nextTry(i + 1);
               var arr = null;
               for (var ci = 0; ci < cands.length; ci++) {
@@ -5925,10 +5930,15 @@ function pageAuraBadge() {
       for (var b2 = 0; b2 < buckets.length; b2++) {
         for (var f2 = 0; f2 < folders.length; f2++) {
           var cResp = null;
-          for (var kc = 0; kc < kDirsC.length; kc++) {
-            var cacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/" + kDirsC[kc] + "/pages_cache.json";
-            var cTry = await fetch(cacheUrl);
-            if (cTry.ok) { cResp = cTry; break; }
+          var _rootCacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/pages_cache.json";
+          var _rTry = await __fzFetchCacheFast(_rootCacheUrl, 2500);
+          if (_rTry) { cResp = _rTry; }
+          if (!cResp) {
+            for (var kc = 0; kc < kDirsC.length; kc++) {
+              var cacheUrl = rawApiRoot + encodeURIComponent(buckets[b2]) + "/" + encSeg(folders[f2]) + "/" + kDirsC[kc] + "/pages_cache.json";
+              var cTry = await __fzFetchCacheFast(cacheUrl, 2500);
+              if (cTry) { cResp = cTry; break; }
+            }
           }
           if (!cResp) continue;
           var cJson = await cResp.json();
@@ -6373,6 +6383,18 @@ function pageAuraBadge() {
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
 })();
 })();
+
+function __fzFetchCacheFast(url, ms) {
+  if (!url) return Promise.resolve(null);
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, ms || 2500) : null;
+  var opts = { cache: "default" };
+  if (ctrl) opts.signal = ctrl.signal;
+  return fetch(url, opts)
+    .then(function (r) { return r && r.ok ? r : null; })
+    .catch(function () { return null; })
+    .finally(function () { if (tid) clearTimeout(tid); });
+}
 
 async function loadPagesCache(item, r2BaseUrl = "https://cache.fahmzymanga.my.id") {
   const bucket = item.bucket || "komik";
