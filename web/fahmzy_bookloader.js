@@ -27,9 +27,8 @@
   var lite = false;
   var raf = 0;
   var built = false;
-  var frameGaps = [];
-  var lastFrame = 0;
   var motions = [];
+  var entered = false;
 
   function css() {
     if (document.getElementById("fzCineCss")) return;
@@ -41,8 +40,9 @@
       ".fz-cine canvas.fz-cine-bg{position:absolute;inset:0;width:100%;height:100%}" +
       ".fz-cine-glow{position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 44%,rgba(94,234,212,.16),transparent 70%);pointer-events:none}" +
       ".fz-cine-main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:18px 12px calc(18px + env(safe-area-inset-bottom,0px))}" +
-      ".fz-cine-stage{perspective:1400px}" +
       ".fz-cine-book{position:relative;width:min(86vw,72vh,420px);aspect-ratio:4/3;transform-style:preserve-3d;will-change:transform}" +
+      ".fz-cine-stage{perspective:1400px;opacity:0;transform:scale(.96);will-change:transform,opacity}" +
+      ".fz-cine-stage.in{opacity:1;transform:scale(1);transition:opacity .35s ease,transform .35s ease}" +
       ".fz-cine-book.idle{animation:fzCineIdle 2.6s ease-in-out infinite}" +
       "@keyframes fzCineIdle{0%,100%{transform:translateX(0) rotateX(7deg)}50%{transform:translateX(0) rotateX(8.2deg)}}" +
       ".fz-cine .s,.fz-cine .leaf,.fz-cine .f{position:absolute;top:0;height:100%}" +
@@ -58,8 +58,7 @@
       ".fz-cine-track{height:4px;border-radius:4px;background:#232834;overflow:hidden}" +
       ".fz-cine-line{height:100%;width:100%;background:#5eead4;transform-origin:left;transform:scaleX(0);will-change:transform}" +
       ".fz-cine-pct{display:block;margin-top:8px;min-height:1.2em;font:700 26px Caveat,cursive;color:#5eead4;font-variant-numeric:tabular-nums;opacity:1}" +
-      ".fz-cine.rm .fz-cine-stage{display:none}" +
-      "@media (prefers-reduced-motion:reduce){.fz-cine{transition:opacity .16s ease,transform .16s ease}.fz-cine-stage{display:none}.fz-cine-book.idle{animation:none}}";
+      "@media (prefers-reduced-motion:reduce){.fz-cine{transition:opacity .16s ease,transform .16s ease}.fz-cine-book.idle{animation:none}.fz-cine-stage{transition:none}}";
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -90,8 +89,9 @@
   function background() {
     var c = document.getElementById("fzCineBg");
     if (!c) return;
-    var w = c.width = Math.max(64, Math.ceil(innerWidth / 6));
-    var h = c.height = Math.max(64, Math.ceil(innerHeight / 6));
+    var dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    var w = c.width = Math.max(64, Math.ceil(innerWidth / 3 * dpr));
+    var h = c.height = Math.max(64, Math.ceil(innerHeight / 3 * dpr));
     var x = c.getContext("2d");
     var r = function (i, j) {
       var s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
@@ -180,15 +180,33 @@
   }
 
   function sprite(c) {
-    try { return c.toDataURL("image/jpeg", 0.8); } catch (e) { return ""; }
+    return new Promise(function (resolve) {
+      if (!c || !c.toBlob) { resolve(""); return; }
+      c.toBlob(function (blob) {
+        resolve(blob ? URL.createObjectURL(blob) : "");
+      }, "image/jpeg", 0.82);
+    });
+  }
+
+  function decodeUrl(url) {
+    if (!url) return Promise.resolve();
+    var im = new Image();
+    im.src = url;
+    if (im.decode) return im.decode().catch(function () {});
+    return new Promise(function (resolve) {
+      im.onload = im.onerror = function () { resolve(); };
+    });
   }
 
   function prepareSprites() {
-    var urls = [sprite(shadeCanvas(cover(), false))];
-    for (var i = 1; i < LEAVES; i++) urls.push(sprite(page(i)));
-    urls.push(sprite(half(picture, 1)));
-    urls.push(sprite(half(picture, 0)));
-    pageUrls = urls;
+    var canvases = [shadeCanvas(cover(), false)];
+    for (var i = 1; i < LEAVES; i++) canvases.push(page(i));
+    canvases.push(half(picture, 1));
+    canvases.push(half(picture, 0));
+    return Promise.all(canvases.map(sprite)).then(function (urls) {
+      pageUrls = urls;
+      return Promise.all(urls.map(decodeUrl));
+    });
   }
 
   function faceStyle(url, pw, ph, index) {
@@ -216,8 +234,8 @@
   }
 
   function build() {
-    if (!book || reduceMotion) return;
-    if (lite) {
+    if (!book) return;
+    if (reduceMotion || lite) {
       buildLite();
       return;
     }
@@ -242,7 +260,7 @@
       for (var j = 0; j < STRIPS; j++) {
         var s = document.createElement("div");
         s.className = j ? "s" : "leaf";
-        s.style.width = (sw + 3) + "px";
+        s.style.width = (sw + 2) + "px";
         var frontFace = document.createElement("div");
         frontFace.className = "f";
         frontFace.style.cssText = faceStyle(front, pw, ph, j);
@@ -251,6 +269,7 @@
         backFace.style.cssText = faceStyle(back, pw, ph, STRIPS - 1 - j) + ";transform:rotateY(180deg)";
         var shade = document.createElement("div");
         shade.className = "fz-cine-shade";
+        shade.style.opacity = "0.45";
         s.appendChild(frontFace);
         s.appendChild(backFace);
         s.appendChild(shade);
@@ -322,8 +341,6 @@
             { transform: "translateZ(0) rotateY(0deg)" }
           ], delay, 1500);
         }
-        var shade = strip.querySelector(".fz-cine-shade");
-        play(shade, [{ opacity: 0 }, { opacity: 0.8 }, { opacity: 0 }], delay, 1500);
       });
     });
     if (shown > 0) seekMotions(shown);
@@ -442,24 +459,28 @@
   window.fzHideLoading = function () { requestFinish(); };
   window.fzSetLoading = function () {};
 
+  function enterBook() {
+    var stage = root && root.querySelector(".fz-cine-stage");
+    if (!stage || entered) return;
+    entered = true;
+    stage.classList.add("in");
+  }
+
   function start() {
     mountDom();
     if (!root) return;
     picture = art();
-    if (!reduceMotion) background();
+    background();
     var begin = function () {
-      prepareSprites();
-      build();
-      draw(0);
-      var startMotion = function () {
+      prepareSprites().then(function () {
+        if (hiding) return;
+        lite = !!reduceMotion;
+        build();
+        draw(0);
+        enterBook();
         bootAt = performance.now();
-        playMotions();
+        if (!reduceMotion) playMotions();
         raf = requestAnimationFrame(tick);
-      };
-      if (reduceMotion) startMotion();
-      else measureFrames().then(function (avg) {
-        if (avg > 24) buildLite();
-        startMotion();
       });
     };
     begin();
