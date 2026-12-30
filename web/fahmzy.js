@@ -3053,6 +3053,7 @@ function pageAuraBadge() {
         '<div class="row2" style="margin-bottom:0">' +
         '<button class="btn-sketch dark" data-act="open-avam" data-v="frame">Ubah Avatar &amp; Bingkai</button>' +
         '<button class="btn-sketch dark" data-act="go-settings">Pengaturan</button></div>' +
+        '<div style="margin-top:8px"><button class="btn-sketch" data-act="share-profile">Bagikan profil</button></div>' +
         '<div style="margin-top:8px"><button class="btn" data-act="otp-logout">Keluar Akun</button></div></div>';
 
       h += '<div class="stat-4"><div class="s4-box"><b>' + hist.length + '</b><span>Riwayat</span></div>' +
@@ -3113,8 +3114,7 @@ function pageAuraBadge() {
   }
 
   function openRateSheet(sid) {
-    var ratings = store.get('fm_rates', {});
-    var cur = ratings[sid] || 0;
+    var cur = (seriesSocial[sid] && seriesSocial[sid].myRate) || 0;
     var stars = [1, 2, 3, 4, 5].map(function (n) {
       return '<button class="star-btn ' + (n <= cur ? 'on' : '') + '" data-act="set-rate" data-sid="' + esc(sid) + '" data-v="' + n + '">' + cic('star') + '</button>';
     }).join('');
@@ -3167,18 +3167,191 @@ function pageAuraBadge() {
       .catch(function () { return null; });
   }
 
+  var seriesSocial = {};
+  var seriesTouch = {};
+  function seriesKey(s) {
+    var folder = String((s && (s.folder || s.slug || s.title)) || '').trim();
+    if (folder) return folder.slice(0, 180);
+    return String((s && (s.manga_id || s.id)) || '').trim().slice(0, 180);
+  }
+  function seriesBase() {
+    var cfg = window.FAHMZY_AUTH_CONFIG || {};
+    var sb = cfg.supabase || {};
+    return String(sb.url || '').replace(/\/+$/, '');
+  }
+  async function seriesRest(path, opts) {
+    var f = window.__FZ_RAW_FETCH__ || window.fetch;
+    var headers = (window.FZAuth && window.FZAuth.headers) ? window.FZAuth.headers({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
+    var res = await f(seriesBase() + '/rest/v1/' + path, Object.assign({}, opts || {}, { headers: Object.assign(headers, (opts && opts.headers) || {}) }));
+    var txt = await res.text(), data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!res.ok) throw new Error((data && (data.message || data.hint)) || ('HTTP ' + res.status));
+    return data;
+  }
+  function seriesWhen(iso) {
+    var t = new Date(iso).getTime();
+    if (!t) return '';
+    var diff = Math.max(1, Math.floor((Date.now() - t) / 1000));
+    if (diff < 60) return diff + ' detik lalu';
+    if (diff < 3600) return Math.floor(diff / 60) + ' menit lalu';
+    if (diff < 86400) return Math.floor(diff / 3600) + ' jam lalu';
+    return Math.floor(diff / 86400) + ' hari lalu';
+  }
+  function seriesFace(row) {
+    var url = row && row.avatar && /^https:\/\//.test(row.avatar) ? row.avatar : curAvatarUrl();
+    if (!(row && row.avatar && /^https:\/\//.test(row.avatar))) {
+      var ini = esc(String((row && row.display_name) || '?').charAt(0).toUpperCase());
+      return '<span class="series-ava">' + ini + seriesFrame(row && row.frame) + '</span>';
+    }
+    return '<span class="series-ava"><img src="' + esc(url) + '" alt="" referrerpolicy="no-referrer">' + seriesFrame(row && row.frame) + '</span>';
+  }
+  function seriesFrame(frameId) {
+    if (!frameId || frameId === 'fr-none' || frameId === 'none') return '';
+    var list = window.FZ_FRAMES || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === frameId) {
+        var src = list[i].image || list[i].thumb || '';
+        return src ? '<img class="series-frame" src="' + esc(src) + '" alt="">' : '';
+      }
+    }
+    return '';
+  }
+  function seriesBadges(row) {
+    if (row && row.is_admin) return '<span class="series-dewa">DEWA</span>';
+    return '';
+  }
+  async function loadSeriesSocial(s, force) {
+    var key = seriesKey(s);
+    if (!key) return { key: '', comments: [], reviews: [], readers: [], summary: {}, myRate: 0, votes: {}, ready: true };
+    if (!force && seriesSocial[key] && seriesSocial[key].ready) return seriesSocial[key];
+    var pack = seriesSocial[key] || { key: key, comments: [], reviews: [], readers: [], summary: {}, myRate: 0, votes: {}, ready: false };
+    seriesSocial[key] = pack;
+    try {
+      if (!seriesTouch[key]) {
+        seriesTouch[key] = true;
+        seriesRest('rpc/fahmzy_series_touch', { method: 'POST', body: JSON.stringify({ p_series: key }) }).catch(function () {});
+      }
+      var comments = await seriesRest('fahmzy_series_comments?series_id=eq.' + encodeURIComponent(key) + '&deleted=eq.false&select=*&order=created_at.desc&limit=80') || [];
+      var reviews = await seriesRest('fahmzy_series_reviews?series_id=eq.' + encodeURIComponent(key) + '&deleted=eq.false&select=*&order=created_at.desc&limit=40') || [];
+      var ids = comments.map(function (c) { return c.id; });
+      var votes = ids.length ? await seriesRest('fahmzy_series_comment_votes?comment_id=in.(' + ids.join(',') + ')&select=comment_id,owner_id') || [] : [];
+      var summaryRows = await seriesRest('rpc/fahmzy_series_summary', { method: 'POST', body: JSON.stringify({ p_series: key }) });
+      var readers = await seriesRest('rpc/fahmzy_series_readers', { method: 'POST', body: JSON.stringify({ p_series: key }) }) || [];
+      var myRate = 0;
+      if (window.FZAuth && window.FZAuth.uid()) {
+        var mine = await seriesRest('fahmzy_series_ratings?series_id=eq.' + encodeURIComponent(key) + '&owner_id=eq.' + encodeURIComponent(window.FZAuth.uid()) + '&select=rating&limit=1');
+        myRate = mine && mine[0] ? Number(mine[0].rating) || 0 : 0;
+      }
+      var voteMap = {};
+      var uid = window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : '';
+      comments.forEach(function (c) {
+        c.up = votes.filter(function (v) { return v.comment_id === c.id; }).length;
+        if (uid && votes.some(function (v) { return v.comment_id === c.id && v.owner_id === uid; })) voteMap[c.id] = true;
+      });
+      pack.comments = comments;
+      pack.reviews = reviews;
+      pack.readers = readers;
+      pack.summary = (summaryRows && summaryRows[0]) || {};
+      pack.myRate = myRate;
+      pack.votes = voteMap;
+      pack.ready = true;
+      pack.error = '';
+    } catch (e) {
+      pack.ready = true;
+      pack.error = e.message || 'Data serial belum bisa dimuat.';
+    }
+    return pack;
+  }
+
+  function profileRest(path, opts) {
+    return seriesRest(path, opts);
+  }
+  async function friendStateFor(targetKey) {
+    if (!window.FZAuth || !window.FZAuth.uid() || !targetKey) return { label: 'Tambah teman', act: 'add' };
+    var ensured = await profileRest('rpc/fahmzy_ensure_profile', { method: 'POST', body: '{}' });
+    var me = ensured && ensured.user_key;
+    if (!me) return { label: 'Tambah teman', act: 'add' };
+    if (me === targetKey) return { label: 'Ini profil kamu', act: 'self' };
+    var rows = await profileRest('fahmzy_friend_requests?or=(and(from_key.eq.' + encodeURIComponent(me) + ',to_key.eq.' + encodeURIComponent(targetKey) + '),and(from_key.eq.' + encodeURIComponent(targetKey) + ',to_key.eq.' + encodeURIComponent(me) + '))&select=id,from_key,to_key,status&order=id.desc&limit=5') || [];
+    var hit = rows.filter(function (r) { return r.status === 'accepted' || r.status === 'pending'; })[0];
+    if (!hit) return { label: 'Tambah teman', act: 'add', me: me };
+    if (hit.status === 'accepted') return { label: 'Teman', act: 'friends', me: me, id: hit.id };
+    if (hit.to_key === me) return { label: 'Terima', act: 'accept', me: me, id: hit.id };
+    return { label: 'Permintaan terkirim', act: 'sent', me: me, id: hit.id };
+  }
+  function pagePublicProfile(username) {
+    var uname = String(username || '').trim();
+    return profileRest('fahmzy_public_profiles?username=eq.' + encodeURIComponent(uname) + '&select=user_key,display_name,username,avatar,frame,bio,banner&limit=1').then(function (rows) {
+      var p = rows && rows[0];
+      if (!p) {
+        return profileRest('fahmzy_public_profiles?username=ilike.' + encodeURIComponent(uname) + '&select=user_key,display_name,username,avatar,frame,bio,banner&limit=1').then(function (more) {
+          return more && more[0] ? more[0] : null;
+        });
+      }
+      return p;
+    }).then(function (p) {
+      if (!p) return topBar() + '<div class="wrap page-anim"><div class="empty">Profil tidak ditemukan.</div></div>' + bottomNav();
+      document.title = (p.display_name || p.username) + ' - FAHMZY Manga';
+      var desc = document.querySelector('meta[property="og:title"]');
+      if (desc) desc.setAttribute('content', (p.display_name || p.username) + ' di FAHMZY Manga');
+      return friendStateFor(p.user_key).catch(function () { return { label: 'Tambah teman', act: 'add' }; }).then(function (st) {
+        var pending = '';
+        try { pending = sessionStorage.getItem('fz_pending_friend') || ''; } catch (e) {}
+        if (pending && pending.toLowerCase() === String(p.username || '').toLowerCase() && window.FZAuth && window.FZAuth.uid() && st.act === 'add') {
+          try { sessionStorage.removeItem('fz_pending_friend'); } catch (e2) {}
+          return profileRest('rpc/fahmzy_ensure_profile', { method: 'POST', body: '{}' }).then(function (ensured) {
+            return profileRest('rpc/fahmzy_lookup_friend', { method: 'POST', body: JSON.stringify({ p_query: p.username }) }).then(function (found) {
+              if (!found || !found.user_key || (ensured && ensured.user_key === found.user_key)) return st;
+              return profileRest('fahmzy_friend_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+                from_key: ensured.user_key, to_key: found.user_key, from_owner: window.FZAuth.uid(), to_owner: found.owner_id || null,
+                from_name: String((S.user && (S.user.name || S.user.username)) || 'Pembaca').slice(0, 40),
+                to_name: String(found.display_name || found.username || p.username).slice(0, 40), status: 'pending'
+              }) }).then(function () { return { label: 'Permintaan terkirim', act: 'sent' }; });
+            });
+          }).catch(function () { return st; });
+        }
+        return st;
+      }).then(function (st) {
+        var face = seriesFace({ display_name: p.display_name, avatar: p.avatar, frame: p.frame });
+        var h = topBar() + '<div class="wrap page-anim fz-pub">' +
+          '<div class="fz-pub-banner">' + (p.banner ? '<img src="' + esc(p.banner) + '" alt="">' : '') + '</div>' +
+          '<div class="fz-pub-hero">' + face + '<div><div class="prof-name">' + esc(p.display_name || p.username) + '</div>' +
+          '<div class="prof-handle">@' + esc(p.username || '') + '</div></div></div>' +
+          '<p class="fz-bio-read">' + esc(p.bio || 'Belum ada bio.') + '</p>' +
+          '<div class="fz-pub-badges"><span class="mute">Lencana tampil setelah aktivitas tercatat.</span></div>';
+        if (!S.user || !window.FZAuth || !window.FZAuth.uid()) {
+          h += '<button class="btn-sketch" data-act="profile-login" data-v="' + esc(p.username) + '">Masuk untuk menambah teman</button>';
+        } else if (st.act === 'self') {
+          h += '<button class="btn-sketch" data-act="share-profile">Bagikan profil</button>';
+        } else {
+          h += '<button class="btn-sketch" data-act="profile-friend" data-v="' + esc(p.username) + '" data-key="' + esc(p.user_key) + '" data-id="' + esc(st.id || '') + '" data-state="' + esc(st.act) + '"' + (st.act === 'sent' || st.act === 'friends' ? ' disabled' : '') + '>' + esc(st.label) + '</button>';
+        }
+        h += '<div style="margin-top:8px"><button class="btn-sketch dark" data-act="share-user" data-v="' + esc(p.username) + '" data-name="' + esc(p.display_name || p.username) + '">Bagikan</button></div>';
+        return h + '</div>' + bottomNav();
+      });
+    });
+  }
+
   function pageSeries(id) {
     return findOrFetchSeries(id).then(function (s) {
     if (!s) return topBar() + '<div class="wrap page-anim"><div class="empty">Komik tidak ditemukan.</div></div>' + bottomNav();
     return detail(s).then(function () {
-      var bm = store.get('fm_bm', []).indexOf(s.id) >= 0;
+      return loadSeriesSocial(s).then(function (social) {
+      var bmList = store.get('fm_bm', []);
+      var bm = bmList.indexOf(s.id) >= 0 || bmList.indexOf(seriesKey(s)) >= 0;
       var sNotif = store.get('fm_snotif', []).indexOf(s.id) >= 0;
-      var myRate = (store.get('fm_rates', {})[s.id]) || 0;
+      var myRate = social.myRate || 0;
       var chs = ordered(s);
       if (S.order === 'asc') chs.reverse();
       var q = S.cq.trim().toLowerCase();
       if (q) chs = chs.filter(function (c) { return c.title.toLowerCase().indexOf(q) >= 0; });
-      var stats = [['Rating', s.rating || (myRate ? myRate + '.0' : '5.0')], ['Bookmark', s.marks || store.get('fm_bm', []).length], ['Views', s.views || '1.2K'], ['Rank', s.rank || '#1']].filter(function (x) { return x[1] !== '' && x[1] !== 0; });
+      var sum = social.summary || {};
+      var stats = [
+        ['Rating', sum.rating_count ? String(sum.rating) : '–'],
+        ['Bookmark', String(sum.bookmarks || 0)],
+        ['Views', String(sum.views || 0)],
+        ['Rank', sum.rank ? ('#' + sum.rank) : '–']
+      ];
       var hist = store.get('fm_hist', []).filter(function (x) { return x.s === s.id; })[0];
       var first = ordered(s).slice(-1)[0], go = hist ? { id: hist.c } : first;
 
@@ -3192,10 +3365,11 @@ function pageAuraBadge() {
         (go ? '<a class="s-btn pri" href="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '" data-go="/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String(go.id || go.chapter_id || go.folder || '')) + '">' + ic('play') + '<span>' + (hist ? 'Lanjut baca' : 'Mulai baca') + '</span></a>' : '<span></span>') +
         '<button class="s-btn ' + (sNotif ? 'on' : '') + '" data-act="snotif" data-v="' + esc(s.id) + '">' + ic(sNotif ? 'bell' : 'bellOff') + '<span>' + (sNotif ? 'Notif aktif' : 'Notif mati') + '</span></button>' +
         '<button class="s-btn ' + (bm ? 'on' : '') + '" data-act="bm" data-v="' + esc(s.id) + '">' + ic('mark') + '<span>' + (bm ? 'Tersimpan' : 'Bookmark') + '</span></button>' +
-        '<button class="s-btn ' + (myRate ? 'on' : '') + '" data-act="rate-open" data-v="' + esc(s.id) + '">' + cic('star') + '<span>' + (myRate ? 'Rating ' + myRate + '/5' : 'Beri Rating') + '</span></button>' +
+        '<button class="s-btn ' + (myRate ? 'on' : '') + '" data-act="rate-open" data-v="' + esc(seriesKey(s)) + '">' + cic('star') + '<span>' + (myRate ? 'Rating ' + myRate + '/5' : 'Beri Rating') + '</span></button>' +
         '</div>';
 
-      h += '<button class="sepuh-bar" data-act="go-lb"><span class="sepuh-avas"><span>F</span><span>M</span><span>Z</span></span><span>Sepuh Komik Ini</span></button>';
+      var readers = social.readers || [];
+      h += '<div class="sepuh-bar"><span class="sepuh-avas">' + (readers.length ? readers.slice(0, 5).map(function (r) { return seriesFace(r); }).join('') : '') + '</span><span>' + (readers.length ? 'Sepuh Komik Ini' : 'Belum ada pembaca tercatat') + '</span></div>';
 
       if (s.synopsis) h += '<p class="syn">' + esc(s.synopsis) + '</p>';
 
@@ -3205,42 +3379,38 @@ function pageAuraBadge() {
         '<button class="det-tab ' + (S.dtab === 'review' ? 'on' : '') + '" data-act="dtab" data-v="review">' + cic('eye') + '<span>Review</span></button></div>';
 
       if (S.dtab === 'komentar') {
-        var ckey = 'fm_s_komentar_' + s.id;
-        var listC = store.get(ckey, []);
-        if (!Array.isArray(listC)) listC = [];
-        var votes = store.get('fm_votes', {});
+        var listC = (social.comments || []).slice();
+        if (S.comSort !== 'new') listC.sort(function (a, b) { return (b.up || 0) - (a.up || 0); });
         h += '<div class="sec"><span class="mute">' + listC.length + ' komentar</span><button class="f-chip" data-act="csort">' + (S.comSort === 'new' ? 'Paling baru' : 'Teratas') + '</button></div>';
         h += '<div class="rules-box"><button class="rules-hd" data-act="rules-tgl"><span>Aturan komentar</span><span>' + (S.rulesOpen ? 'Tutup' : 'Lihat') + '</span></button>' +
           (S.rulesOpen ? '<ol class="rules-list"><li>Hormati sesama pembaca. Dilarang rasis, SARA, atau provokasi.</li><li>Jangan kirim konten terlarang.</li><li>Dilarang spoiler ending atau chapter jauh di depan.</li><li>Jangan spam demi menaikkan Aura.</li></ol><div class="rules-warn">Pelanggaran berat bisa membuat akun dibatasi.</div>' : '') + '</div>';
-
+        if (social.error) h += '<div class="empty">' + esc(social.error) + '</div>';
         h += listC.length ? ('<div class="room-feed">' + listC.map(function (m) {
-          var voted = !!votes[m.id];
-          return '<div class="msg-card"><div class="msg-top"><span class="msg-user">' + esc(m.u) + '</span><span class="msg-time">' + esc(m.t) + '</span></div>' +
-            '<div class="msg-body">' + esc(m.m) + '</div>' +
-            '<div class="vote-bar"><button class="vote-btn ' + (voted ? 'on' : '') + '" data-act="upvote" data-ckey="' + esc(ckey) + '" data-mid="' + esc(m.id) + '">' + cic('up') + '<span>' + (m.up || 0) + '</span></button></div></div>';
+          var voted = !!(social.votes && social.votes[m.id]);
+          return '<div class="msg-card"><div class="msg-top series-who">' + seriesFace(m) + '<span class="msg-user">' + esc(m.display_name) + '</span>' + seriesBadges(m) + '<span class="msg-time">' + esc(seriesWhen(m.created_at)) + '</span></div>' +
+            '<div class="msg-body">' + esc(m.body) + '</div>' +
+            '<div class="vote-bar"><button class="vote-btn ' + (voted ? 'on' : '') + '" data-act="upvote" data-series="' + esc(seriesKey(s)) + '" data-mid="' + esc(m.id) + '">' + cic('up') + '<span>' + (m.up || 0) + '</span></button></div></div>';
         }).join('') + '</div>') : '<div class="empty">Belum ada komentar. Jadi yang pertama.</div>';
 
         if (S.user) {
-          h += '<form class="chat-form" id="sform" data-skey="' + esc(ckey) + '"><input id="smsg" placeholder="Tulis komentar..." autocomplete="off"><button type="submit" class="btn-sketch">' + cic('send') + '<span>Kirim</span></button></form>';
+          h += '<form class="chat-form" id="sform" data-series="' + esc(seriesKey(s)) + '"><input id="smsg" placeholder="Tulis komentar..." autocomplete="off"><button type="submit" class="btn-sketch">' + cic('send') + '<span>Kirim</span></button></form>';
         } else {
           h += '<button class="btn-sketch dark" style="width:100%" data-act="go-otp">Masuk untuk menulis komentar</button>';
         }
       } else if (S.dtab === 'review') {
-        var rkey = 'fm_s_review_' + s.id;
-        var listR = store.get(rkey, []);
-        if (!Array.isArray(listR)) listR = [];
+        var listR = social.reviews || [];
         h += '<div class="sec"><span class="mute">' + listR.length + ' review</span><span class="pill">Ulasan pembaca</span></div>';
         h += listR.length ? listR.map(function (rv) {
-          return '<div class="rev-card"><div class="msg-top"><span class="msg-user">' + esc(rv.u) + '</span><span class="msg-time">' + esc(rv.t) + '</span></div>' +
-            '<div class="rev-stars">&#9733;&#9733;&#9733;&#9733;&#9733; <span style="color:var(--ink);font-family:var(--head);font-size:17px">' + esc(rv.score || '9/10') + '</span></div>' +
-            (rv.art ? '<div class="rev-metrics"><span>Art: ' + esc(rv.art) + '</span><span>Story: ' + esc(rv.story) + '</span></div>' : '') +
-            '<div class="msg-body">' + esc(rv.m) + '</div></div>';
+          return '<div class="rev-card"><div class="msg-top series-who">' + seriesFace(rv) + '<span class="msg-user">' + esc(rv.display_name) + '</span><span class="msg-time">' + esc(seriesWhen(rv.created_at)) + '</span></div>' +
+            (rv.score ? '<div class="rev-stars"><span style="color:var(--ink);font-family:var(--head);font-size:17px">' + esc(rv.score) + '</span></div>' : '') +
+            (rv.art || rv.story ? '<div class="rev-metrics">' + (rv.art ? '<span>Art: ' + esc(rv.art) + '</span>' : '') + (rv.story ? '<span>Story: ' + esc(rv.story) + '</span>' : '') + '</div>' : '') +
+            '<div class="msg-body">' + esc(rv.body) + '</div></div>';
         }).join('') : '<div class="empty">Belum ada review. Tulis ulasan pertamamu.</div>';
         if (S.user) {
-          h += '<form class="prof-card" id="rform" data-rkey="' + esc(rkey) + '"><div class="set-t" style="margin-bottom:8px">Tulis Review Kamu</div>' +
+          h += '<form class="prof-card" id="rform" data-series="' + esc(seriesKey(s)) + '"><div class="set-t" style="margin-bottom:8px">Tulis Review Kamu</div>' +
             '<div class="row2"><input class="otp-inp" id="rArt" placeholder="Art (misal: 9/10)" style="margin-bottom:0"><input class="otp-inp" id="rStory" placeholder="Story (misal: 10/10)" style="margin-bottom:0"></div>' +
             '<input class="otp-inp" id="rmsg" placeholder="Tulis ulasan lengkap kamu...">' +
-            '<button type="submit" class="btn-sketch" style="width:100%">Publikasikan Review (+50 Aura)</button></form>';
+            '<button type="submit" class="btn-sketch" style="width:100%">Publikasikan Review</button></form>';
         } else {
           h += '<button class="btn-sketch dark" style="width:100%" data-act="go-otp">Masuk untuk menulis review</button>';
         }
@@ -3254,6 +3424,7 @@ function pageAuraBadge() {
         }).join('') : '<div class="empty">Belum ada chapter.</div>';
       }
       return h + '</div></div>' + bottomNav();
+      });
     });
     });
   }
@@ -3908,6 +4079,7 @@ function pageAuraBadge() {
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
+      if ((m = p.match(/^\/u\/([^/]+)/))) return pagePublicProfile(decodeURIComponent(m[1])).then(done);
       if (S.nav === 'settings') return done(pageSettings());
       if (S.nav === 'panduan') return done(pagePanduan());
       if (S.nav === 'badge') return done(pageAuraBadge());
@@ -3923,7 +4095,7 @@ function pageAuraBadge() {
       if (S.nav === 'profil') return done(pageProfil());
       if (p === '/privasi' || p === '/privasi/' || p === '/privasi.html') return done(pagePrivasi());
       if (p === '/admin-akses' || p === '/admin-akses/') return done(pageAdminLogs());
-      if (p !== '/' && p !== '/index.html' && p !== '/komik' && p !== '/komik/' && !/^\/series\//.test(p) && !/^\/chapter\//.test(p) && p !== '/pustaka' && p !== '/pustaka/' && p !== '/komunitas' && p !== '/komunitas/' && p !== '/search' && p !== '/search/') {
+      if (p !== '/' && p !== '/index.html' && p !== '/komik' && p !== '/komik/' && !/^\/series\//.test(p) && !/^\/chapter\//.test(p) && !/^\/u\//.test(p) && p !== '/pustaka' && p !== '/pustaka/' && p !== '/komunitas' && p !== '/komunitas/' && p !== '/search' && p !== '/search/') {
         return done(pageNotFound());
       }
       return done(pageHome());
@@ -3993,6 +4165,35 @@ function pageAuraBadge() {
     if (act === 'notif') { return openNotifSheet(); }
     if (act === 'ntab') { S.ntab = v; return openNotifSheet(); }
     if (act === 'close-sheet') { closeSheet(); return; }
+    if (act === 'share-profile') { if (window.FZShare) window.FZShare.open({ username: S.user && S.user.username, name: S.user && S.user.name }); return; }
+    if (act === 'share-user') { if (window.FZShare) window.FZShare.open({ username: v, name: b.getAttribute('data-name') }); return; }
+    if (act === 'profile-login') {
+      try { sessionStorage.setItem('fz_return_profile', '/u/' + encodeURIComponent(v)); sessionStorage.setItem('fz_pending_friend', v); } catch (e) {}
+      S.nav = 'profil'; S.showAuth = true; return go('/');
+    }
+    if (act === 'profile-friend') {
+      var friendUser = v;
+      var friendKey = b.getAttribute('data-key');
+      var friendAct = b.getAttribute('data-state');
+      var friendId = b.getAttribute('data-id');
+      if (friendAct === 'accept' && friendId) {
+        profileRest('fahmzy_friend_requests?id=eq.' + encodeURIComponent(friendId), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'accepted' }) }).then(function () { render(); }).catch(function (err) { alert(err.message || 'Permintaan belum bisa diterima.'); });
+        return;
+      }
+      if (friendAct !== 'add') return;
+      profileRest('rpc/fahmzy_ensure_profile', { method: 'POST', body: '{}' }).then(function (ensured) {
+        return profileRest('rpc/fahmzy_lookup_friend', { method: 'POST', body: JSON.stringify({ p_query: friendUser }) }).then(function (found) {
+          if (!found || !found.user_key) throw new Error('Profil tidak ditemukan.');
+          if (ensured && ensured.user_key === found.user_key) throw new Error('Tidak bisa menambahkan diri sendiri.');
+          return profileRest('fahmzy_friend_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+            from_key: ensured.user_key, to_key: found.user_key, from_owner: window.FZAuth.uid(), to_owner: found.owner_id || null,
+            from_name: String((S.user && (S.user.name || S.user.username)) || 'Pembaca').slice(0, 40),
+            to_name: String(found.display_name || found.username || friendUser).slice(0, 40), status: 'pending'
+          }) });
+        });
+      }).then(function () { render(); }).catch(function (err) { alert(err.message || 'Permintaan belum terkirim.'); });
+      return;
+    }
     if (act === 'go-otp' || act === 'show-auth') { S.nav = 'profil'; S.showAuth = true; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'hide-auth') { S.showAuth = false; return render(); }
     if (act === 'amode') { if (S.authBusy) return; S.authMode = v; S.authMsg = ''; S.authErr = false; S.otpSent = false; S.regPass = ''; S.loginPass = ''; S.otpInput = ''; return render(); }
@@ -4103,15 +4304,21 @@ function pageAuraBadge() {
     }
 
     if (act === 'upvote') {
-      var ckey = b.getAttribute('data-ckey'), mid = b.getAttribute('data-mid');
-      var votes = store.get('fm_votes', {});
-      var listC = store.get(ckey, []);
-      var delta = votes[mid] ? -1 : 1;
-      votes[mid] = !votes[mid];
-      listC.forEach(function (it) { if (it.id === mid) it.up = Math.max(0, (it.up || 0) + delta); });
-      store.set('fm_votes', votes); store.set(ckey, listC);
-      if (delta > 0) addAura(10);
-      return render();
+      if (!window.FZAuth || !window.FZAuth.uid()) return;
+      var seriesId = b.getAttribute('data-series'), mid = Number(b.getAttribute('data-mid'));
+      var pack = seriesSocial[seriesId];
+      if (!pack || !mid) return;
+      var voted = !!(pack.votes && pack.votes[mid]);
+      pack.votes = pack.votes || {};
+      pack.votes[mid] = !voted;
+      (pack.comments || []).forEach(function (it) { if (it.id === mid) it.up = Math.max(0, (it.up || 0) + (voted ? -1 : 1)); });
+      render();
+      var uid = window.FZAuth.uid();
+      var req = voted
+        ? seriesRest('fahmzy_series_comment_votes?comment_id=eq.' + mid + '&owner_id=eq.' + encodeURIComponent(uid), { method: 'DELETE' })
+        : seriesRest('fahmzy_series_comment_votes', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ comment_id: mid, owner_id: uid }) });
+      req.then(function () { return loadSeriesSocial({ folder: seriesId }, true); }).then(function () { render(); }).catch(function () { loadSeriesSocial({ folder: seriesId }, true).then(function () { render(); }); });
+      return;
     }
 
     if (act === 'tgl-pref') { S.prefs[v] = !S.prefs[v]; store.set('fm_prefs', S.prefs); return render(); }
@@ -4148,11 +4355,19 @@ function pageAuraBadge() {
     if (act === 'rate-open') { return openRateSheet(v); }
     if (act === 'set-rate') {
       var sidR = b.getAttribute('data-sid');
-      var rt = store.get('fm_rates', {});
-      rt[sidR] = Number(v) || 5;
-      store.set('fm_rates', rt);
-      addAura(15);
-      closeSheet(); return render();
+      var rating = Math.max(1, Math.min(5, Number(v) || 0));
+      if (!sidR || !rating || !window.FZAuth || !window.FZAuth.uid()) { closeSheet(); return; }
+      var packR = seriesSocial[sidR] || { key: sidR, comments: [], reviews: [], readers: [], summary: {}, myRate: 0, votes: {}, ready: true };
+      packR.myRate = rating;
+      seriesSocial[sidR] = packR;
+      closeSheet();
+      render();
+      seriesRest('fahmzy_series_ratings?on_conflict=series_id,owner_id', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ series_id: sidR, owner_id: window.FZAuth.uid(), rating: rating, updated_at: new Date().toISOString() })
+      }).then(function () { return loadSeriesSocial({ folder: sidR }, true); }).then(function () { render(); }).catch(function () {});
+      return;
     }
 
     if (act === 'do-login') {
@@ -4265,7 +4480,19 @@ function pageAuraBadge() {
     if (act === 'back') return history.length > 1 ? go('/') : go('/');
     if (act === 'back-series') return go('/series/' + encodeURIComponent(v));
     if (act === 'order') { S.order = S.order === 'desc' ? 'asc' : 'desc'; return render(); }
-    if (act === 'bm') { var l = store.get('fm_bm', []), i = l.indexOf(v); if (i >= 0) l.splice(i, 1); else l.push(v); store.set('fm_bm', l); return render(); }
+    if (act === 'bm') {
+      var l = store.get('fm_bm', []), i = l.indexOf(v);
+      var on = i < 0;
+      if (i >= 0) l.splice(i, 1); else l.push(v);
+      store.set('fm_bm', l);
+      var bmSeries = (S.series || []).filter(function (x) { return String(x.id) === String(v) || seriesKey(x) === String(v); })[0];
+      if (bmSeries && window.FZAuth && window.FZAuth.uid()) {
+        seriesRest('rpc/fahmzy_series_bookmark', { method: 'POST', body: JSON.stringify({ p_series: seriesKey(bmSeries), p_on: on }) }).then(function () {
+          return loadSeriesSocial(bmSeries, true);
+        }).then(function () { render(); }).catch(function () {});
+      }
+      return render();
+    }
     if (!r) return;
     if (act === 'rprev' && r.older) return go(r.older);
     if (act === 'rnext' && r.newer) return go(r.newer);
@@ -4377,28 +4604,38 @@ function pageAuraBadge() {
   document.addEventListener('submit', function (e) {
     if (e.target && e.target.id === 'sform') {
       e.preventDefault();
-      if (!S.user) return;
-      var skey = e.target.getAttribute('data-skey');
+      if (!S.user || !window.FZAuth || !window.FZAuth.uid()) return;
+      var seriesId = e.target.getAttribute('data-series');
       var sinp = document.getElementById('smsg');
-      if (!sinp || !sinp.value.trim() || !skey) return;
-      var listM = store.get(skey, []);
-      listM.unshift({ id: 'c_' + Date.now(), u: S.user.name, b: 'leg', bl: 'S', t: 'Baru saja', m: sinp.value.trim(), up: 1 });
-      store.set(skey, listM.slice(0, 50));
-      addAura(10);
-      render();
+      if (!sinp || !sinp.value.trim() || !seriesId) return;
+      var body = sinp.value.trim();
+      sinp.value = '';
+      seriesRest('fahmzy_series_comments', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+        series_id: seriesId, owner_id: window.FZAuth.uid(),
+        display_name: String(S.user.name || S.user.username || 'Pembaca').slice(0, 40),
+        username: S.user.username || null,
+        avatar: /^https:\/\//.test(S.user.avatar || '') ? S.user.avatar : null,
+        frame: S.user.frame || null, body: body
+      }) }).then(function () { return loadSeriesSocial({ folder: seriesId }, true); }).then(function () { render(); }).catch(function (err) { alert(err.message || 'Komentar belum terkirim.'); });
     }
     if (e.target && e.target.id === 'rform') {
       e.preventDefault();
-      if (!S.user) return;
-      var rkey = e.target.getAttribute('data-rkey');
+      if (!S.user || !window.FZAuth || !window.FZAuth.uid()) return;
+      var reviewSeries = e.target.getAttribute('data-series');
       var rinp = document.getElementById('rmsg');
       var art = document.getElementById('rArt'), story = document.getElementById('rStory');
-      if (!rinp || !rinp.value.trim() || !rkey) return;
-      var listR = store.get(rkey, []);
-      listR.unshift({ u: S.user.name, b: 'leg', bl: 'S', score: '10/10', art: (art && art.value.trim()) || '9/10', story: (story && story.value.trim()) || '10/10', t: 'Baru saja', m: rinp.value.trim() });
-      store.set(rkey, listR.slice(0, 40));
-      addAura(50);
-      render();
+      if (!rinp || !rinp.value.trim() || !reviewSeries) return;
+      seriesRest('fahmzy_series_reviews?on_conflict=series_id,owner_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({
+        series_id: reviewSeries, owner_id: window.FZAuth.uid(),
+        display_name: String(S.user.name || S.user.username || 'Pembaca').slice(0, 40),
+        username: S.user.username || null,
+        avatar: /^https:\/\//.test(S.user.avatar || '') ? S.user.avatar : null,
+        frame: S.user.frame || null,
+        body: rinp.value.trim(),
+        art: art && art.value.trim() ? art.value.trim() : null,
+        story: story && story.value.trim() ? story.value.trim() : null,
+        score: null
+      }) }).then(function () { return loadSeriesSocial({ folder: reviewSeries }, true); }).then(function () { render(); }).catch(function (err) { alert(err.message || 'Review belum terkirim.'); });
     }
   });
 
@@ -4452,7 +4689,15 @@ function pageAuraBadge() {
     }
     render();
     if (window.FZAuth && window.FZAuth.user()) {
-      loadServerProfile().then(function () { return refreshAdminFlag(); }).then(function () { render(); }).catch(function () {});
+      loadServerProfile().then(function () { return refreshAdminFlag(); }).then(function () {
+        var back = '';
+        try { back = sessionStorage.getItem('fz_return_profile') || ''; } catch (e) {}
+        if (back && back.indexOf('/u/') === 0) {
+          try { sessionStorage.removeItem('fz_return_profile'); } catch (e2) {}
+          return go(back);
+        }
+        render();
+      }).catch(function () {});
     }
   });
 

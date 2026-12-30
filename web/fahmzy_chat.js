@@ -547,6 +547,9 @@
       if (who) openWhoProfile(who);
     }
     else if (a === 'close-who') { var sh = document.getElementById('fzChatProfile'); if (sh) sh.remove(); }
+    else if (a === 'share-who') {
+      if (window.FZShare) window.FZShare.open({ username: b.getAttribute('data-user'), name: b.getAttribute('data-name') });
+    }
     else if (a === 'mention') {
       var un = b.getAttribute('data-user');
       rest('fahmzy_public_profiles?username=eq.' + encodeURIComponent(un) + '&select=username&limit=1').then(function () { openWhoByName(un); }).catch(function () { openWhoByName(un); });
@@ -627,7 +630,8 @@
       '<div>@' + esc(m.username || 'pembaca') + '</div>' +
       '<p>' + esc(m.bio || 'Belum ada bio.') + '</p>' +
       '<button type="button" data-fzc="close-who">Tutup</button>' +
-      '<button type="button" class="fzc-sheet-btn" data-fzc="close-who">Lihat profil</button></div>';
+      '<button type="button" class="fzc-sheet-btn" data-fzc="share-who" data-user="' + esc(m.username || '') + '" data-name="' + esc(m.display_name || '') + '">Bagikan</button>' +
+      '<a class="fzc-sheet-btn" href="/u/' + encodeURIComponent(m.username || '') + '" data-go="/u/' + encodeURIComponent(m.username || '') + '">Lihat profil</a></div>';
     document.body.appendChild(sheet);
   }
   (function bindSwipe() {
