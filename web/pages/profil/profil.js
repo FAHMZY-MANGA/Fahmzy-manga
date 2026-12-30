@@ -25,7 +25,7 @@ window.FZPages.profil = {
       var ini = String(S.user.name || 'U').charAt(0).toUpperCase();
       h += '<div class="fz-pf-card">' +
         '<div class="fz-pf-top">' +
-          '<div class="fz-pf-ava">' + (ava ? '<img src="' + esc(ava) + '" alt="" onerror="this.style.display=\'none\';this.parentNode.textContent=\'' + esc(ini) + '\'">' : esc(ini)) + '</div>' +
+          '<div class="fz-pf-ava">' + (ava ? '<img src="' + esc(ava) + '" alt="">' : esc(ini)) + '</div>' +
           '<div style="min-width:0;flex:1">' +
             '<div style="font-size:17px;font-weight:800">' + esc(S.user.name) + '</div>' +
             '<div style="font-size:12px;color:var(--mut,#9ca3af);margin-top:2px">' + esc(S.user.email || 'Anggota FAHMZY MANGA') + '</div>' +

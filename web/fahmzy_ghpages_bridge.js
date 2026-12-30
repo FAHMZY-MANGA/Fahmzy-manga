@@ -553,9 +553,32 @@
     var userKey = "fz_gh_user";
     var otpStateKey = "fz_gh_otp_pending";
     if (pathOnly === "/auth/me") {
-      var saved = null;
-      try { saved = JSON.parse(localStorage.getItem(userKey) || "null"); } catch (e) {}
-      return jsonResponse({ ok: !!saved, user: saved });
+      if (window.FZAuth && window.FZAuth.user()) {
+        return jsonResponse({ ok: true, user: window.FZAuth.user() });
+      }
+      return jsonResponse({ ok: false, user: null });
+    }
+    if (pathOnly === "/auth/otp-send" && window.FZAuth) {
+      var suBody = {};
+      try { suBody = JSON.parse((init && init.body) || "{}"); } catch (e) {}
+      if (suBody.purpose === "reset") {
+        return jsonResponse({ ok: false, error: "Reset password memakai email dari Supabase. Coba lagi nanti." }, 400);
+      }
+      var suEmail = String(suBody.email || "").trim().toLowerCase();
+      var suUser = String(suBody.username || "").trim();
+      var suPass = String(suBody.password || "").trim();
+      if (!suEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suEmail)) {
+        return jsonResponse({ ok: false, error: "Masukkan alamat email yang valid." }, 400);
+      }
+      if (!suUser || suUser.length < 3) return jsonResponse({ ok: false, error: "Username minimal 3 karakter." }, 400);
+      if (!suPass || suPass.length < 6) return jsonResponse({ ok: false, error: "Password minimal 6 karakter." }, 400);
+      var made = await window.FZAuth.signUp(suEmail, suPass, suUser);
+      if (!made || !made.ok) return jsonResponse({ ok: false, error: (made && made.error) || "Pendaftaran gagal." }, 400);
+      if (made.user) {
+        localStorage.setItem(userKey, JSON.stringify(made.user));
+        return jsonResponse({ ok: true, user: made.user, msg: "Akun dibuat." });
+      }
+      return jsonResponse({ ok: true, confirm: true, msg: "Cek email untuk konfirmasi akun, lalu masuk." });
     }
     if (pathOnly === "/auth/otp-send") {
       var sBody = {};
@@ -691,6 +714,16 @@
       localStorage.setItem(userKey, JSON.stringify(usrNew));
       return jsonResponse({ ok: true, user: usrNew });
     }
+    if (pathOnly === "/auth/google" && window.FZAuth) {
+      var gAuthBody = {};
+      try { gAuthBody = JSON.parse((init && init.body) || "{}"); } catch (e) {}
+      var gTok = String(gAuthBody.credential || "").trim();
+      if (!gTok) return jsonResponse({ ok: false, error: "Login Google gagal dibaca. Coba lagi." }, 400);
+      var gAuth = await window.FZAuth.signInGoogle(gTok);
+      if (!gAuth || !gAuth.ok) return jsonResponse({ ok: false, error: (gAuth && gAuth.error) || "Login Google ditolak." }, 401);
+      localStorage.setItem(userKey, JSON.stringify(gAuth.user));
+      return jsonResponse({ ok: true, user: gAuth.user });
+    }
     if (pathOnly === "/auth/google") {
       var gBody = {};
       try { gBody = JSON.parse((init && init.body) || "{}"); } catch (e) {}
@@ -720,6 +753,12 @@
         var ident = String(body.ident || "").trim().toLowerCase();
         var pw = String(body.password || "").trim();
         if (!ident || !pw) return jsonResponse({ ok: false, error: "Email/username dan password wajib diisi." }, 400);
+        if (window.FZAuth) {
+          var signed = await window.FZAuth.signIn(ident, pw);
+          if (!signed || !signed.ok) return jsonResponse({ ok: false, error: (signed && signed.error) || "Email atau password salah." }, 401);
+          localStorage.setItem(userKey, JSON.stringify(signed.user));
+          return jsonResponse({ ok: true, user: signed.user });
+        }
         var secret = await sbPass(pw);
         var remote = sbEnabled() ? await sbFindUser(ident, secret) : null;
         if (remote && remote.ok) {
@@ -754,8 +793,10 @@
       return jsonResponse({ ok: true, user: usr });
     }
     if (pathOnly === "/auth/logout") {
+      if (window.FZAuth) await window.FZAuth.signOut();
       localStorage.setItem(ACC_KEY, JSON.stringify(accounts()));
       localStorage.removeItem(userKey);
+      localStorage.removeItem("fm_user");
       return jsonResponse({ ok: true });
     }
     if (pathOnly === "/api/leaderboard") {

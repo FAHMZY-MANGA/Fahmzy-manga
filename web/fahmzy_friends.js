@@ -24,6 +24,7 @@
     return 'dm_' + [a, b].sort().join('').slice(0, 32);
   }
   function hdr(extra) {
+    if (window.FZAuth && window.FZAuth.headers) return window.FZAuth.headers(extra || {});
     return Object.assign({ apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, extra || {});
   }
   async function rest(path, opts) {
@@ -77,7 +78,7 @@
     box.className = 'fz-fr-profile';
     var h = '<div class="fz-fr-profile-card">' +
       '<button type="button" class="fz-fr-close" data-fzf="close-profile" aria-label="Tutup">Tutup</button>' +
-      (p.banner ? '<div class="fz-fr-banner"><img src="' + esc(p.banner) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></div>' : '') +
+      (p.banner ? '<div class="fz-fr-banner"><img src="' + esc(p.banner) + '" alt=""></div>' : '') +
       '<div class="fz-fr-profile-hero">' + avatarBlock(p, 72) +
       '<div><div class="fz-fr-profile-name">' + esc(p.display_name || p.name || 'Teman') + '</div>' +
       '<div class="fz-fr-note">@' + esc(p.username || 'pembaca') + '</div></div></div>' +
@@ -153,6 +154,7 @@
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify({
           user_key: me,
+          owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null,
           display_name: String(u.name || u.username || 'Pembaca').slice(0, 40),
           username: String(u.username || u.name || 'pembaca').slice(0, 30),
           avatar: /^https:\/\//.test(String(u.avatar || '')) ? String(u.avatar).slice(0, 500) : null,
@@ -210,7 +212,7 @@
       }
       if (!target) { state.notice = 'Teman tidak ditemukan. Pakai kode teman mereka.'; paint(); return; }
       if (target === me) { state.notice = 'Tidak bisa menambahkan diri sendiri.'; paint(); return; }
-      await rest('fahmzy_friend_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ from_key: me, to_key: target, from_name: u.name || u.username || 'Pembaca', to_name: name, status: 'pending' }) });
+      await rest('fahmzy_friend_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ from_key: me, to_key: target, from_owner: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, from_name: u.name || u.username || 'Pembaca', to_name: name, status: 'pending' }) });
       state.query = '';
       state.notice = 'Permintaan teman terkirim.';
       await refresh();

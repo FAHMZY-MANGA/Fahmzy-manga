@@ -57,7 +57,7 @@ window.FZPages.leaderboard = {
       if (!u) return '<div class="pod-ava-empty" data-no-border="1">-</div>';
       var ini = String(u.name || '?').charAt(0).toUpperCase();
       if (u.ava) {
-        return '<div class="pod-ava-ini"><img src="' + esc(u.ava) + '" alt="" onerror="this.style.display=\'none\';this.parentNode.textContent=\'' + esc(ini) + '\'"></div>';
+        return '<div class="pod-ava-ini"><img src="' + esc(u.ava) + '" alt=""></div>';
       }
       return '<div class="pod-ava-ini" style="position:relative;overflow:visible" ' + (u.isMe ? 'data-me-ava="1"' : 'data-no-border="1"') + '>' + esc(ini) + (u.border ? '<img src="' + esc(u.border) + '" alt="" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:128%;height:128%;max-width:none;object-fit:contain;pointer-events:none;z-index:5">' : '') + '</div>';
     }
