@@ -3068,7 +3068,7 @@ function pageAuraBadge() {
         window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer) };
         var isNarrow = S.narrow || S.prefs.pageWidth === 'fit';
         return '<div class="rbar"><button class="ib" data-act="back-series" data-v="' + esc(s.id) + '" aria-label="Kembali">' + ic('back') + '</button><div class="tl"><b>' + esc(s.title) + '</b><span>' + esc(c.title) + '</span></div></div>' +
-          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr).map(function(u){ return /pstatic\.net|webtoons\.com/i.test(String(u)) ? (FZ_IMG_PROXY + '/img?url=' + encodeURIComponent(u)) : u; }); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img referrerpolicy="no-referrer" onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" alt="">'; }); })(pg).join('') : '<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>') + '</div>' +
+          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? ((window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, pg.length, false, c) : '') + (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr).map(function(u){ return /pstatic\.net|webtoons\.com/i.test(String(u)) ? (FZ_IMG_PROXY + '/img?url=' + encodeURIComponent(u)) : u; }); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img referrerpolicy="no-referrer" onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" alt="">'; }); })(pg).join('')) : ('<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>' + (window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, 0, true, c) : ''))) + '</div>' +
           '<div class="tbar"><button data-act="rprev"' + (older ? '' : ' disabled') + '>' + ic('prev') + '<span>Lalu</span></button><button data-act="rlist">' + ic('list') + '<span>Chapter</span></button>' +
           '<button data-act="rauto" class="' + (auto ? 'on' : '') + '" id="autob">' + ic(auto ? 'pause' : 'play') + '<span>Auto</span></button><button data-act="rmode" class="' + (isNarrow ? 'on' : '') + '">' + ic('sliders') + '<span>Mode</span></button>' +
           '<button data-act="rnext"' + (newer ? '' : ' disabled') + '>' + ic('next') + '<span>Lanjut</span></button></div>';
@@ -5845,7 +5845,7 @@ function pageAuraBadge() {
                 var src = /pstatic\.net|webtoons\.com/i.test(String(u)) ? (FZ_IMG_PROXY + '/img?url=' + encodeURIComponent(u)) : u;
                 return '<img referrerpolicy="no-referrer" loading="' + (idx < 6 ? 'eager' : 'lazy') + '" src="' + src + '" alt="">';
               }).join('');
-              __pbox.innerHTML = __html;
+              __pbox.innerHTML = (window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(__s, __pg.length, false, __rd && __rd.c) : '') + __html;
               return;
             }
           }
@@ -5958,6 +5958,10 @@ function pageAuraBadge() {
             var pcMapped = cPages.map(toRawUrl).filter(Boolean);
             if (pcMapped.length) {
               renderFallbackPages(pagesBox, pcMapped);
+              if (window.__fzOfficialNoticeHtml && !pagesBox.querySelector('.fz-official-note')) {
+                var _fzNt = window.__fzOfficialNoticeHtml(typeof curS !== 'undefined' ? curS : null, pcMapped.length, false, typeof curC !== 'undefined' ? curC : null);
+                if (_fzNt) pagesBox.insertAdjacentHTML('afterbegin', _fzNt);
+              }
               return;
             }
           }
@@ -6098,7 +6102,12 @@ function pageAuraBadge() {
     } catch (_) {}
 
     if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
-      document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum tersedia (data lokal kosong dan sumber tidak mengembalikan gambar).";
+      { document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum tersedia (data lokal kosong dan sumber tidak mengembalikan gambar).";
+        var _fzPb = document.getElementById('pages');
+        if (_fzPb && window.__fzOfficialNoticeHtml && !_fzPb.querySelector('.fz-official-note')) {
+          var _fzOff = window.__fzOfficialNoticeHtml(typeof curS !== 'undefined' ? curS : null, 0, true, typeof curC !== 'undefined' ? curC : null);
+          if (_fzOff) _fzPb.insertAdjacentHTML('beforeend', _fzOff);
+        } }
     }
   }
 
@@ -6383,6 +6392,35 @@ function pageAuraBadge() {
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
 })();
 })();
+
+window.__fzOfficialNoticeHtml = function (s, count, isEmpty, c) {
+  try {
+    var src = String((s && s.source) || "").toLowerCase();
+    var chOff = String((c && (c.chapter_url || c.url)) || "").trim();
+    var off = /^https?:\/\/[^/]*webtoons\.com/i.test(chOff)
+      ? chOff
+      : String((s && (s.url || s.source_url)) || "").trim();
+    if (!/^https?:\/\//i.test(off)) return "";
+    var isWt = src.indexOf("webtoon") !== -1 || /webtoons\.com/i.test(off);
+    if (!isEmpty && !(isWt && count > 0 && count <= 3)) return "";
+    var safeOff = off
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    var label = isWt ? "Baca di WEBTOON Resmi" : "Buka Sumber Resmi";
+    var note = isEmpty
+      ? "Halaman chapter ini belum tersedia di arsip lokal."
+      : "Chapter ini hanya menyimpan " + count + " gambar di arsip lokal (bisa long-strip utuh atau belum lengkap).";
+    return '<div class="fz-official-note" style="margin:12px auto;padding:12px 14px;max-width:560px;border:1px solid rgba(45,212,191,.35);border-radius:12px;background:rgba(15,23,32,.85);color:#e2e8f0;text-align:center;font-size:13px;line-height:1.45;">'
+      + '<div style="margin-bottom:8px;">' + note + '</div>'
+      + '<a href="' + safeOff + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;border-radius:999px;background:#14b8a6;color:#062825;font-weight:700;text-decoration:none;">' + label + '</a>'
+      + '</div>';
+  } catch (_) {
+    return "";
+  }
+};
 
 function __fzFetchCacheFast(url, ms) {
   if (!url) return Promise.resolve(null);
