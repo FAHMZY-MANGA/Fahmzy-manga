@@ -77,6 +77,7 @@
     box.className = 'fz-fr-profile';
     var h = '<div class="fz-fr-profile-card">' +
       '<button type="button" class="fz-fr-close" data-fzf="close-profile" aria-label="Tutup">Tutup</button>' +
+      (p.banner ? '<div class="fz-fr-banner"><img src="' + esc(p.banner) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></div>' : '') +
       '<div class="fz-fr-profile-hero">' + avatarBlock(p, 72) +
       '<div><div class="fz-fr-profile-name">' + esc(p.display_name || p.name || 'Teman') + '</div>' +
       '<div class="fz-fr-note">@' + esc(p.username || 'pembaca') + '</div></div></div>' +
@@ -149,8 +150,9 @@
           user_key: me,
           display_name: String(u.name || u.username || 'Pembaca').slice(0, 40),
           username: String(u.username || u.name || 'pembaca').slice(0, 30),
-          avatar: /^https:\/\//.test(String(u.avatar || '')) ? String(u.avatar).slice(0, 300) : null,
+          avatar: /^https:\/\//.test(String(u.avatar || '')) ? String(u.avatar).slice(0, 500) : null,
           frame: String(u.frame || 'fr-none').slice(0, 40),
+          banner: /^https:\/\//.test(String(u.banner || '')) ? String(u.banner).slice(0, 500) : null,
           bio: String(bio).slice(0, 180),
           reading: hist,
           bookmarks: bm,

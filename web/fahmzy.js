@@ -527,8 +527,10 @@ function fzRenderFrameOverlay(container, frameObj) {
     dtab: 'detail', setSub: '', faqOpen: -1, faqQ: '',
     auraTab: 'aura', badgeFilter: 'all', lbTab: 'season',
     rulesOpen: false, comSort: 'new', acctOpen: false,
-    avaModalTab: 'frame', draftAva: '', draftFrame: '',
+    avaModalTab: 'frame', draftAva: '', draftFrame: '', frameCat: 'semua',
     draftBanner: '', bannerZoom: 1, bannerY: 50,
+    acctEdit: '', acctMsg: '',
+    cropKind: '', cropSrc: '', cropZoom: 1, cropX: 0, cropY: 0, cropRot: 0,
     prefs: Object.assign({}, defaultPrefs, store.get('fm_prefs', {})),
     user: store.get('fm_user', null) || store.get('fz_gh_user', null),
     authMode: 'login', loginIdent: '', loginPass: '',
@@ -1198,10 +1200,10 @@ function fzRenderFrameOverlay(container, frameObj) {
     if (!S.user) {
       body = item('show-auth', 'Masuk / Daftar', ic('user'));
     } else {
-      body = item('nav" data-v="profil', 'Profil', ic('user')) +
+      body = item('go-akun', 'Profil', ic('user')) +
         item('acct-chat', 'Chat', ic('chat')) +
         item('notif', 'Notifikasi', ic('bell')) +
-        item('go-settings', 'Pengaturan', ic('sliders')) +
+        item('go-akun', 'Pengaturan', ic('sliders')) +
         item('go-lb', 'Leaderboard', cic('trophy')) +
         item('go-badge', 'Aura &amp; Badge', cic('crown')) +
         item('go-panduan', 'Panduan', cic('help')) +
@@ -2752,21 +2754,25 @@ function pageAuraBadge() {
       } else {
         var ava = curAvatarUrl(), fr = curFrameCls();
         var frObj = FRAMES.filter(function (x) { return x.id === fr; })[0] || FRAMES[0];
-        h += '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:12px">' + renderAvaWithFrame(ava, fr, 50) +
-          '<div><div class="set-t">Foto profil &amp; bingkai</div><div class="set-s">' + esc(frObj.name) + '</div></div></div>' +
-          '<button class="btn-sketch dark" style="padding:6px 12px;font-size:16px" data-act="open-avam" data-v="photo">Pilih</button></div>' +
+        var photoThumb = '<img class="fz-akun-thumb" src="' + esc(ava) + '" alt="">';
+        h += '<div class="fz-akun-card"><div class="fz-akun-main">' + photoThumb +
+          '<div><div class="set-t">Foto profil</div><div class="set-s">JPG, PNG atau WebP, maks 5 MB</div></div></div>' +
+          '<button type="button" class="fz-akun-btn" data-act="pick-photo">Ganti</button></div>' +
+          '<input type="file" id="avaPick" accept="image/jpeg,image/png,image/webp" hidden>' +
 
-          '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:12px">' + renderAvaWithFrame(ava, fr, 50) +
-          '<div><div class="set-t">Avatar &amp; bingkai (56 Gratis)</div><div class="set-s">Bingkai bercahaya untuk komentar &amp; profil</div></div></div>' +
-          '<button class="btn-sketch dark" style="padding:6px 12px;font-size:16px" data-act="open-avam" data-v="frame">Pilih</button></div>' +
+          '<div class="fz-akun-card"><div class="fz-akun-main">' + renderAvaWithFrame(ava, fr, 46) +
+          '<div><div class="set-t">Avatar &amp; bingkai</div><div class="set-s">Foto kamu · ' + esc(frObj.name || 'Tanpa bingkai') + '</div></div></div>' +
+          '<button type="button" class="fz-akun-btn" data-act="open-avam" data-v="frame">Pilih</button></div>' +
 
-          '<div class="ob-ava-row"><div style="display:flex;align-items:center;gap:12px"><div style="width:66px;height:38px;border-radius:8px;overflow:hidden;background:#1d222d;border:1px solid rgba(100,216,203,.3)"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(S.user.banner || S.profile || '') + '" style="width:100%;height:100%;object-fit:cover" alt="" onerror="this.style.display=\'none\'"></div>' +
-          '<div><div class="set-t">Banner profil</div><div class="set-s">Atur gambar, zoom &amp; posisi</div></div></div>' +
-          '<button class="btn-sketch dark" style="padding:6px 12px;font-size:16px" data-act="open-bnm">Ganti</button></div>' +
+          '<div class="fz-akun-card"><div class="fz-akun-main"><div class="fz-akun-banner">' +
+          (S.user.banner ? '<img src="' + esc(S.user.banner) + '" alt="">' : '') +
+          '</div><div><div class="set-t">Banner profil</div><div class="set-s">JPG atau PNG, rasio 3:1, maksimal 4 MB</div></div></div>' +
+          '<button type="button" class="fz-akun-btn" data-act="pick-banner">Ganti</button></div>' +
+          '<input type="file" id="bnPick" accept="image/jpeg,image/png,image/webp" hidden>' +
 
-          '<div class="prof-card"><label class="otp-lbl">Nama Tampilan</label><input class="otp-inp" id="setName" value="' + esc(S.user.name) + '">' +
-          '<label class="otp-lbl">Username</label><input class="otp-inp" id="setUser" value="' + esc(S.user.username) + '">' +
-          '<button class="btn-sketch" style="width:100%" data-act="save-akun">Simpan Perubahan Akun</button></div>';
+          akunField('name', 'Nama', S.user.name, 'Nama ini yang tampil di profil kamu.') +
+          akunField('user', 'Username', '@' + (S.user.username || ''), 'Huruf, angka, dan garis bawah. 3 sampai 18 karakter.');
+        if (S.acctMsg) h += '<div class="fz-fr-note">' + esc(S.acctMsg) + '</div>';
       }
     } else if (sub === 'baca') {
       h += '<div class="prof-card"><div class="comm-grp-lbl" style="margin-top:0">MODE BACA</div>' +
@@ -3302,35 +3308,60 @@ function pageAuraBadge() {
     for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('on', j === c);
   }
 
+  function akunField(kind, label, value, hint) {
+    if (S.acctEdit === kind) {
+      return '<div class="fz-akun-card fz-akun-edit"><div class="set-t">' + label + '</div>' +
+        '<input class="otp-inp" id="' + (kind === 'name' ? 'setName' : 'setUser') + '" maxlength="' + (kind === 'name' ? '40' : '18') + '" value="' + esc(kind === 'user' ? String(S.user.username || '') : String(S.user.name || '')) + '">' +
+        '<div class="set-s">' + hint + '</div>' +
+        '<div class="fz-akun-edit-acts"><button type="button" class="btn-sketch" data-act="save-akun-field" data-v="' + kind + '">Simpan</button>' +
+        '<button type="button" class="btn" data-act="cancel-akun-field">Batal</button></div></div>';
+    }
+    return '<div class="fz-akun-card"><div><div class="set-t">' + label + '</div><div class="set-s">' + esc(value) + '</div></div>' +
+      '<button type="button" class="fz-akun-btn" data-act="edit-akun-field" data-v="' + kind + '">Ubah</button></div>';
+  }
+
+  function frameCategory(f) {
+    var n = String((f && f.name) || '').toLowerCase();
+    if (!f || f.id === 'fr-none') return 'semua';
+    if (/hat|ears|clown|love|starry|bunny|frog|fox|cat|sweat|ghost/.test(n)) return 'lucu';
+    if (/snow|sakura|season|winter/.test(n)) return 'musiman';
+    return 'keren';
+  }
+
   function openAvatarModal() {
     if (!S.user) return;
     var ava = S.draftAva || curAvatarUrl();
     var fr = S.draftFrame || curFrameCls();
     var frObj = FRAMES.filter(function (x) { return x.id === fr; })[0] || FRAMES[0];
 
-    var h = '<div class="box"><div class="sec"><span class="pill">Ubah avatar</span><button class="pf-link" style="width:auto" data-act="close-sheet">Tutup</button></div>' +
-      '<p class="mute" style="margin-top:0">Pilih foto dan bingkai. Pratinjaunya langsung kelihatan. Semua bingkai terbuka gratis.</p>' +
-      '<div style="display:flex;align-items:center;gap:14px">' + renderAvaWithFrame(ava, fr, 64) +
-      '<div><div class="set-t">' + esc(S.user.name) + '</div><div class="set-s">Foto kamu &bull; ' + esc(frObj.name) + '</div></div></div>';
-
-    h += '<div class="live-preview-box">' + renderAvaWithFrame(ava, fr, 38) +
-      '<div><div class="msg-user">' + esc(S.user.name) + userMiniBadges() + '</div>' +
-      '<div class="msg-body" style="font-size:13.5px">Twist chapter ini nggak ketebak sama sekali.</div></div></div>';
+    var h = '<div class="box fz-avam"><div class="fz-sheet-head"><div><div class="set-t">Ubah avatar</div><div class="set-s">Pilih foto dan bingkai. Pratinjaunya langsung kelihatan.</div></div>' +
+      '<button type="button" class="fz-sheet-x" data-act="close-sheet" aria-label="Tutup">Tutup</button></div>' +
+      '<div class="fz-avam-preview">' + renderAvaWithFrame(ava, fr, 64) +
+      '<div><div class="set-t">' + esc(S.user.name) + '</div><div class="set-s">Foto kamu · ' + esc(frObj.name) + '</div></div></div>' +
+      '<div class="live-preview-box">' + renderAvaWithFrame(ava, fr, 38) +
+      '<div><div class="msg-user">' + esc(S.user.name) + '</div>' +
+      '<div class="msg-body" style="font-size:13.5px">Chapter ini seru, lanjut baca.</div></div></div>';
 
     h += '<div class="seg-switch" style="margin-bottom:10px">' +
       '<button class="seg-btn ' + (S.avaModalTab === 'photo' ? 'on' : '') + '" data-act="avam-tab" data-v="photo"><span>Foto profil</span></button>' +
-      '<button class="seg-btn ' + (S.avaModalTab === 'frame' ? 'on' : '') + '" data-act="avam-tab" data-v="frame"><span>Bingkai (' + FRAMES.length + ')</span></button></div>';
+      '<button class="seg-btn ' + (S.avaModalTab === 'frame' ? 'on' : '') + '" data-act="avam-tab" data-v="frame"><span>Bingkai</span></button></div>';
 
     if (S.avaModalTab === 'photo') {
       h += '<div class="frame-grid">' +
-        '<label class="fr-card" style="cursor:pointer"><div class="ava-preset" style="background:#1c222d;color:var(--ac)">+</div><div class="fr-lbl">Upload Foto</div><input type="file" id="avaPick" accept="image/*" hidden></label>' +
+        '<button type="button" class="fr-card" data-act="pick-photo"><div class="ava-preset" style="background:#1c222d;color:var(--ac)">+</div><div class="fr-lbl">Unggah foto</div></button>' +
         PRESET_AVAS.map(function (pa) {
           var svgData = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#18222a"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#64d8cb" font-family="sans-serif" font-size="54" font-weight="bold">' + pa.ch + '</text></svg>');
           return '<button class="fr-card ' + (ava === svgData ? 'on' : '') + '" data-act="pick-preset" data-v="' + esc(svgData) + '">' +
             '<div class="ava-preset" style="background:' + pa.bg + '">' + pa.ch + '</div><div class="fr-lbl">' + pa.name + '</div></button>';
         }).join('') + '</div>';
     } else {
-      h += '<div class="frame-grid">' + FRAMES.map(function (f) {
+      var cats = [['semua', 'Semua'], ['lucu', 'Lucu'], ['keren', 'Keren'], ['musiman', 'Musiman']];
+      h += '<div class="fz-frame-cats">' + cats.map(function (c) {
+        return '<button type="button" class="fz-frame-cat ' + (S.frameCat === c[0] ? 'on' : '') + '" data-act="frame-cat" data-v="' + c[0] + '">' + c[1] + '</button>';
+      }).join('') + '</div>';
+      h += '<div class="frame-grid">' + FRAMES.filter(function (f) {
+        return S.frameCat === 'semua' || f.id === 'fr-none' || frameCategory(f) === S.frameCat;
+      }).map(function (f) {
         return '<button class="fr-card ' + (fr === f.id ? 'on' : '') + '" data-act="pick-frame" data-v="' + f.id + '">' +
           renderAvaWithFrame(ava, f.id, 48) +
           '<div class="fr-lbl">' + esc(f.name) + '</div></button>';
@@ -3344,19 +3375,178 @@ function pageAuraBadge() {
     sheet.hidden = false;
   }
 
-  function openBannerModal() {
-    if (!S.user) return;
-    var bn = S.draftBanner || S.user.banner || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
-    var h = '<div class="box"><div class="sec"><span class="pill">Atur banner profil</span><button class="pf-link" style="width:auto" data-act="close-sheet">Tutup</button></div>' +
-      '<p class="mute" style="margin-top:0">Pakai slider buat zoom dan atur posisi vertikal banner profil kamu.</p>' +
-      '<div class="crop-box"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" id="bnImg" src="' + esc(bn) + '" style="transform:scale(' + S.bannerZoom + ');object-position:50% ' + S.bannerY + '%" alt=""></div>' +
-      '<div class="zoom-row"><span class="mute">Zoom</span><input type="range" id="bnZoom" min="1" max="2.4" step="0.05" value="' + S.bannerZoom + '"><b style="font-family:var(--head)">' + Number(S.bannerZoom).toFixed(1) + 'x</b></div>' +
-      '<div class="zoom-row"><span class="mute">Posisi</span><input type="range" id="bnPosY" min="0" max="100" step="1" value="' + S.bannerY + '"><b style="font-family:var(--head)">' + S.bannerY + '%</b></div>' +
-      '<div class="row2" style="margin-bottom:0">' +
-      '<label class="btn-sketch dark" style="text-align:center">Pilih gambar lain<input type="file" id="bnPick" accept="image/*" hidden></label>' +
-      '<button class="btn-sketch" data-act="save-banner">Simpan</button></div></div>';
+  function cropTransform() {
+    return 'translate(' + S.cropX + 'px,' + S.cropY + 'px) rotate(' + S.cropRot + 'deg) scale(' + S.cropZoom + ')';
+  }
+
+  function openCropModal() {
+    if (!S.user || !S.cropSrc) return;
+    var photo = S.cropKind === 'photo';
+    var h = '<div class="box fz-crop-sheet"><div class="fz-sheet-head"><div><div class="set-t">' + (photo ? 'Atur foto profil' : 'Atur banner profil') + '</div>' +
+      '<div class="set-s">Geser buat atur posisi, pakai slider buat zoom.</div></div>' +
+      '<button type="button" class="fz-sheet-x" data-act="close-sheet" aria-label="Tutup">Tutup</button></div>' +
+      '<div class="fz-crop-stage ' + (photo ? 'circle' : 'wide') + '" id="fzCropStage">' +
+      '<img id="fzCropImg" src="' + esc(S.cropSrc) + '" alt="" style="transform:' + cropTransform() + '"></div>' +
+      '<div class="fz-crop-tools">' +
+      '<button type="button" data-act="crop-zoom" data-v="-">-</button>' +
+      '<input type="range" id="cropZoom" min="1" max="3" step="0.05" value="' + S.cropZoom + '">' +
+      '<button type="button" data-act="crop-zoom" data-v="+">+</button>' +
+      '<b id="cropZoomLbl">' + Number(S.cropZoom).toFixed(1) + 'x</b>' +
+      '<button type="button" data-act="crop-rot" aria-label="Putar">Putar</button>' +
+      '<button type="button" data-act="crop-reset">Reset</button></div>' +
+      '<div class="fz-crop-preview-lbl">PRATINJAU</div>' +
+      '<div class="fz-crop-preview ' + (photo ? 'circle' : 'wide') + '"><img id="fzCropPrev" src="' + esc(S.cropSrc) + '" alt="" style="transform:' + cropTransform() + '"></div>' +
+      '<div class="set-s">' + (photo ? 'JPG, PNG atau WebP, maks 5 MB' : 'JPG atau PNG, rasio 3:1, maksimal 4 MB') + '</div>' +
+      '<div class="fz-crop-actions">' +
+      '<button type="button" class="fz-akun-btn" data-act="' + (photo ? 'pick-photo' : 'pick-banner') + '">Pilih gambar lain</button>' +
+      '<span><button type="button" class="btn" data-act="close-sheet">Batal</button> ' +
+      '<button type="button" class="btn-sketch" data-act="save-crop">Simpan</button></span></div></div>';
     sheet.innerHTML = h;
     sheet.hidden = false;
+    bindCropDrag();
+  }
+
+  function bindCropDrag() {
+    var stage = document.getElementById('fzCropStage');
+    if (!stage) return;
+    var drag = null;
+    stage.onpointerdown = function (e) {
+      drag = { x: e.clientX, y: e.clientY, ox: S.cropX, oy: S.cropY };
+      stage.setPointerCapture(e.pointerId);
+    };
+    stage.onpointermove = function (e) {
+      if (!drag) return;
+      S.cropX = drag.ox + (e.clientX - drag.x);
+      S.cropY = drag.oy + (e.clientY - drag.y);
+      var t = cropTransform();
+      var a = document.getElementById('fzCropImg'), b = document.getElementById('fzCropPrev');
+      if (a) a.style.transform = t;
+      if (b) b.style.transform = t;
+    };
+    stage.onpointerup = function () { drag = null; };
+  }
+
+  function uploadProfileBlob(blob, kind) {
+    var cfg = window.FAHMZY_AUTH_CONFIG || {};
+    var sb = cfg.supabase || {};
+    var base = String(sb.url || '').replace(/\/+$/, '');
+    var key = sb.anonKey || '';
+    if (!base || !key) return Promise.resolve('');
+    var name = 'u/' + Date.now().toString(36) + '-' + kind + '.jpg';
+    var f = window.__FZ_RAW_FETCH__ || window.fetch;
+    return f(base + '/storage/v1/object/fahmzy-profile/' + name, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' },
+      body: blob
+    }).then(function (res) {
+      if (!res.ok) return '';
+      return base + '/storage/v1/object/public/fahmzy-profile/' + name;
+    }).catch(function () { return ''; });
+  }
+
+  function exportCropBlob() {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var photo = S.cropKind === 'photo';
+        var w = photo ? 512 : 1200, h = photo ? 512 : 400;
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#111318';
+        ctx.fillRect(0, 0, w, h);
+        ctx.save();
+        ctx.translate(w / 2 + S.cropX * (w / 280), h / 2 + S.cropY * (h / (photo ? 280 : 120)));
+        ctx.rotate((S.cropRot || 0) * Math.PI / 180);
+        ctx.scale(S.cropZoom, S.cropZoom);
+        var scale = Math.max(w / img.width, h / img.height);
+        ctx.drawImage(img, -img.width * scale / 2, -img.height * scale / 2, img.width * scale, img.height * scale);
+        ctx.restore();
+        c.toBlob(function (b) { b ? resolve(b) : reject(new Error('crop')); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { reject(new Error('gambar')); };
+      img.src = S.cropSrc;
+    });
+  }
+
+  function saveCrop() {
+    if (!S.user || !S.cropSrc) return;
+    S.acctMsg = 'Menyimpan gambar...';
+    exportCropBlob().then(function (blob) {
+      return uploadProfileBlob(blob, S.cropKind).then(function (url) {
+        var local = URL.createObjectURL(blob);
+        var finalUrl = url || local;
+        if (S.cropKind === 'photo') {
+          S.user.avatar = finalUrl;
+          S.draftAva = finalUrl;
+        } else {
+          S.user.banner = finalUrl;
+          S.user.bannerZoom = 1;
+          S.user.bannerY = 50;
+        }
+        store.set('fm_user', S.user);
+        S.acctMsg = url ? '' : 'Gambar tersimpan di perangkat ini. Unggahan server belum aktif.';
+        sheet.hidden = true;
+        render();
+      });
+    }).catch(function () {
+      S.acctMsg = 'Gambar belum bisa disimpan. Coba gambar lain.';
+      render();
+    });
+  }
+
+  async function saveAkunField(kind) {
+    if (!S.user) return;
+    if (kind === 'name') {
+      var nm = document.getElementById('setName');
+      var name = nm ? nm.value.trim() : '';
+      if (name.length < 1 || name.length > 40) { S.acctMsg = 'Nama harus 1 sampai 40 karakter.'; return render(); }
+      S.user.name = name;
+    } else {
+      var un = document.getElementById('setUser');
+      var username = un ? un.value.trim().replace(/^@/, '') : '';
+      if (!/^[A-Za-z0-9_]{3,18}$/.test(username)) { S.acctMsg = 'Username hanya huruf, angka, dan garis bawah, 3 sampai 18 karakter.'; return render(); }
+      try {
+        var local = JSON.parse(localStorage.getItem('fz_gh_accounts') || '{}');
+        var takenLocal = Object.keys(local).some(function (email) {
+          var u = local[email] && local[email].user;
+          return u && String(u.username || '').toLowerCase() === username.toLowerCase() && String(u.email || '').toLowerCase() !== String(S.user.email || '').toLowerCase();
+        });
+        if (takenLocal) { S.acctMsg = 'Username itu sudah dipakai.'; return render(); }
+      } catch (e) {}
+      try {
+        var cfg = window.FAHMZY_AUTH_CONFIG || {};
+        var sb = cfg.supabase || {};
+        if (sb.url && sb.anonKey) {
+          var f = window.__FZ_RAW_FETCH__ || window.fetch;
+          var res = await f(String(sb.url).replace(/\/+$/, '') + '/rest/v1/fahmzy_profiles?username=eq.' + encodeURIComponent(username) + '&select=user_key,username&limit=5', {
+            headers: { apikey: sb.anonKey, Authorization: 'Bearer ' + sb.anonKey }
+          });
+          if (res.ok) {
+            var rows = await res.json();
+            var mine = window.FZCrypto && window.FZCrypto.deriveUserKey ? await window.FZCrypto.deriveUserKey(S.user) : '';
+            var taken = (rows || []).some(function (r) { return r.user_key && r.user_key !== mine; });
+            if (taken) { S.acctMsg = 'Username itu sudah dipakai.'; return render(); }
+          }
+        }
+      } catch (e) {}
+      S.user.username = username;
+    }
+    store.set('fm_user', S.user);
+    S.acctEdit = '';
+    S.acctMsg = 'Tersimpan.';
+    render();
+  }
+
+  function openBannerModal() {
+    S.cropKind = 'banner';
+    S.cropSrc = S.draftBanner || (S.user && S.user.banner) || '';
+    if (!S.cropSrc) {
+      var inp = document.getElementById('bnPick');
+      if (inp) inp.click();
+      return;
+    }
+    openCropModal();
   }
 
   var lastViewKey = '';
@@ -3475,6 +3665,30 @@ function pageAuraBadge() {
       return;
     }
     if (act === 'go-settings') { S.nav = 'settings'; S.setSub = ''; return location.pathname === '/' ? render() : go('/'); }
+    if (act === 'go-akun') { S.nav = 'settings'; S.setSub = 'akun'; S.acctEdit = ''; S.acctMsg = ''; return location.pathname === '/' ? render() : go('/'); }
+    if (act === 'edit-akun-field') { S.acctEdit = v; S.acctMsg = ''; return render(); }
+    if (act === 'cancel-akun-field') { S.acctEdit = ''; S.acctMsg = ''; return render(); }
+    if (act === 'pick-photo' || act === 'pick-banner') {
+      var fid = act === 'pick-photo' ? 'avaPick' : 'bnPick';
+      var finp = document.getElementById(fid);
+      if (!finp) {
+        finp = document.createElement('input');
+        finp.type = 'file'; finp.id = fid; finp.hidden = true;
+        finp.accept = 'image/jpeg,image/png,image/webp';
+        document.body.appendChild(finp);
+      }
+      finp.click();
+      return;
+    }
+    if (act === 'frame-cat') { S.frameCat = v || 'semua'; return openAvatarModal(); }
+    if (act === 'crop-zoom') {
+      S.cropZoom = Math.max(1, Math.min(3, Number(S.cropZoom) + (v === '+' ? 0.1 : -0.1)));
+      return openCropModal();
+    }
+    if (act === 'crop-rot') { S.cropRot = (Number(S.cropRot) + 90) % 360; return openCropModal(); }
+    if (act === 'crop-reset') { S.cropZoom = 1; S.cropX = 0; S.cropY = 0; S.cropRot = 0; return openCropModal(); }
+    if (act === 'save-crop') { return saveCrop(); }
+    if (act === 'save-akun-field') { return saveAkunField(v); }
     if (act === 'set-sub') { S.nav = 'settings'; S.setSub = v; return render(); }
     if (act === 'go-panduan' || act === 'go-guide') { S.nav = 'panduan'; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'go-lb') { S.nav = 'leaderboard'; loadLeaderboardData(); return location.pathname === '/' ? render() : go('/'); }
@@ -3510,9 +3724,10 @@ function pageAuraBadge() {
       sheet.hidden = true; return render();
     }
     if (act === 'open-bnm') {
-      S.draftBanner = (S.user && S.user.banner) || S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==';
-      S.bannerZoom = (S.user && S.user.bannerZoom) || 1;
-      S.bannerY = (S.user && S.user.bannerY != null) ? S.user.bannerY : 50;
+      S.draftBanner = (S.user && S.user.banner) || '';
+      S.cropKind = 'banner';
+      S.cropSrc = S.draftBanner;
+      S.cropZoom = 1; S.cropX = 0; S.cropY = 0; S.cropRot = 0;
       return openBannerModal();
     }
     if (act === 'save-banner' && S.user) {
@@ -3696,17 +3911,28 @@ function pageAuraBadge() {
 
   document.addEventListener('change', function (e) {
     if (e.target && e.target.id === 'avaPick' && e.target.files && e.target.files[0]) {
+      var photoFile = e.target.files[0];
+      if (!/^image\/(jpeg|png|webp)$/.test(photoFile.type)) { S.acctMsg = 'Pakai JPG, PNG, atau WebP.'; return render(); }
+      if (photoFile.size > 5 * 1024 * 1024) { S.acctMsg = 'Foto maksimal 5 MB.'; return render(); }
       var fr = new FileReader();
       fr.onload = function () {
         S.obAvatar = fr.result; S.draftAva = fr.result;
-        if (!sheet.hidden) openAvatarModal(); else render();
+        S.cropKind = 'photo'; S.cropSrc = fr.result; S.cropZoom = 1; S.cropX = 0; S.cropY = 0; S.cropRot = 0;
+        openCropModal();
       };
-      fr.readAsDataURL(e.target.files[0]);
+      fr.readAsDataURL(photoFile);
     }
     if (e.target && e.target.id === 'bnPick' && e.target.files && e.target.files[0]) {
+      var banFile = e.target.files[0];
+      if (!/^image\/(jpeg|png|webp)$/.test(banFile.type)) { S.acctMsg = 'Pakai JPG, PNG, atau WebP.'; return render(); }
+      if (banFile.size > 4 * 1024 * 1024) { S.acctMsg = 'Banner maksimal 4 MB.'; return render(); }
       var fr2 = new FileReader();
-      fr2.onload = function () { S.draftBanner = fr2.result; openBannerModal(); };
-      fr2.readAsDataURL(e.target.files[0]);
+      fr2.onload = function () {
+        S.draftBanner = fr2.result;
+        S.cropKind = 'banner'; S.cropSrc = fr2.result; S.cropZoom = 1; S.cropX = 0; S.cropY = 0; S.cropRot = 0;
+        openCropModal();
+      };
+      fr2.readAsDataURL(banFile);
     }
   });
 
@@ -3740,6 +3966,15 @@ function pageAuraBadge() {
     }, 0);
   }
   document.addEventListener('input', function (e) {
+    if (e.target.id === 'cropZoom') {
+      S.cropZoom = Number(e.target.value) || 1;
+      var tCrop = cropTransform();
+      var cropImg = document.getElementById('fzCropImg'), cropPrev = document.getElementById('fzCropPrev'), cropLbl = document.getElementById('cropZoomLbl');
+      if (cropImg) cropImg.style.transform = tCrop;
+      if (cropPrev) cropPrev.style.transform = tCrop;
+      if (cropLbl) cropLbl.textContent = Number(S.cropZoom).toFixed(1) + 'x';
+      return;
+    }
     if (e.target.id === 'bnZoom') {
       S.bannerZoom = Number(e.target.value) || 1;
       var im = document.getElementById('bnImg');
