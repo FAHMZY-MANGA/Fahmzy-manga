@@ -2928,7 +2928,7 @@ function pageAuraBadge() {
       }
     }
     sheet.innerHTML = h + '</div>';
-    sheet.hidden = false;
+    openSheet();
   }
 
   function openRateSheet(sid) {
@@ -2940,7 +2940,7 @@ function pageAuraBadge() {
     sheet.innerHTML = '<div class="box" style="text-align:center"><div class="sec"><span class="pill">Beri Rating</span><button class="pf-link" style="width:auto" data-act="close-sheet">Tutup</button></div>' +
       '<p class="mute">Pilih nilai 1 sampai 5 bintang untuk komik ini.</p>' +
       '<div class="star-row">' + stars + '</div></div>';
-    sheet.hidden = false;
+    openSheet();
   }
 
   function findOrFetchSeries(rawId) {
@@ -3374,11 +3374,11 @@ function pageAuraBadge() {
       '<button class="btn" data-act="close-sheet">Batal</button>' +
       '<button class="btn-sketch" data-act="save-avatar-frame">Pakai</button></div></div>';
     sheet.innerHTML = h;
-    sheet.hidden = false;
+    openSheet();
   }
 
   function cropTransform() {
-    return 'translate(' + S.cropX + 'px,' + S.cropY + 'px) rotate(' + S.cropRot + 'deg) scale(' + S.cropZoom + ')';
+    return 'translate(-50%,-50%) translate(' + S.cropX + 'px,' + S.cropY + 'px) rotate(' + S.cropRot + 'deg) scale(' + S.cropZoom + ')';
   }
 
   function openCropModal() {
@@ -3404,7 +3404,7 @@ function pageAuraBadge() {
       '<span><button type="button" class="btn" data-act="close-sheet">Batal</button> ' +
       '<button type="button" class="btn-sketch" data-act="save-crop">Simpan</button></span></div></div>';
     sheet.innerHTML = h;
-    sheet.hidden = false;
+    openSheet();
     bindCropDrag();
   }
 
@@ -3488,7 +3488,7 @@ function pageAuraBadge() {
         }
         store.set('fm_user', S.user);
         S.acctMsg = url ? '' : 'Gambar tersimpan di perangkat ini. Unggahan server belum aktif.';
-        sheet.hidden = true;
+        closeSheet();
         render();
       });
     }).catch(function () {
@@ -3557,6 +3557,22 @@ function pageAuraBadge() {
   window.__fzOnChatSent = function () { addAura(5); };
   window.__fzSetUser = function (u) { persistUser(u); S.showAuth = false; S.authMsg = ''; S.authBusy = false; render(); };
   window.__fzAuthError = function (m) { S.authBusy = false; S.authErr = true; S.authMsg = m; render(); };
+  function closeSheet() {
+    if (sheet) sheet.hidden = true;
+    document.documentElement.classList.remove('fz-sheet-open');
+    document.body.classList.remove('fz-sheet-open');
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+    document.documentElement.style.height = '';
+    document.body.style.height = '';
+    document.body.style.position = '';
+    document.body.style.top = '';
+  }
+  function openSheet() {
+    if (sheet) sheet.hidden = false;
+    document.documentElement.classList.add('fz-sheet-open');
+    document.body.classList.add('fz-sheet-open');
+  }
   function render() {
     var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/', m;
     // Direct visits and reloads of /pustaka restore the path after the GitHub Pages 404 fallback.
@@ -3564,7 +3580,8 @@ function pageAuraBadge() {
     if (p === '/pustaka' || p === '/pustaka/') S.nav = 'pustaka';
     stopAuto();
     var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
-    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } sheet.hidden = true; updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
+    var keepSheet = !!(same && sheet && !sheet.hidden);
+    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } if (!keepSheet) closeSheet(); updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
@@ -3636,7 +3653,7 @@ function pageAuraBadge() {
     if (act === 'csort') { S.comSort = S.comSort === 'new' ? 'top' : 'new'; return render(); }
     if (act === 'notif') { return openNotifSheet(); }
     if (act === 'ntab') { S.ntab = v; return openNotifSheet(); }
-    if (act === 'close-sheet') { sheet.hidden = true; return; }
+    if (act === 'close-sheet') { closeSheet(); return; }
     if (act === 'go-otp' || act === 'show-auth') { S.nav = 'profil'; S.showAuth = true; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'hide-auth') { S.showAuth = false; return render(); }
     if (act === 'amode') { if (S.authBusy) return; S.authMode = v; S.authMsg = ''; S.authErr = false; S.otpSent = false; S.regPass = ''; S.loginPass = ''; S.otpInput = ''; return render(); }
@@ -3723,7 +3740,7 @@ function pageAuraBadge() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: S.user.id, name: S.user.name, username: S.user.username, avatar: S.user.avatar, frame: S.user.frame, banner: S.user.banner || '', genres: S.user.genres || [], onboarding_done: true })
       }).catch(function () {});
-      sheet.hidden = true; return render();
+      closeSheet(); return render();
     }
     if (act === 'open-bnm') {
       S.draftBanner = (S.user && S.user.banner) || '';
@@ -3737,7 +3754,7 @@ function pageAuraBadge() {
       S.user.bannerZoom = S.bannerZoom;
       S.user.bannerY = S.bannerY;
       store.set('fm_user', S.user);
-      sheet.hidden = true; return render();
+      closeSheet(); return render();
     }
 
     if (act === 'upvote') {
@@ -3790,7 +3807,7 @@ function pageAuraBadge() {
       rt[sidR] = Number(v) || 5;
       store.set('fm_rates', rt);
       addAura(15);
-      sheet.hidden = true; return render();
+      closeSheet(); return render();
     }
 
     if (act === 'do-login') {
@@ -3906,7 +3923,7 @@ function pageAuraBadge() {
     }
     if (act === 'rlist') {
       sheet.innerHTML = '<div class="box">' + r.list.map(function (c) { return '<button class="it ' + (c.id === r.cur ? 'on' : '') + '" data-act="pick" data-v="' + esc(c.id) + '">' + esc(c.title) + '</button>'; }).join('') + '</div>';
-      sheet.hidden = false; return;
+      openSheet(); return;
     }
     if (act === 'pick') return go('/chapter/' + encodeURIComponent(r.s.id) + '/' + encodeURIComponent(v));
   });
@@ -3938,7 +3955,7 @@ function pageAuraBadge() {
     }
   });
 
-  sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.hidden = true; });
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
 
   window.syncHomeSections = window.syncHomeSections || function () {};
   function syncHomeSections() {}
@@ -6013,7 +6030,7 @@ function pageAuraBadge() {
             total_chapters: Number(it.total_chapters || chs.length || 0)
           });
         });
-        if (typeof render === 'function') render();
+        if (typeof render === 'function' && !(document.getElementById('sheet') && !document.getElementById('sheet').hidden)) render();
       }
     } catch (e) {}
     try {
@@ -6030,7 +6047,7 @@ function pageAuraBadge() {
             total_chapters: Number(it.total_chapters || chs.length || 0)
           });
         });
-        if (typeof render === 'function') render();
+        if (typeof render === 'function' && !(document.getElementById('sheet') && !document.getElementById('sheet').hidden)) render();
       }
     } catch (e) {}
     try {
@@ -6047,7 +6064,7 @@ function pageAuraBadge() {
             total_chapters: Number(it.total_chapters || chs.length || 0)
           });
         });
-        if (typeof render === 'function') render();
+        if (typeof render === 'function' && !(document.getElementById('sheet') && !document.getElementById('sheet').hidden)) render();
       }
     } catch (e) {}
 
