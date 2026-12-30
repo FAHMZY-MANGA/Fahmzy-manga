@@ -1760,8 +1760,9 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
 .fzc-msg{display:flex;gap:8px;align-items:flex-start;max-width:92%}
 .fzc-msg.mine{align-self:flex-end;flex-direction:row-reverse}
 .fzc-msg.tmp{opacity:.6}
-.fzc-av{position:relative;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;font-weight:700;overflow:hidden;box-shadow:inset 0 0 0 1.3px rgba(242,239,232,.26)}
-.fzc-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fzc-av{position:relative;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;font-weight:700;overflow:visible;box-shadow:inset 0 0 0 1.3px rgba(242,239,232,.26)}
+.fzc-av img.fzc-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.fzc-av img.fzc-frame{position:absolute;left:50%;top:50%;width:136%;height:136%;max-width:none;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;z-index:2}
 .fzc-av.adm{background:#3b2f10;color:#f5c542}
 .fzc-bub{min-width:0;background:var(--card);border-radius:14px 14px 14px 4px;padding:7px 10px 5px;box-shadow:inset 0 0 0 1px rgba(242,239,232,.12)}
 .fzc-msg.mine .fzc-bub{background:var(--card-2);border-radius:14px 14px 4px 14px}

@@ -8,7 +8,8 @@
   var BASE = String(SB.url || '').replace(/\/+$/, '');
   var KEY = SB.anonKey || '';
   var READONLY = { pengumuman: 1, 'info-komik': 1, rules: 1, bantuan: 1 };
-  var COLS = 'id,user_key,username,display_name,avatar,body,image_url,reply_to,reply_name,reply_snip,is_admin,created_at';
+  var COLS = 'id,user_key,owner_id,username,display_name,avatar,body,image_url,reply_to,reply_name,reply_snip,is_admin,created_at';
+  var profiles = {};
   var ICO = {
     image: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M21 16l-5.2-5.2a1.5 1.5 0 0 0-2.1 0L7 17"/></svg>',
     send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
@@ -83,13 +84,50 @@
   function isStickerOnly(b) { return /^(\p{Extended_Pictographic}️?){1,3}$/u.test(String(b || '').trim()); }
   function plain(b) { return window.FZSanitize && window.FZSanitize.text ? window.FZSanitize.text(b) : String(b || ''); }
   function fmtBody(b) { return esc(plain(b)).replace(/\n/g, '<br>'); }
+  function frameImage(frameId) {
+    if (!frameId || frameId === 'fr-none' || frameId === 'none') return '';
+    var list = window.FZ_FRAMES || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === frameId) return list[i].image || list[i].thumb || '';
+    }
+    return '';
+  }
   function avatarHtml(m) {
     var ini = esc(String(m.display_name || '?').trim().charAt(0).toUpperCase() || '?');
-    if (m.avatar) return '<span class="fzc-av"><img src="' + esc(m.avatar) + '" alt="" referrerpolicy="no-referrer">' + ini + '</span>';
-    return '<span class="fzc-av' + (m.is_admin ? ' adm' : '') + '">' + ini + '</span>';
+    var face = m.avatar && /^https:\/\//.test(m.avatar) ? '<img class="fzc-face" src="' + esc(m.avatar) + '" alt="" referrerpolicy="no-referrer">' : ini;
+    var frame = frameImage(m.frame);
+    var overlay = frame ? '<img class="fzc-frame" src="' + esc(frame) + '" alt="">' : '';
+    var legacy = m.is_admin && m.user_key === 'admin-fahmzy' && !m.avatar && !m.frame;
+    return '<span class="fzc-av' + (legacy ? ' adm' : '') + '">' + face + overlay + '</span>';
+  }
+  function applyProfile(m) {
+    if (!m) return m;
+    var prof = (m.owner_id && profiles['o:' + m.owner_id]) || profiles['k:' + m.user_key] || null;
+    if (!prof) return m;
+    var next = Object.assign({}, m);
+    if (prof.display_name) next.display_name = prof.display_name;
+    if (prof.avatar && /^https:\/\//.test(prof.avatar)) next.avatar = prof.avatar;
+    next.frame = prof.frame || '';
+    if (prof.user_key) next.profile_key = prof.user_key;
+    return next;
+  }
+  async function loadProfiles(rows) {
+    var keys = [], owners = [];
+    (rows || []).forEach(function (m) {
+      if (m && m.user_key && m.user_key !== 'admin-fahmzy' && keys.indexOf(m.user_key) < 0) keys.push(m.user_key);
+      if (m && m.owner_id && owners.indexOf(m.owner_id) < 0) owners.push(m.owner_id);
+    });
+    if (!keys.length && !owners.length) return;
+    try {
+      var found = await rest('rpc/fahmzy_chat_profiles', { method: 'POST', body: JSON.stringify({ p_keys: keys, p_owners: owners }) });
+      (found || []).forEach(function (p) {
+        if (p.user_key) profiles['k:' + p.user_key] = p;
+        if (p.owner_id) profiles['o:' + p.owner_id] = p;
+      });
+    } catch (e) {}
   }
   function msgHtml(m, me, adm) {
-    var mine = me && m.user_key === me.key;
+    var mine = !!(me && (m.user_key === me.key || m.profile_key === me.key || (me.uid && m.owner_id === me.uid)));
     var safeId = esc(m.id);
     var safeImg = (window.FZCrypto && window.FZCrypto.safeImageUrl) ? window.FZCrypto.safeImageUrl(m.image_url, BASE) : (m.image_url && /^https:\/\//.test(m.image_url) ? m.image_url : null);
     var lockTag = m._enc ? ' <span class="fzc-lock" title="' + (m._locked ? 'Pesan terkunci' : 'Pesan terenkripsi') + '">' + ICO.lock + '</span>' : '';
@@ -102,7 +140,7 @@
     if (safeImg) h += '<a class="fzc-img" href="' + esc(safeImg) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(safeImg) + '" alt="gambar" loading="lazy" referrerpolicy="no-referrer"></a>';
     h += '<div class="fzc-act">';
     if (!m._tmp) h += '<button type="button" data-fzc="reply" data-id="' + safeId + '">Balas</button>';
-    if (adm && !m._tmp) h += '<button type="button" class="del" data-fzc="del" data-id="' + safeId + '">Hapus</button>';
+    if (!m._tmp && (adm || mine)) h += '<button type="button" class="del" data-fzc="del" data-id="' + safeId + '">Hapus</button>';
     return h + '</div></div></div>';
   }
 
@@ -181,6 +219,8 @@
       if (cur) cur.deviceNote = sawNewDevice ? 'Perangkat ini baru. Pesan lama tidak bisa dibaca di sini, karena kunci chat hanya tersimpan di perangkat sebelumnya.' : '';
       // buang pesan sementara yang sudah muncul sebagai pesan asli
       tmp = tmp.filter(function (t) { return !real.some(function (m) { return m.user_key === t.user_key && m.body === t.body && m.image_url === t.image_url && Date.now() - new Date(m.created_at) < 60000; }); });
+      await loadProfiles(real);
+      real = real.map(applyProfile);
       cache[room] = real.concat(tmp);
       cur.error = ''; cur.loaded = true;
     } catch (e) {
@@ -233,7 +273,7 @@
       var snip = text || 'Gambar';
     try {
       if (st.image) imgUrl = await upload(st.image.blob);
-      var tmp = { id: 'tmp' + Date.now(), _tmp: true, user_key: st.me.key, username: st.user.username || '', display_name: st.adm ? 'Admin FAHMZY' : (st.user.name || st.user.username), avatar: null, body: text, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: reply ? reply.snip : null, is_admin: st.adm, created_at: new Date().toISOString() };
+      var tmp = { id: 'tmp' + Date.now(), _tmp: true, user_key: st.me.key, owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, username: st.user.username || '', display_name: st.user.name || st.user.username || 'User', avatar: /^https:\/\//.test(String(st.user.avatar || '')) ? st.user.avatar : null, frame: st.user.frame || '', body: text, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: reply ? reply.snip : null, is_admin: st.adm, created_at: new Date().toISOString() };
       (cache[st.room] = cache[st.room] || []).push(tmp);
       st.stick = true; paintFeed(true);
       var isDmRoom = String(st.room || '').indexOf('dm_') === 0;
@@ -293,7 +333,7 @@
     cur.user = st.user || null;
     cur.adm = await refreshAdmin(st.user);
     if (!cur || cur.room !== st.room) return;
-    cur.me = st.user ? { key: cur.adm ? 'admin-fahmzy' : await userKey(st.user) } : null;
+    cur.me = st.user ? { key: await userKey(st.user), uid: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : '' } : null;
     if (cur.me && String(st.room || '').indexOf('dm_') === 0 && window.FZCrypto && window.FZCrypto.publishPublicKey) {
       try { await window.FZCrypto.publishPublicKey(cur.me.key); } catch (e) {}
     }
@@ -328,7 +368,12 @@
     else if (a === 'del') {
       if (!confirm('Hapus pesan ini untuk semua orang?')) return;
       var did = Number(b.getAttribute('data-id')), room = cur.room;
-      rest('rpc/fahmzy_admin_delete', { method: 'POST', body: JSON.stringify({ p_token: adminToken(), p_id: did }) }).then(function () {
+      var mine = (cache[room] || []).some(function (m) { return m.id === did && cur.me && (m.user_key === cur.me.key || m.profile_key === cur.me.key || (cur.me.uid && m.owner_id === cur.me.uid)); });
+      var req = cur.adm
+        ? rest('rpc/fahmzy_admin_delete', { method: 'POST', body: JSON.stringify({ p_token: adminToken(), p_id: did }) })
+        : rest('rpc/fahmzy_delete_own_message', { method: 'POST', body: JSON.stringify({ p_id: did }) });
+      if (!cur.adm && !mine) return;
+      req.then(function () {
         cache[room] = (cache[room] || []).filter(function (m) { return m.id !== did; });
         paintFeed(true);
       }).catch(function (er) { toast(friendly(er)); });
