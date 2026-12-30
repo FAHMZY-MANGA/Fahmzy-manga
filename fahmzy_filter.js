@@ -1,0 +1,1 @@
+/* FAHMZY native filter helper */
