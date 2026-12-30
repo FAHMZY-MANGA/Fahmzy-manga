@@ -105,6 +105,7 @@
   }
   function startReply(m) {
     if (!m || !cur) return;
+    if (!cur.user) { toast('Masuk dulu untuk membalas.'); return; }
     cur.draft = ($('fzcInp') || {}).value || cur.draft || '';
     cur.reply = { id: m.id, name: m.display_name || 'Pembaca', snip: replySnip(m) };
     cur.menu = null;
@@ -202,7 +203,7 @@
     var lockTag = m._enc ? ' <span class="fzc-lock" title="' + (m._locked ? 'Pesan terkunci' : 'Pesan terenkripsi') + '">' + ICO.lock + '</span>' : '';
     var h = '<div class="fzc-msg' + (mine ? ' mine' : '') + (m.is_admin ? ' isadm' : '') + (m._tmp ? ' tmp' : '') + '" data-id="' + safeId + '"><span class="fzc-swipe" aria-hidden="true">' + ICO.reply + '</span><button type="button" class="fzc-who" data-fzc="who" data-id="' + safeId + '">' + avatarHtml(m) + '</button><div class="fzc-bub">';
     h += '<div class="fzc-top"><button type="button" class="fzc-name" data-fzc="who" data-id="' + safeId + '">' + esc(m.display_name) + '</button>' +
-      (m.is_admin ? '<span class="fzc-adm">ADMIN</span>' : '') +
+      (window.FZBadges ? window.FZBadges.inline(window.FZBadges.forOwner(m.owner_id)) : (m.is_admin ? '<span class="fzc-adm">DEWA</span>' : '')) +
       '<span class="fzc-time">' + esc(timeStr(m.created_at)) + lockTag + '</span>' +
       (!m._tmp ? '<button type="button" class="fzc-more" data-fzc="menu" data-id="' + safeId + '" aria-label="Aksi pesan">' + ICO.more + '</button>' : '') +
       '</div>';
@@ -286,7 +287,7 @@
   function mentionRow(p) {
     return '<button type="button" class="fzc-person" data-fzc="mention-pick" data-user="' + esc(p.username || '') + '">' +
       avatarHtml(p) + '<span class="fzc-meta"><b>' + esc(p.display_name || p.username || 'Pembaca') + '</b><small>@' + esc(p.username || '') + '</small></span>' +
-      (p.is_admin ? '<i class="fzc-adm">ADMIN</i>' : '') + '</button>';
+      (window.FZBadges ? window.FZBadges.inline(window.FZBadges.forOwner(p.owner_id)) : (p.is_admin ? '<i class="fzc-adm">DEWA</i>' : '')) + '</button>';
   }
   async function fillMentions(q) {
     var box = $('fzcMentionList');
@@ -389,6 +390,9 @@
       tmp = tmp.filter(function (t) { return !real.some(function (m) { return m.user_key === t.user_key && m.body === t.body && m.image_url === t.image_url && Date.now() - new Date(m.created_at) < 60000; }); });
       await loadProfiles(real);
       real = real.map(applyProfile);
+      if (window.FZBadges) {
+        try { await window.FZBadges.load(real.map(function (m) { return m.owner_id; }).filter(Boolean)); } catch (e) {}
+      }
       cache[room] = real.concat(tmp);
       cur.error = ''; cur.loaded = true;
     } catch (e) {
@@ -650,14 +654,15 @@
       var my = e.touches[0].clientY - startY;
       if (Math.abs(my) > Math.abs(mx) && Math.abs(mx) < 12) return;
       dx = Math.min(0, mx);
-      var bub = row.querySelector('.fzc-bub');
-      if (bub) bub.style.transform = 'translateX(' + Math.max(-72, dx) + 'px)';
+      row.style.transform = 'translateX(' + Math.max(-72, dx) + 'px)';
       row.classList.toggle('swiping', dx < -12);
     }, { passive: true });
     document.addEventListener('touchend', function () {
       if (!row) return;
-      var bub = row.querySelector('.fzc-bub');
-      if (bub) { bub.style.transition = 'transform .18s ease'; bub.style.transform = ''; setTimeout(function () { if (bub) bub.style.transition = ''; }, 200); }
+      var moved = row;
+      moved.style.transition = 'transform .18s ease';
+      moved.style.transform = '';
+      setTimeout(function () { moved.style.transition = ''; }, 200);
       var id = row.getAttribute('data-id');
       row.classList.remove('swiping');
       row = null;
