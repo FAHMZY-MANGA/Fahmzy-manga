@@ -2121,7 +2121,31 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
 .bk3d.off,.bk3d.fz-hide{opacity:0;visibility:hidden;pointer-events:none}
 .bk3d.rm .book,.bk3d.rm .p,.bk3d.rm .shift,.bk3d.rm .cam{animation:none!important;transition:none!important}
 .bk3d.rm .shift.closed{transform:none}
+.fz-app-banner{position:fixed;left:12px;right:12px;bottom:78px;z-index:40;background:#161b22;border-radius:16px;padding:12px;box-shadow:inset 0 0 0 1.2px rgba(242,239,232,.18);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fz-app-banner a.btn-sketch{background:#64d8cb;color:#091918;text-decoration:none}
+.fz-app-banner a.btn-sketch.dark{background:#161b22;color:#64d8cb}
+.fz-app-x{border:0;background:transparent;color:#f2efe8;font:inherit}
+.fz-app-banner span,.fz-adm-note{display:block;color:#8e96a0;font-size:13px}
+.fz-update{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.fz-update-card{width:min(100%,360px);background:#161b22;border-radius:18px;padding:16px}
+.fz-update-card h2{font-family:var(--head);margin:0 0 6px}
+.fz-adm-card{background:var(--card);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:inset 0 0 0 1.2px rgba(242,239,232,.16)}
+.fz-adm-card h2,.fz-adm-card h3{font-family:var(--head);margin:8px 0}
+.fz-adm-dl div{display:flex;justify-content:space-between;gap:8px;margin:4px 0;font-size:13px}
+.fz-adm-dl dd{margin:0;text-align:right;word-break:break-all}
+.fz-adm-card input,.fz-adm-card select,.fz-adm-card textarea{width:100%;margin:4px 0;box-sizing:border-box}
+.fz-adm-row{padding:8px 0;border-top:1px solid rgba(242,239,232,.08)}
+.fz-adm-row.off{opacity:.55}
+.fz-adm-preview{margin:8px 0;padding:10px;border-radius:12px;background:#0d0e11}
+.fz-badge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:12px}
+.fz-badge i,.fz-badge img{width:16px;height:16px;border-radius:50%;display:inline-block}
+.fz-badge-shim{animation:fzDewa 2.4s linear infinite}
+.fz-badge-card{margin-top:8px;padding:10px;border-radius:12px;background:#161b22}
+.fz-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#64d8cb;color:#091918;padding:10px 14px;border-radius:12px;z-index:50;font-weight:700}
+.fzc-msg .fzc-bub{box-shadow:inset 0 0 0 1.4px var(--fz-bubble, transparent)}
+@keyframes fzNameShift{to{background-position:200% 0}}
+@keyframes fzDewa{to{filter:hue-rotate(25deg)}}
 @media (prefers-reduced-motion:reduce){
   .bk3d .book,.bk3d .p,.bk3d .shift,.bk3d .cam,.bk3d .bar i{animation:none!important;transition:none!important}
-  .page-anim,#app.fz-route,#pages img,.fz-card,.gi,.fz-shelf-card,.ch,.s-btn{animation:none!important;transition:none!important}
+  .page-anim,#app.fz-route,#pages img,.fz-card,.gi,.fz-shelf-card,.ch,.s-btn,.fz-badge-shim{animation:none!important;transition:none!important}
 }

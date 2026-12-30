@@ -2873,7 +2873,7 @@ function pageAuraBadge() {
         '<button class="set-item" data-act="set-sub" data-v="selera"><div><div class="set-t">Selera baca</div><div class="set-s">Genre dan tema favorit kamu buat beranda</div></div>' + ic('next') + '</button>' +
         '<button class="set-item" data-act="go-badge"><div><div class="set-t">Aura &amp; 41 Badge</div><div class="set-s">Lihat tangga Hunter dan koleksi lencana</div></div>' + ic('next') + '</button>' +
         '<button class="set-item" data-act="go-panduan"><div><div class="set-t">Panduan</div><div class="set-s">Cara pakai fitur FAHMZY MANGA</div></div>' + cic('ext') + '</button>' +
-        ((S.user && S.user.admin) ? '<button class="set-item" data-act="go-admin-logs"><div><div class="set-t">Log akses</div><div class="set-s">Login, chapter, perangkat, dan kota</div></div>' + ic('next') + '</button>' : '') +
+        ((S.user && S.user.admin) ? '<button class="set-item" data-act="go-admin"><div><div class="set-t">Panel Admin</div><div class="set-s">Aplikasi, chat, moderasi, dan kustomisasi</div></div>' + ic('next') + '</button>' : '') +
         '</div></div>' + bottomNav();
       return h;
     }
@@ -2882,6 +2882,9 @@ function pageAuraBadge() {
     h += '<div class="set-head"><button class="ib" data-act="set-sub" data-v="" aria-label="Kembali">' + ic('back') + '</button><h1>' + esc(titles[sub] || 'Pengaturan') + '</h1></div>';
 
     if (sub === 'akun') {
+      if (S.user && S.user.admin) {
+        h += '<button class="set-item" data-act="go-admin"><div><div class="set-t">Panel Admin</div><div class="set-s">Aplikasi, chat, moderasi, dan kustomisasi</div></div>' + ic('next') + '</button>';
+      }
       if (!S.user) {
         h += '<div class="gate-box"><div class="gate-title">Masuk dulu untuk mengatur akun</div><div class="gate-sub">Login atau daftar pakai OTP Gmail untuk mengubah profil kamu.</div>' +
           '<button class="btn-sketch" data-act="go-otp">Masuk / Daftar</button></div>';
@@ -3316,7 +3319,7 @@ function pageAuraBadge() {
         var face = seriesFace({ display_name: p.display_name, avatar: p.avatar, frame: p.frame });
         var h = topBar() + '<div class="wrap page-anim fz-pub">' +
           '<div class="fz-pub-banner">' + (p.banner ? '<img src="' + esc(p.banner) + '" alt="">' : '') + '</div>' +
-          '<div class="fz-pub-hero">' + face + '<div><div class="prof-name">' + esc(p.display_name || p.username) + '</div>' +
+          '<div class="fz-pub-hero">' + face + '<div><div class="prof-name" data-fz-user="' + esc(p.username || '') + '">' + esc(p.display_name || p.username) + '</div>' +
           '<div class="prof-handle">@' + esc(p.username || '') + '</div></div></div>' +
           '<p class="fz-bio-read">' + esc(p.bio || 'Belum ada bio.') + '</p>' +
           '<div class="fz-pub-badges"><span class="mute">Lencana tampil setelah aktivitas tercatat.</span></div>';
@@ -3388,7 +3391,7 @@ function pageAuraBadge() {
         if (social.error) h += '<div class="empty">' + esc(social.error) + '</div>';
         h += listC.length ? ('<div class="room-feed">' + listC.map(function (m) {
           var voted = !!(social.votes && social.votes[m.id]);
-          return '<div class="msg-card"><div class="msg-top series-who">' + seriesFace(m) + '<span class="msg-user">' + esc(m.display_name) + '</span>' + seriesBadges(m) + '<span class="msg-time">' + esc(seriesWhen(m.created_at)) + '</span></div>' +
+          return '<div class="msg-card"><div class="msg-top series-who">' + seriesFace(m) + '<span class="msg-user" data-fz-owner="' + esc(m.owner_id || '') + '" data-fz-admin="' + (m.is_admin ? '1' : '0') + '">' + esc(m.display_name) + '</span>' + seriesBadges(m) + '<span class="msg-time">' + esc(seriesWhen(m.created_at)) + '</span></div>' +
             '<div class="msg-body">' + esc(m.body) + '</div>' +
             '<div class="vote-bar"><button class="vote-btn ' + (voted ? 'on' : '') + '" data-act="upvote" data-series="' + esc(seriesKey(s)) + '" data-mid="' + esc(m.id) + '">' + cic('up') + '<span>' + (m.up || 0) + '</span></button></div></div>';
         }).join('') + '</div>') : '<div class="empty">Belum ada komentar. Jadi yang pertama.</div>';
@@ -3402,7 +3405,7 @@ function pageAuraBadge() {
         var listR = social.reviews || [];
         h += '<div class="sec"><span class="mute">' + listR.length + ' review</span><span class="pill">Ulasan pembaca</span></div>';
         h += listR.length ? listR.map(function (rv) {
-          return '<div class="rev-card"><div class="msg-top series-who">' + seriesFace(rv) + '<span class="msg-user">' + esc(rv.display_name) + '</span><span class="msg-time">' + esc(seriesWhen(rv.created_at)) + '</span></div>' +
+          return '<div class="rev-card"><div class="msg-top series-who">' + seriesFace(rv) + '<span class="msg-user" data-fz-owner="' + esc(rv.owner_id || '') + '">' + esc(rv.display_name) + '</span><span class="msg-time">' + esc(seriesWhen(rv.created_at)) + '</span></div>' +
             (rv.score ? '<div class="rev-stars"><span style="color:var(--ink);font-family:var(--head);font-size:17px">' + esc(rv.score) + '</span></div>' : '') +
             (rv.art || rv.story ? '<div class="rev-metrics">' + (rv.art ? '<span>Art: ' + esc(rv.art) + '</span>' : '') + (rv.story ? '<span>Story: ' + esc(rv.story) + '</span>' : '') + '</div>' : '') +
             '<div class="msg-body">' + esc(rv.body) + '</div></div>';
@@ -4162,7 +4165,7 @@ function pageAuraBadge() {
     stopAuto();
     var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
     var keepSheet = !!(same && sheet && !sheet.hidden);
-    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } if (!keepSheet) closeSheet(); updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} syncSearchOverlay(); if (window.FZReader) window.FZReader.mount(); if (window.FZBook) window.FZBook.sync(window._rd && window._rd.s); if (S.prefs.preloadNext !== false && window._rd && window._rd.nextChapter) { pagesOf(window._rd.s, window._rd.nextChapter, window._rd.nextChapter.id).then(function (pages) { (pages || []).slice(0, 2).forEach(function (u) { var im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = u; }); }).catch(function () {}); } if (p.indexOf('/chapter/') === 0 && window.FZAccess) { var cm = p.match(/^\/chapter\/([^/]+)\/([^/]+)/); if (cm && (!window.FZReader || window.FZReader.shouldLog(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])))) window.FZAccess.chapter(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])).then(function (r) { if (r && r.throttled && window.FZReader) window.FZReader.notice(r.retry_after || 60); }).catch(function () {}); } if (p === '/admin-akses' || p === '/admin-akses/') loadAdminLogs(); };
+    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } if (!keepSheet) closeSheet(); updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} syncSearchOverlay(); if (window.FZReader) window.FZReader.mount(); if (window.FZBook) window.FZBook.sync(window._rd && window._rd.s); if (S.prefs.preloadNext !== false && window._rd && window._rd.nextChapter) { pagesOf(window._rd.s, window._rd.nextChapter, window._rd.nextChapter.id).then(function (pages) { (pages || []).slice(0, 2).forEach(function (u) { var im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = u; }); }).catch(function () {}); } if (p.indexOf('/chapter/') === 0 && window.FZAccess) { var cm = p.match(/^\/chapter\/([^/]+)\/([^/]+)/); if (cm && (!window.FZReader || window.FZReader.shouldLog(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])))) window.FZAccess.chapter(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])).then(function (r) { if (r && r.throttled && window.FZReader) window.FZReader.notice(r.retry_after || 60); }).catch(function () {}); } if (p === '/admin-akses' || p === '/admin-akses/') loadAdminLogs(); if (p === '/admin' || p === '/admin/') { if (window.FZAdmin) window.FZAdmin.mount(); } if (window.FZStyle) window.FZStyle.paint(app); if (window.FZApp) window.FZApp.sync(); };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
@@ -4182,7 +4185,8 @@ function pageAuraBadge() {
       if (S.nav === 'profil') return done(pageProfil());
       if (p === '/privasi' || p === '/privasi/' || p === '/privasi.html') return done(pagePrivasi());
       if (p === '/admin-akses' || p === '/admin-akses/') return done(pageAdminLogs());
-      if (p !== '/' && p !== '/index.html' && p !== '/komik' && p !== '/komik/' && !/^\/series\//.test(p) && !/^\/chapter\//.test(p) && !/^\/u\//.test(p) && p !== '/pustaka' && p !== '/pustaka/' && p !== '/komunitas' && p !== '/komunitas/' && p !== '/search' && p !== '/search/') {
+      if (p === '/admin' || p === '/admin/') return done(topBar() + '<div class="wrap page-anim"><div class="set-head"><button class="ib" data-act="nav" data-v="profil" aria-label="Kembali">' + ic('back') + '</button><h1>Panel Admin</h1></div><div id="fzAdminMount">Memuat...</div></div>' + bottomNav());
+      if (p !== '/' && p !== '/index.html' && p !== '/komik' && p !== '/komik/' && !/^\/series\//.test(p) && !/^\/chapter\//.test(p) && !/^\/u\//.test(p) && p !== '/pustaka' && p !== '/pustaka/' && p !== '/komunitas' && p !== '/komunitas/' && p !== '/search' && p !== '/search/' && p !== '/admin' && p !== '/admin/') {
         return done(pageNotFound());
       }
       return done(pageHome());
@@ -4340,6 +4344,7 @@ function pageAuraBadge() {
     if (act === 'go-panduan' || act === 'go-guide') { S.nav = 'panduan'; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'admin-logs') { loadAdminLogs(); return; }
     if (act === 'go-admin-logs') { return go('/admin-akses'); }
+    if (act === 'go-admin') { return go('/admin'); }
     if (act === 'go-lb') { S.nav = 'leaderboard'; loadLeaderboardData(); return location.pathname === '/' ? render() : go('/'); }
     if (act === 'go-badge') { S.nav = 'badge'; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'go-support') { S.nav = 'komunitas'; S.ctab = 'chat'; S.croom = 'respon-aduan'; return location.pathname === '/' ? render() : go('/'); }
