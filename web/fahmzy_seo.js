@@ -6,9 +6,4 @@
   meta.name = "google-site-verification";
   meta.content = token;
   document.head.appendChild(meta);
-  document.addEventListener("DOMContentLoaded", function () {
-    var about = document.getElementById("fzAboutStatic");
-    var path = location.pathname || "/";
-    if (about && path !== "/" && path !== "/index.html") about.hidden = true;
-  });
 })();
