@@ -77,6 +77,7 @@
     box.className = 'fz-fr-profile';
     var h = '<div class="fz-fr-profile-card">' +
       '<button type="button" class="fz-fr-close" data-fzf="close-profile" aria-label="Tutup">Tutup</button>' +
+      (p.banner ? '<div class="fz-fr-banner"><img src="' + esc(p.banner) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></div>' : '') +
       '<div class="fz-fr-profile-hero">' + avatarBlock(p, 72) +
       '<div><div class="fz-fr-profile-name">' + esc(p.display_name || p.name || 'Teman') + '</div>' +
       '<div class="fz-fr-note">@' + esc(p.username || 'pembaca') + '</div></div></div>' +
@@ -92,9 +93,14 @@
     document.body.appendChild(box);
   }
 
+  function onKomunitas() {
+    try { return !!(window.__fzNav && window.__fzNav().nav === 'komunitas'); } catch (e) { return false; }
+  }
+
   function paint() {
     var box = document.getElementById('fzFriendsMount');
     if (!box) return;
+    if (!onKomunitas()) { box.remove(); return; }
     var u = user();
     if (!u) {
       box.innerHTML = '<div class="fz-fr-head"><b>Teman</b></div><div class="fz-fr-note">Masuk dulu untuk menambah teman dan chat pribadi.</div>';
@@ -149,8 +155,9 @@
           user_key: me,
           display_name: String(u.name || u.username || 'Pembaca').slice(0, 40),
           username: String(u.username || u.name || 'pembaca').slice(0, 30),
-          avatar: /^https:\/\//.test(String(u.avatar || '')) ? String(u.avatar).slice(0, 300) : null,
+          avatar: /^https:\/\//.test(String(u.avatar || '')) ? String(u.avatar).slice(0, 500) : null,
           frame: String(u.frame || 'fr-none').slice(0, 40),
+          banner: /^https:\/\//.test(String(u.banner || '')) ? String(u.banner).slice(0, 500) : null,
           bio: String(bio).slice(0, 180),
           reading: hist,
           bookmarks: bm,
@@ -163,6 +170,7 @@
   async function refresh() {
     var u = user();
     if (!document.getElementById('fzFriendsMount')) return;
+    if (!onKomunitas()) { paint(); return; }
     if (!u) { paint(); return; }
     state.loading = true; state.error = ''; paint();
     try {

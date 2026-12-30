@@ -184,7 +184,9 @@
       if (
         im.classList.contains("fz-av-overlay") ||
         im.classList.contains("fz-v23-fr") ||
-        im.classList.contains("fz-v23-av")
+        im.classList.contains("fz-v23-av") ||
+        im.classList.contains("ava-border-img") ||
+        im.classList.contains("fz-fr-frame")
       )
         return;
       const src = (im.getAttribute("src") || im.src || "").toLowerCase();
@@ -421,26 +423,6 @@
       });
     }
 
-    const marker = Array.from(document.querySelectorAll("*")).find(
-      (el) =>
-        el.children.length === 0 &&
-        ["Tanpa bingkai", "Cat Ears", "Bunny Ears", "Hood Dark"].includes((el.textContent || "").trim())
-    );
-    if (marker) {
-      let oldGrid = marker.parentElement;
-      while (oldGrid && oldGrid.parentElement && oldGrid.children.length < 4) {
-        oldGrid = oldGrid.parentElement;
-      }
-      if (oldGrid && oldGrid.parentElement) {
-        oldGrid.style.display = "none";
-        if (!document.getElementById("fz-v23-panel")) {
-          gridPanel = buildPanel();
-          oldGrid.insertAdjacentElement("afterend", gridPanel);
-        } else if (gridPanel && typeof gridPanel._redraw === "function") {
-          gridPanel._redraw();
-        }
-      }
-    }
     syncAvatars(selected);
   }
 
