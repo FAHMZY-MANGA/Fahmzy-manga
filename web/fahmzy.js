@@ -3645,16 +3645,29 @@ function pageAuraBadge() {
     document.body.appendChild(ov);
     return ov;
   }
+  var searchPaintTimer = 0;
   function paintSearchResults() {
     var box = document.getElementById('fzSearchResults');
     if (!box) return;
     var q = String(S.searchQ || '').trim().toLowerCase();
+    if (q.length < 1) {
+      box.innerHTML = '<div class="fz-search-hint">Ketik judul komik untuk mencari</div>';
+      return;
+    }
     var list = (S.series || []).filter(function (s) {
-      return !q || String(s.title || '').toLowerCase().indexOf(q) >= 0;
+      return String(s.title || '').toLowerCase().indexOf(q) >= 0;
     }).slice(0, 40);
     box.innerHTML = list.length
       ? list.map(function (s, i) { return fzLeftCard(s, i); }).join('')
       : '<div class="empty">Tidak ada judul yang cocok.</div>';
+  }
+  function scheduleSearchPaint() {
+    clearTimeout(searchPaintTimer);
+    if (!String(S.searchQ || '').trim()) {
+      paintSearchResults();
+      return;
+    }
+    searchPaintTimer = setTimeout(paintSearchResults, 250);
   }
   function syncSearchUrl() {
     if (!S.searchOpen) return;
@@ -4170,7 +4183,7 @@ function pageAuraBadge() {
       var im2 = document.getElementById('bnImg');
       if (im2) im2.style.objectPosition = '50% ' + S.bannerY + '%';
     }
-    if (e.target.id === 'fzSearchQ') { S.searchQ = e.target.value; paintSearchResults(); syncSearchUrl(); return; }
+    if (e.target.id === 'fzSearchQ') { S.searchQ = e.target.value; scheduleSearchPaint(); syncSearchUrl(); return; }
     if (e.target.id === 'q') { S.q = e.target.value; fzSmartKeepInputRender('q'); return; }
     if (e.target.id === 'cq') { S.cq = e.target.value; fzSmartKeepInputRender('cq'); return; }
     if (e.target.id === 'faqQ') { S.faqQ = e.target.value; fzSmartKeepInputRender('faqQ'); return; }
