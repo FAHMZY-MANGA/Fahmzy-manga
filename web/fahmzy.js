@@ -4005,6 +4005,7 @@ function pageAuraBadge() {
       var sending = act === 'fp-send';
       if (S.authBusy) return;
       if (!S.regEmail) { S.authErr = true; S.authMsg = 'Masukkan email akun dulu.'; return render(); }
+      if (sending && turnstileSiteKey() && !turnstileToken()) { S.authErr = true; S.authMsg = 'Selesaikan verifikasi captcha dulu.'; return render(); }
       if (!sending && (!S.otpInput || S.regPass.length < 6)) { S.authErr = true; S.authMsg = 'Isi kode OTP dan password baru minimal 6 karakter.'; return render(); }
       var payload = sending
         ? { purpose: 'reset', email: S.regEmail, captchaToken: turnstileToken(), cf_turnstile_response: turnstileToken() }
@@ -4016,7 +4017,7 @@ function pageAuraBadge() {
           S.authBusy = false;
           if (!d || !d.ok) { S.authErr = true; S.authMsg = (d && d.error) || 'Gagal memproses permintaan.'; return render(); }
           S.authErr = false;
-          if (sending) { S.otpSent = true; S.authMsg = d.msg || 'Kode OTP terkirim. Cek kotak masuk atau folder spam.'; return render(); }
+          if (sending) { S.otpSent = false; S.authMsg = d.msg || 'Cek email untuk tautan reset password.'; return render(); }
           S.otpSent = false; S.authMode = 'login'; S.regPass = ''; S.otpInput = ''; S.showAuth = false; S.authMsg = '';
           persistUser(d.user); render();
         }).catch(function () { S.authBusy = false; S.authErr = true; S.authMsg = 'Tidak bisa terhubung. Cek koneksi internet lalu coba lagi.'; render(); });
@@ -4160,6 +4161,7 @@ function pageAuraBadge() {
       if (idEl) S.loginIdent = idEl.value.trim();
       if (pwEl) S.loginPass = pwEl.value;
       if (!S.loginIdent || !S.loginPass) { S.authErr = true; S.authMsg = 'Isi email dan password dulu.'; return render(); }
+      if (turnstileSiteKey() && !turnstileToken()) { S.authErr = true; S.authMsg = 'Selesaikan verifikasi captcha dulu.'; return render(); }
       S.authBusy = true; S.authErr = false; S.authMsg = 'Memeriksa akun...'; render();
       fetch('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ident: S.loginIdent, password: S.loginPass, captchaToken: turnstileToken(), cf_turnstile_response: turnstileToken() }) })
         .then(readAuthJson)
@@ -4184,6 +4186,7 @@ function pageAuraBadge() {
       if (!S.regEmail) { S.authErr = true; S.authMsg = 'Masukkan alamat email dulu.'; return render(); }
       if (!S.regUser || S.regUser.length < 3) { S.authErr = true; S.authMsg = 'Username minimal 3 karakter.'; return render(); }
       if (!S.regPass || S.regPass.length < 6) { S.authErr = true; S.authMsg = 'Password minimal 6 karakter.'; return render(); }
+      if (turnstileSiteKey() && !turnstileToken()) { S.authErr = true; S.authMsg = 'Selesaikan verifikasi captcha dulu.'; return render(); }
       S.authBusy = true; S.authErr = false; S.authMsg = window.FZAuth ? 'Membuat akun...' : 'Mengirim kode OTP ke ' + S.regEmail + '...'; render();
       var cfTok = turnstileToken();
       fetch('/auth/otp-send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: S.regUser, password: S.regPass, email: S.regEmail, captchaToken: cfTok, cf_turnstile_response: cfTok }) })
