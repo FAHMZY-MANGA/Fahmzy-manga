@@ -1,37 +1,22 @@
 <!doctype html>
 <html lang="id">
 <head>
-<script>
-(function(){
-  var host = location.hostname;
-  if (location.protocol === "http:" && (host === "fahmzymanga.my.id" || host === "www.fahmzymanga.my.id")) {
-    location.replace("https://fahmzymanga.my.id" + location.pathname + location.search + location.hash);
-  }
-})();
-</script>
 <base href="/">
-<script>
-(function(){
-  var s = sessionStorage.getItem("fahmzy_spa_redirect");
-  if (s) {
-    sessionStorage.removeItem("fahmzy_spa_redirect");
-    history.replaceState(null, "", s);
-  }
-})();
-</script>
+<script src="./fahmzy_boot.js?v=gh206"></script>
 
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Accept-CH" content="Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List">
+  <meta http-equiv="Permissions-Policy" content="ch-ua-model=(self &quot;https://vffabxbtjaoveyrqsiio.supabase.co&quot;), ch-ua-platform=(self &quot;https://vffabxbtjaoveyrqsiio.supabase.co&quot;), ch-ua-platform-version=(self &quot;https://vffabxbtjaoveyrqsiio.supabase.co&quot;), ch-ua-full-version-list=(self &quot;https://vffabxbtjaoveyrqsiio.supabase.co&quot;)">
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 <link rel="preconnect" href="https://wsrv.nl" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script>window.__FZ_RAW_FETCH__ = window.fetch.bind(window);</script>
 <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <title>FAHMZY Manga - Manga, Manhwa & Manhua</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./fahmzy.css?v=gh197">
+  <link rel="stylesheet" href="./fahmzy.css?v=gh205">
 <style>html,body{background:#0d0e11;color:#f2efe8;margin:0}</style>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
@@ -55,47 +40,7 @@
 .sk-wide{height:44px}
 .sk-ch{height:64px;border-radius:14px}
 </style>
-<script>
-(function(){
-  if (location.pathname.indexOf("/series/") === -1) return;
-  document.addEventListener("DOMContentLoaded", function(){
-    var el = document.createElement("div");
-    el.id = "fz-skel";
-    el.className = "show";
-    el.innerHTML =
-      '<div class="sk-b sk-top"></div>' +
-      '<div class="sk-b sk-cov"></div>' +
-      '<div class="sk-b sk-title"></div>' +
-      '<div class="sk-b sk-sub"></div>' +
-      '<div class="sk-stats"><div class="sk-b"></div><div class="sk-b"></div><div class="sk-b"></div><div class="sk-b"></div></div>' +
-      '<div class="sk-btns"><div class="sk-b"></div><div class="sk-b"></div><div class="sk-b"></div><div class="sk-b"></div></div>' +
-      '<div class="sk-b sk-wide"></div>' +
-      '<div class="sk-b sk-ch"></div>' +
-      '<div class="sk-b sk-ch"></div>' +
-      '<div class="sk-b sk-ch"></div>';
-    document.body.appendChild(el);
-
-    var done = false;
-    function hideSkel(){
-      if (done) return;
-      done = true;
-      el.classList.add("hide");
-      setTimeout(function(){ el.remove(); }, 280);
-    }
-
-    // Sembunyikan begitu konten asli muncul di #app / main / body
-    var obs = new MutationObserver(function(){
-      var main = document.querySelector("#app, main, .grid, .rbar, .ch, .stage-glow");
-      if (main && main.textContent.trim().length > 40) {
-        obs.disconnect();
-        setTimeout(hideSkel, 120);
-      }
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-    setTimeout(hideSkel, 2600);
-  });
-})();
-</script>
+<script src="./fahmzy_skel.js?v=gh206" defer></script>
 <!-- FAHMZY_SEO_GUARD_START -->
 <meta name="description" content="FAHMZY Manga: baca manga, manhwa, dan manhua bahasa Indonesia dengan katalog lengkap dan proteksi anti-spam." />
 <meta name="robots" content="index,follow,max-image-preview:large" />
@@ -104,7 +49,7 @@
 <meta property="og:title" content="FAHMZY Manga" />
 <meta property="og:description" content="FAHMZY Manga: baca manga, manhwa, dan manhua bahasa Indonesia." />
 <meta property="og:url" content="https://fahmzymanga.my.id/" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self';" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-c+rA0giS2hNrFDd78Ap163nCt1WsHQ9LIEkaL8hsWTU=' https://cdn.jsdelivr.net https://accounts.google.com https://apis.google.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://vffabxbtjaoveyrqsiio.supabase.co wss://vffabxbtjaoveyrqsiio.supabase.co https://raw.githubusercontent.com https://api.github.com https://api.shinigami.io https://api-dev.shinigami.io https://fz-proxy.storefahmzy7.workers.dev https://wsrv.nl https://api.emailjs.com https://accounts.google.com https://challenges.cloudflare.com; frame-src https://accounts.google.com https://challenges.cloudflare.com; object-src 'none'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'; upgrade-insecure-requests" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"FAHMZY Manga","url":"https://fahmzymanga.my.id/"}
 </script>
@@ -115,13 +60,15 @@
   <script src="./fahmzy_bookloader.js?v=gh192"></script>
   <div id="app"></div>
   <div class="sheet" id="sheet" hidden></div>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script defer src="./fahmzy_sanitize.js?v=gh206"></script>
   <script defer src="./fahmzy_config.js?v=gh192"></script>
-  <script defer src="./fahmzy_ghpages_bridge.js?v=gh192"></script>
+  <script defer src="./fahmzy_auth.js?v=gh205"></script>
+  <script defer src="./fahmzy_ghpages_bridge.js?v=gh205"></script>
   <script defer src="./fahmzy_crypto.js?v=gh195"></script>
   <script defer src="./fahmzy_chat.js?v=gh195"></script>
   <script defer src="./fahmzy_friends.js?v=gh198"></script>
-  <script defer src="./fahmzy.js?v=gh198"></script>
+  <script defer src="./fahmzy.js?v=gh205"></script>
   <script src="./fahmzy_borders_loader.js?v=gh197" defer></script>
 </body>
 </html>

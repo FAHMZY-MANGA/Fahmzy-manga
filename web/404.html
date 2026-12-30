@@ -2,17 +2,18 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <title>FAHMZY MANGA</title>
-  <style>html,body{background:#0d0e11;color:#f2efe8;margin:0}</style>
-  <script>
-    var host = location.hostname;
-    if (location.protocol === "http:" && (host === "fahmzymanga.my.id" || host === "www.fahmzymanga.my.id")) {
-      location.replace("https://fahmzymanga.my.id" + location.pathname + location.search + location.hash);
-    } else {
-      sessionStorage.setItem("fahmzy_spa_redirect", location.pathname + location.search + location.hash);
-      location.replace("/");
-    }
-  </script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FAHMZY Manga</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <style>html,body{background:#0d0e11;color:#f2efe8;margin:0;font-family:sans-serif}main{padding:28px 18px;text-align:center}a{color:#64d8cb}</style>
+  <script src="/fahmzy_boot.js?v=gh206"></script>
+  <script src="/fahmzy_404.js?v=gh206"></script>
 </head>
-<body></body>
+<body>
+  <main>
+    <h1>Halaman tidak ditemukan</h1>
+    <p>Halaman yang kamu cari tidak ada.</p>
+    <p><a href="/">Kembali ke Beranda</a></p>
+  </main>
+</body>
 </html>

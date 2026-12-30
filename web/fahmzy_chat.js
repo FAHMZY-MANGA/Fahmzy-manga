@@ -25,6 +25,7 @@
   function isAdmin(u) { return !!(u && ADMIN_EMAIL && String(u.email || '').toLowerCase() === ADMIN_EMAIL && adminToken()); }
 
   function hdr(extra) {
+    if (window.FZAuth && window.FZAuth.headers) return window.FZAuth.headers(extra || {});
     return Object.assign({ apikey: KEY, Authorization: 'Bearer ' + KEY }, extra || {});
   }
   async function rest(path, opts) {
@@ -60,10 +61,11 @@
     return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + hm;
   }
   function isStickerOnly(b) { return /^(\p{Extended_Pictographic}️?){1,3}$/u.test(String(b || '').trim()); }
-  function fmtBody(b) { return esc(b).replace(/(^|\s)(@[\w.]{2,30})/g, '$1<span class="fzc-men">$2</span>').replace(/\n/g, '<br>'); }
+  function plain(b) { return window.FZSanitize && window.FZSanitize.text ? window.FZSanitize.text(b) : String(b || ''); }
+  function fmtBody(b) { return esc(plain(b)).replace(/\n/g, '<br>'); }
   function avatarHtml(m) {
     var ini = esc(String(m.display_name || '?').trim().charAt(0).toUpperCase() || '?');
-    if (m.avatar) return '<span class="fzc-av"><img src="' + esc(m.avatar) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' + ini + '</span>';
+    if (m.avatar) return '<span class="fzc-av"><img src="' + esc(m.avatar) + '" alt="" referrerpolicy="no-referrer">' + ini + '</span>';
     return '<span class="fzc-av' + (m.is_admin ? ' adm' : '') + '">' + ini + '</span>';
   }
   function msgHtml(m, me, adm) {
@@ -200,7 +202,8 @@
 
   async function send(text) {
     if (!cur || !cur.user || cur.busy) return;
-    text = (window.FZCrypto && window.FZCrypto.sanitizeText ? window.FZCrypto.sanitizeText(text) : String(text || '')).trim();
+    text = (window.FZSanitize && window.FZSanitize.text ? window.FZSanitize.text(text) : String(text || '')).trim();
+    text = (window.FZCrypto && window.FZCrypto.sanitizeText ? window.FZCrypto.sanitizeText(text) : text).trim();
     if (!text && !cur.image) return;
     var st = cur; st.busy = true; paintComposer();
     var imgUrl = null, reply = st.reply;
@@ -223,7 +226,7 @@
         await rest('rpc/fahmzy_admin_post', { method: 'POST', body: JSON.stringify({ p_token: adminToken(), p_room: st.room, p_body: wireBody, p_image: imgUrl, p_reply_to: reply ? reply.id : null, p_reply_name: reply ? reply.name : null, p_reply_snip: wireSnip }) });
       } else {
         var av = String(st.user.avatar || '');
-        await rest('fahmzy_chat_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ room: st.room, user_key: st.me.key, username: String(st.user.username || st.user.name || 'user').slice(0, 30), display_name: String(st.user.name || st.user.username || 'User').slice(0, 40), avatar: /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//.test(av) && av.length <= 300 ? av : null, body: wireBody, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: wireSnip }) });
+        await rest('fahmzy_chat_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ room: st.room, user_key: st.me.key, owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, username: String(st.user.username || st.user.name || 'user').slice(0, 30), display_name: String(st.user.name || st.user.username || 'User').slice(0, 40), avatar: /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//.test(av) && av.length <= 300 ? av : null, body: wireBody, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: wireSnip }) });
       }
       if (typeof window.__fzOnChatSent === 'function') window.__fzOnChatSent();
       st.reply = null; st.image = null; st.panel = '';

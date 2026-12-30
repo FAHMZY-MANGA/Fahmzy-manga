@@ -217,8 +217,8 @@
     var f = window.__FZ_RAW_FETCH__ || window.fetch;
     await f(base + '/rest/v1/fahmzy_chat_keys?on_conflict=user_key', {
       method: 'POST',
-      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ user_key: userKey, public_key: id.pub, updated_at: new Date().toISOString() })
+      headers: (window.FZAuth && window.FZAuth.headers) ? window.FZAuth.headers({ Prefer: 'resolution=merge-duplicates,return=minimal' }) : { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ user_key: userKey, owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, public_key: id.pub, updated_at: new Date().toISOString() })
     });
     return id.pub;
   }

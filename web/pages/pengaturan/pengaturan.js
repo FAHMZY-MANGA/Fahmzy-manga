@@ -51,7 +51,7 @@ window.FZPages.pengaturan = {
           '<div><div class="set-t">Avatar &amp; bingkai (56 Gratis)</div><div class="set-s">Bingkai bercahaya untuk komentar &amp; profil</div></div></div>' +
           '<button class="btn-sketch dark" style="padding:6px 12px;font-size:16px" data-act="open-avam" data-v="frame">Pilih</button></div>' +
 
-          '<div class="set-item" style="cursor:default"><div style="display:flex;align-items:center;gap:12px"><div style="width:66px;height:38px;border-radius:8px;overflow:hidden;background:#1d222d;border:1px solid rgba(100,216,203,.3)"><img src="' + esc(S.user.banner || S.profile || '') + '" style="width:100%;height:100%;object-fit:cover" alt="" onerror="this.style.display=\'none\'"></div>' +
+          '<div class="set-item" style="cursor:default"><div style="display:flex;align-items:center;gap:12px"><div style="width:66px;height:38px;border-radius:8px;overflow:hidden;background:#1d222d;border:1px solid rgba(100,216,203,.3)"><img src="' + esc(S.user.banner || S.profile || '') + '" style="width:100%;height:100%;object-fit:cover" alt=""></div>' +
           '<div><div class="set-t">Banner profil</div><div class="set-s">Atur gambar, zoom &amp; posisi</div></div></div>' +
           '<button class="btn-sketch dark" style="padding:6px 12px;font-size:16px" data-act="open-bnm">Ganti</button></div>' +
 

@@ -1982,6 +1982,14 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
   transform: translateY(-1px);
 }
 
+.fz-legal h1{font-family:var(--head);font-size:32px;margin:8px 0}
+.fz-legal h2{font-size:18px;margin:16px 0 6px}
+.fz-legal p,.fz-legal-note{color:var(--mute);font-size:14.5px;line-height:1.5}
+.fz-legal a,.fz-legal-note a{color:var(--ac)}
+.fz-log-row{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:var(--mute)}
+.fz-log-row b{color:var(--ink)}
+.fz-log-row.bad b{color:#ff8d8d}
+
 /* Book loader: keep the open book in frame, fade out cleanly, honor reduced motion */
 .bk3d{--w:min(34vw,176px)}
 .bk3d .cam{transform-origin:50% 50%;transform:scale(var(--z,.88))}
