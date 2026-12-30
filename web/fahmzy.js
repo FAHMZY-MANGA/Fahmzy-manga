@@ -1622,7 +1622,7 @@ window.fzApply = function (list, f, sort) {
       } else {
         h += l.length ? '<div class="grid fz-rec-row">' + l.slice(0, FZ_PAGE).map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
       }
-      return h + footerBlock() + '</div>' + bottomNav();
+      return h + '</div>' + bottomNav();
     }
 
   function pageAuraBadge() {
@@ -1712,7 +1712,7 @@ window.fzApply = function (list, f, sort) {
       h += '<div class="prof-card" style="margin-top:14px"><div class="set-t">Leaderboard &amp; Peringkat</div><div class="set-s" style="margin-bottom:10px">Lihat takhta 3 penguasa Aura musim ini dan posisi kamu.</div>' +
         '<button class="btn-sketch" style="width:100%" data-act="go-lb">Buka Leaderboard</button></div>';
     }
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '</div>' + bottomNav();
   }
 
   function loadLeaderboardData() {
@@ -1829,7 +1829,7 @@ window.fzApply = function (list, f, sort) {
       '<div class="ch-sub">Kumpulkan upvote &amp; baca chapter untuk naik peringkat</div></div>' +
       '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + userAura().toLocaleString('id-ID') + '</b></div>';
 
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '</div>' + bottomNav();
   }
 
   function turnstileMountHtml() {
@@ -2028,7 +2028,7 @@ function pageAuraBadge() {
       h += '<div class="prof-card" style="margin-top:14px"><div class="set-t">Leaderboard &amp; Peringkat</div><div class="set-s" style="margin-bottom:10px">Lihat takhta 3 penguasa Aura musim ini dan posisi kamu.</div>' +
         '<button class="btn-sketch" style="width:100%" data-act="go-lb">Buka Leaderboard</button></div>';
     }
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '</div>' + bottomNav();
   }
 
   function loadLeaderboardData() {
@@ -2145,7 +2145,7 @@ function pageAuraBadge() {
       '<div class="ch-sub">Kumpulkan upvote &amp; baca chapter untuk naik peringkat</div></div>' +
       '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + userAura().toLocaleString('id-ID') + '</b></div>';
 
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '</div>' + bottomNav();
   }
 
 
@@ -2268,7 +2268,7 @@ function pageAuraBadge() {
       h += '<div class="prof-card" style="margin-top:14px"><div class="set-t">Leaderboard &amp; Peringkat</div><div class="set-s" style="margin-bottom:10px">Lihat takhta 3 penguasa Aura musim ini dan posisi kamu.</div>' +
         '<button class="btn-sketch" style="width:100%" data-act="go-lb">Buka Leaderboard</button></div>';
     }
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '</div>' + bottomNav();
   }
 
   function loadLeaderboardData() {
@@ -2385,7 +2385,7 @@ function pageAuraBadge() {
       '<div class="ch-sub">Kumpulkan upvote &amp; baca chapter untuk naik peringkat</div></div>' +
       '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + userAura().toLocaleString('id-ID') + '</b></div>';
 
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '</div>' + bottomNav();
   }
 
 
@@ -2508,7 +2508,7 @@ function pageAuraBadge() {
       h += '<div class="prof-card" style="margin-top:14px"><div class="set-t">Leaderboard &amp; Peringkat</div><div class="set-s" style="margin-bottom:10px">Lihat takhta 3 penguasa Aura musim ini dan posisi kamu.</div>' +
         '<button class="btn-sketch" style="width:100%" data-act="go-lb">Buka Leaderboard</button></div>';
     }
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '</div>' + bottomNav();
   }
 
   function loadLeaderboardData() {
@@ -2625,7 +2625,7 @@ function pageAuraBadge() {
       '<div class="ch-sub">Kumpulkan upvote &amp; baca chapter untuk naik peringkat</div></div>' +
       '<b style="font-family:var(--head);font-size:19px;color:var(--ac)">' + userAura().toLocaleString('id-ID') + '</b></div>';
 
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '</div>' + bottomNav();
   }
 
 
@@ -2760,7 +2760,7 @@ function pageAuraBadge() {
         '<button class="set-item" data-act="go-badge"><div><div class="set-t">Aura &amp; 41 Badge</div><div class="set-s">Lihat tangga Hunter dan koleksi lencana</div></div>' + ic('next') + '</button>' +
         '<button class="set-item" data-act="go-panduan"><div><div class="set-t">Panduan</div><div class="set-s">Cara pakai fitur FAHMZY MANGA</div></div>' + cic('ext') + '</button>' +
         ((S.user && String(S.user.email || '').toLowerCase() === String((window.FAHMZY_AUTH_CONFIG || {}).adminEmail || '').toLowerCase()) ? '<button class="set-item" data-act="go-admin-logs"><div><div class="set-t">Log akses</div><div class="set-s">Login, chapter, perangkat, dan kota</div></div>' + ic('next') + '</button>' : '') +
-        '</div>' + footerBlock() + '</div>' + bottomNav();
+        '</div></div>' + bottomNav();
       return h;
     }
 
@@ -2836,7 +2836,7 @@ function pageAuraBadge() {
         '</div>';
     }
 
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '</div>' + bottomNav();
   }
 
   function pagePrivasi() {
@@ -2851,7 +2851,7 @@ function pageAuraBadge() {
       '<h2>Lama penyimpanan</h2>' +
       '<p>Log akses disimpan paling lama 90 hari, lalu dihapus. Pengguna lain tidak dapat membaca log ini.</p>' +
       '<p><a href="mailto:fahmiakbar097@gmail.com">fahmiakbar097@gmail.com</a></p>' +
-      '</div>' + footerBlock() + '</div>' + bottomNav();
+      '</div></div>' + bottomNav();
   }
 
   function pageAdminLogs() {
@@ -2917,7 +2917,7 @@ function pageAuraBadge() {
       }).join('') +
       '<div class="prof-card" style="margin-top:16px"><div class="set-t">Masih bingung?</div><div class="set-s" style="margin-bottom:12px">Hubungi tim support FAHMZY MANGA langsung di kanal aduan.</div>' +
       '<button class="btn-sketch" style="width:100%" data-act="go-support">Hubungi support</button></div>' +
-      footerBlock() + '</div>' + bottomNav();
+      '</div>' + bottomNav();
     return h;
   }
 
@@ -2968,7 +2968,7 @@ function pageAuraBadge() {
         '<div class="gate-sub">Masuk dengan akun kamu atau daftar pakai OTP Gmail untuk membuka semua fitur.</div>' +
         '<button class="btn-sketch" style="min-width:140px" data-act="show-auth">Masuk / Daftar</button></div>';
     }
-    return h + footerBlock() + '</div>' + bottomNav();
+    return h + '<section class="fz-about fz-about-visible"><h2>Tentang FAHMZY Manga</h2><p>FAHMZY Manga adalah situs baca manga, manhwa, dan manhua bahasa Indonesia. Pembaca bisa mencari judul, menyimpan bacaan di Pustaka, dan mengobrol di Komunitas.</p></section>' + footerBlock() + '</div>' + bottomNav();
   }
 
   function openNotifSheet() {
