@@ -150,7 +150,7 @@ window.__FAHMZY_IMG_LOAD__ = function (img, isEdge) {
   }
   // 2. Blokir halaman credit grup scanlation (seperti NGOMIK.IN) & banner judol vertikal di awal/akhir chapter
   // Panel komik manhwa/webtoon umumnya tinggi memanjang (ratio >= 1.35), sedangkan banner promo/credit berbentuk persegi/poster (ratio 0.65 - 1.32)
-  // disabled: isEdge ratio filter was hiding valid short comic panels
+  if (isEdge && ratio < 0.78) { img.style.display = "none"; img.remove(); }
 };
 // Cover dikecilkan lewat wsrv.nl (webp, lebar sesuai kartu) supaya tidak mengunduh gambar penuh
 window.__fzThumb = function (url, w) {
