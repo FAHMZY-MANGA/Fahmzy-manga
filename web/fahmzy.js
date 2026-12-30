@@ -538,7 +538,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     regUser: '', regPass: '', regEmail: '', otpSent: false,
     authMsg: '', authErr: false, showAuth: false, authBusy: false,
     obStep: 0, obChoice: 'new', obName: '', obUser: '', obAvatar: '', obGenres: [],
-    q: '', search: false, cq: '', order: 'desc', narrow: false, profile: ''
+    q: '', search: false, searchOpen: false, searchQ: '', cq: '', order: 'desc', narrow: false, profile: ''
   };
 
   try {
@@ -1225,7 +1225,7 @@ function fzRenderFrameOverlay(container, frameObj) {
         ? '<button class="ib-ava" style="width:36px;height:36px;padding:0;border-radius:50%;border:0;background:transparent;box-shadow:none;overflow:visible;display:inline-flex;align-items:center;justify-content:center" data-act="acct-menu" aria-label="Menu akun" aria-expanded="' + (S.acctOpen ? 'true' : 'false') + '">' + renderAvaWithFrame(avaUrl, frCls, 36) + '</button>'
         : '<button class="ib" data-act="acct-menu" aria-label="Menu akun" aria-expanded="' + (S.acctOpen ? 'true' : 'false') + '">' + ic('user') + '</button>') +
       '</div>' + accountMenu() + '</div>' +
-      (S.search ? '<div class="search"><input id="q" value="' + esc(S.q) + '" placeholder="Cari judul komik..." autocomplete="off"></div>' : '');
+      '';
   }
 
   function bottomNav() {
@@ -1578,12 +1578,12 @@ function card(s, i) {
         ['alltime', 'Rank All Time', '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>']
       ];
       var l = filtered(), top = S.series.slice(0, 6), h = topBar() + '<div class="wrap page-anim">';
-      if (S.nav === 'home' && !S.q && top.length) {
+      if (S.nav === 'home' && top.length) {
         h += renderStage(top) + '<div class="tabs">' + tabs.map(function (t) {
           return '<button class="tab ' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-v="' + t[0] + '">' + t[2] + '<span>' + t[1] + '</span></button>';
         }).join('') + '</div>';
-      } else {
-        h += '<div class="sec"><span class="pill">' + (S.nav === 'komik' ? 'Daftar komik' : 'Hasil pencarian') + '</span><span class="mute">' + l.length + ' judul</span></div>';
+      } else if (S.nav === 'komik') {
+        h += '<div class="sec"><span class="pill">Daftar komik</span><span class="mute">' + l.length + ' judul</span></div>';
       }
       if (S.nav === 'komik') {
         
@@ -1619,8 +1619,7 @@ window.fzApply = function (list, f, sort) {
         window.__fzKomikList = kl; window.__fzKomikShown = Math.min(kl.length, FZ_PAGE);
         h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' + (kl.length > FZ_PAGE ? '<div id=\"fzMoreSentinel\" style=\"height:1px\"></div>' : '') : '<div class="empty">Belum ada komik.</div>';
       } else {
-        window.__fzKomikList = l; window.__fzKomikShown = Math.min(l.length, FZ_PAGE);
-        h += l.length ? '<div class="fz-row-list" style="padding:0">' + l.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' + (l.length > FZ_PAGE ? '<div id="fzMoreSentinel" style="height:1px"></div>' : '') : '<div class="empty">Tidak ada judul yang cocok.</div>';
+        h += l.length ? '<div class="grid fz-rec-row">' + l.slice(0, FZ_PAGE).map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
       }
       return h + footerBlock() + '</div>' + bottomNav();
     }
@@ -2789,7 +2788,8 @@ function pageAuraBadge() {
           '<input type="file" id="bnPick" accept="image/jpeg,image/png,image/webp" hidden>' +
 
           akunField('name', 'Nama', S.user.name, 'Nama ini yang tampil di profil kamu.') +
-          akunField('user', 'Username', '@' + (S.user.username || ''), 'Huruf, angka, dan garis bawah. 3 sampai 18 karakter.');
+          akunField('user', 'Username', '@' + (S.user.username || ''), 'Huruf, angka, dan garis bawah. 3 sampai 18 karakter.') +
+          bioField();
         if (S.acctMsg) h += '<div class="fz-fr-note">' + esc(S.acctMsg) + '</div>';
       }
     } else if (sub === 'baca') {
@@ -2878,13 +2878,13 @@ function pageAuraBadge() {
       var ava = curAvatarUrl(), fr = curFrameCls();
       var aura = userAura();
       var pct = Math.min(100, Math.round((aura / 500) * 100));
-      h += '<div class="prof-card">' +
-        (S.user.banner ? '<div class="prof-banner"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(S.user.banner) + '" style="transform:scale(' + (S.user.bannerZoom || 1) + ');object-position:50% ' + (S.user.bannerY != null ? S.user.bannerY : 50) + '%" alt=""></div>' : '') +
-        '<div class="prof-hero" style="overflow:visible"><div data-act="open-avam" data-v="frame" style="cursor:pointer;overflow:visible;display:inline-flex;align-items:center;justify-content:center;padding:4px">' + renderAvaWithFrame(ava, fr, 60) + '</div>' +
+      h += '<div class="prof-card prof-card-user">' +
+        '<div class="prof-banner">' + (S.user.banner ? '<img src="' + esc(S.user.banner) + '" style="object-position:50% ' + (S.user.bannerY != null ? S.user.bannerY : 50) + '%" alt="">' : '') + '</div>' +
+        '<div class="prof-hero"><div class="prof-ava-hit" data-act="open-avam" data-v="frame">' + renderAvaWithFrame(ava, fr, 60) + '</div>' +
         '<div style="min-width:0;flex:1"><div class="prof-name">' + esc(S.user.name) + userMiniBadges() + '</div>' +
         '<div class="prof-handle">@' + esc(S.user.username) + '</div>' +
         '<div class="prof-join">' + esc(S.user.email) + ' &bull; Terverifikasi OTP</div>' +
-        '<div class="fz-bio-form"><input id="fzBioInp" maxlength="180" placeholder="Bio singkat" value="' + esc((function () { try { return localStorage.getItem('fz_bio') || S.user.bio || ''; } catch (e) { return ''; } })()) + '"><button type="button" data-act="save-bio">Simpan bio</button></div></div></div>' +
+        (curBio() ? '<div class="fz-bio-read">' + esc(curBio()) + '</div>' : '') + '</div></div>' +
         '<div class="row2" style="margin-bottom:0">' +
         '<button class="btn-sketch dark" data-act="open-avam" data-v="frame">Ubah Avatar &amp; Bingkai</button>' +
         '<button class="btn-sketch dark" data-act="go-settings">Pengaturan</button></div>' +
@@ -2894,8 +2894,6 @@ function pageAuraBadge() {
         '<div class="s4-box"><b>' + bm.length + '</b><span>Bookmark</span></div>' +
         '<div class="s4-box"><b>0</b><span>Review</span></div>' +
         '<div class="s4-box"><b>0</b><span>Komentar</span></div></div>';
-
-      h += '<button type="button" class="fz-akun-card" data-act="acct-chat" style="width:100%;text-align:left"><div><div class="set-t">Teman di Komunitas</div><div class="set-s">Kode teman, permintaan, dan chat pribadi ada di tab Komunitas.</div></div><span class="fz-akun-btn">Buka</span></button>';
 
       h += '<div class="aura-box" data-act="go-badge" style="cursor:pointer"><div class="aura-top"><b style="font-family:var(--head);font-size:21px;color:var(--ac)">' + aura + ' Aura</b><span class="mute">Lihat 41 Badge &rsaquo;</span></div>' +
         '<div class="aura-bar"><div class="aura-fill" style="width:' + pct + '%"></div></div>' +
@@ -3328,6 +3326,57 @@ function pageAuraBadge() {
     for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('on', j === c);
   }
 
+  function curBio() {
+    try { return String(localStorage.getItem('fz_bio') || (S.user && S.user.bio) || '').slice(0, 180); } catch (e) { return String((S.user && S.user.bio) || '').slice(0, 180); }
+  }
+
+  function bioField() {
+    var bio = curBio();
+    if (S.acctEdit === 'bio') {
+      return '<div class="fz-akun-card fz-akun-edit"><div class="set-t">Bio</div>' +
+        '<textarea class="otp-inp fz-bio-inp" id="setBio" maxlength="180" rows="3" placeholder="Bio singkat">' + esc(bio) + '</textarea>' +
+        '<div class="fz-bio-count" id="fzBioCount">' + bio.length + '/180</div>' +
+        '<div class="fz-akun-edit-acts"><button type="button" class="btn-sketch" data-act="save-bio">Simpan</button>' +
+        '<button type="button" class="btn" data-act="cancel-akun-field">Batal</button></div></div>';
+    }
+    return '<div class="fz-akun-card"><div><div class="set-t">Bio</div><div class="set-s">' + esc(bio || 'Belum ada bio.') + '</div></div>' +
+      '<button type="button" class="fz-akun-btn" data-act="edit-akun-field" data-v="bio">Ubah</button></div>';
+  }
+
+  async function saveBioProfile(bio) {
+    bio = String(bio || '').slice(0, 180);
+    try { localStorage.setItem('fz_bio', bio); } catch (e) {}
+    if (S.user) {
+      S.user.bio = bio;
+      store.set('fm_user', S.user);
+    }
+    try {
+      var cfg = window.FAHMZY_AUTH_CONFIG || {};
+      var sb = cfg.supabase || {};
+      var base = String(sb.url || '').replace(/\/+$/, '');
+      var key = sb.anonKey || '';
+      var mine = window.FZCrypto && window.FZCrypto.deriveUserKey && S.user ? await window.FZCrypto.deriveUserKey(S.user) : '';
+      if (!base || !key || !mine) return;
+      var f = window.__FZ_RAW_FETCH__ || window.fetch;
+      var headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+      var patch = await f(base + '/rest/v1/fahmzy_profiles?user_key=eq.' + encodeURIComponent(mine), {
+        method: 'PATCH', headers: headers, body: JSON.stringify({ bio: bio, updated_at: new Date().toISOString() })
+      });
+      if (patch && patch.ok) return;
+      await f(base + '/rest/v1/fahmzy_profiles?on_conflict=user_key', {
+        method: 'POST',
+        headers: Object.assign({}, headers, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify({
+          user_key: mine,
+          display_name: String((S.user && (S.user.name || S.user.username)) || 'Pembaca').slice(0, 40),
+          username: String((S.user && (S.user.username || S.user.name)) || 'pembaca').slice(0, 30),
+          bio: bio,
+          updated_at: new Date().toISOString()
+        })
+      });
+    } catch (e) {}
+  }
+
   function akunField(kind, label, value, hint) {
     if (S.acctEdit === kind) {
       return '<div class="fz-akun-card fz-akun-edit"><div class="set-t">' + label + '</div>' +
@@ -3575,6 +3624,77 @@ function pageAuraBadge() {
   window.__fzOnChatSent = function () { addAura(5); };
   window.__fzSetUser = function (u) { persistUser(u); S.showAuth = false; S.authMsg = ''; S.authBusy = false; render(); };
   window.__fzAuthError = function (m) { S.authBusy = false; S.authErr = true; S.authMsg = m; render(); };
+  function searchBase() {
+    return /^\/Fahmzy-manga(?=\/|$)/i.test(location.pathname || '') ? '/Fahmzy-manga' : '';
+  }
+  function searchHref(q) {
+    var query = String(q || '').trim();
+    return searchBase() + '/search' + (query ? ('?q=' + encodeURIComponent(query)) : '');
+  }
+  function ensureSearchOverlay() {
+    var ov = document.getElementById('fzSearchOv');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'fzSearchOv';
+    ov.className = 'fz-search-ov';
+    ov.hidden = true;
+    ov.innerHTML = '<div class="fz-search-bar"><input id="fzSearchQ" type="search" placeholder="Cari judul komik..." autocomplete="off" enterkeyhint="search"><button type="button" class="fz-search-x" data-act="search-close" aria-label="Tutup pencarian"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div><div class="fz-search-results" id="fzSearchResults"></div>';
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov) closeSearchOverlay();
+    });
+    document.body.appendChild(ov);
+    return ov;
+  }
+  function paintSearchResults() {
+    var box = document.getElementById('fzSearchResults');
+    if (!box) return;
+    var q = String(S.searchQ || '').trim().toLowerCase();
+    var list = (S.series || []).filter(function (s) {
+      return !q || String(s.title || '').toLowerCase().indexOf(q) >= 0;
+    }).slice(0, 40);
+    box.innerHTML = list.length
+      ? list.map(function (s, i) { return fzLeftCard(s, i); }).join('')
+      : '<div class="empty">Tidak ada judul yang cocok.</div>';
+  }
+  function syncSearchUrl() {
+    if (!S.searchOpen) return;
+    var next = searchHref(S.searchQ);
+    if ((location.pathname + location.search) !== next.replace(searchBase(), '') && location.pathname + location.search !== next) {
+      history.replaceState({ fzSearch: 1 }, '', next);
+    }
+  }
+  function syncSearchOverlay() {
+    var ov = ensureSearchOverlay();
+    if (!S.searchOpen) {
+      ov.hidden = true;
+      document.body.classList.remove('fz-search-lock');
+      return;
+    }
+    ov.hidden = false;
+    document.body.classList.add('fz-search-lock');
+    var inp = document.getElementById('fzSearchQ');
+    if (inp && inp.value !== (S.searchQ || '')) inp.value = S.searchQ || '';
+    paintSearchResults();
+    if (inp && document.activeElement !== inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
+  }
+  function openSearchOverlay() {
+    S.searchOpen = true;
+    S.search = false;
+    var next = searchHref(S.searchQ);
+    if (!(history.state && history.state.fzSearch)) history.pushState({ fzSearch: 1 }, '', next);
+    else history.replaceState({ fzSearch: 1 }, '', next);
+    syncSearchOverlay();
+  }
+  function closeSearchOverlay() {
+    if (!S.searchOpen) return;
+    S.searchOpen = false;
+    S.searchQ = '';
+    syncSearchOverlay();
+    if (history.state && history.state.fzSearch) history.back();
+    else if (/\/search\/?$/.test((location.pathname || '').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/')) {
+      history.replaceState({}, '', searchBase() + '/');
+    }
+  }
   function closeSheet() {
     if (sheet) sheet.hidden = true;
     document.documentElement.classList.remove('fz-sheet-open');
@@ -3598,10 +3718,18 @@ function pageAuraBadge() {
     if (p === '/pustaka' || p === '/pustaka/') S.nav = 'pustaka';
     if (p === '/komik' || p === '/komik/') S.nav = 'komik';
     if (p === '/komunitas' || p === '/komunitas/') S.nav = 'komunitas';
+    if (p === '/search' || p === '/search/') {
+      S.nav = 'home';
+      try {
+        var sq = new URLSearchParams(location.search || '').get('q');
+        if (sq != null) S.searchQ = sq;
+      } catch (e) {}
+      S.searchOpen = true;
+    }
     stopAuto();
     var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
     var keepSheet = !!(same && sheet && !sheet.hidden);
-    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } if (!keepSheet) closeSheet(); updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
+    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } if (!keepSheet) closeSheet(); updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} syncSearchOverlay(); };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
@@ -3635,8 +3763,14 @@ function pageAuraBadge() {
     history.pushState({}, '', target);
     render();
   }
-  window.addEventListener('popstate', function () { S.acctOpen = false; render(); });
+  window.addEventListener('popstate', function () {
+    S.acctOpen = false;
+    var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/';
+    if (p !== '/search' && p !== '/search/') S.searchOpen = false;
+    render();
+  });
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && S.searchOpen) { closeSearchOverlay(); return; }
     if (e.key === 'Escape' && S.acctOpen) { S.acctOpen = false; render(); }
   });
   document.addEventListener('click', function (e) {
@@ -3652,6 +3786,11 @@ function pageAuraBadge() {
     var a = e.target.closest('[data-go]');
     if (a && !e.defaultPrevented && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
+      if (S.searchOpen) {
+        S.searchOpen = false;
+        S.searchQ = '';
+        syncSearchOverlay();
+      }
       if (a.getAttribute('data-go') === '/') { S.nav = 'home'; S.q = ''; }
       S.acctOpen = false;
       return go(a.getAttribute('data-go'));
@@ -3924,13 +4063,17 @@ function pageAuraBadge() {
 
     if (act === 'ctab') { S.ctab = v; S.croom = ''; return render(); }
     if (act === 'save-bio') {
-      var bioInp = document.getElementById('fzBioInp');
-      try { localStorage.setItem('fz_bio', String((bioInp && bioInp.value) || '').slice(0, 180)); } catch (e) {}
+      var bioInp = document.getElementById('setBio');
+      var nextBio = String((bioInp && bioInp.value) || '').slice(0, 180);
+      S.acctEdit = '';
+      S.acctMsg = 'Bio tersimpan.';
+      saveBioProfile(nextBio);
       return render();
     }
     if (act === 'croom') { S.croom = v; return render(); }
     if (act === 'cback') { S.croom = ''; return render(); }
-    if (act === 'search') { S.search = !S.search; render(); var q = document.getElementById('q'); if (q) q.focus(); return; }
+    if (act === 'search') { openSearchOverlay(); return; }
+    if (act === 'search-close') { closeSearchOverlay(); return; }
     if (act === 'back') return history.length > 1 ? go('/') : go('/');
     if (act === 'back-series') return go('/series/' + encodeURIComponent(v));
     if (act === 'order') { S.order = S.order === 'desc' ? 'asc' : 'desc'; return render(); }
@@ -4027,9 +4170,15 @@ function pageAuraBadge() {
       var im2 = document.getElementById('bnImg');
       if (im2) im2.style.objectPosition = '50% ' + S.bannerY + '%';
     }
+    if (e.target.id === 'fzSearchQ') { S.searchQ = e.target.value; paintSearchResults(); syncSearchUrl(); return; }
     if (e.target.id === 'q') { S.q = e.target.value; fzSmartKeepInputRender('q'); return; }
     if (e.target.id === 'cq') { S.cq = e.target.value; fzSmartKeepInputRender('cq'); return; }
     if (e.target.id === 'faqQ') { S.faqQ = e.target.value; fzSmartKeepInputRender('faqQ'); return; }
+    if (e.target.id === 'setBio') {
+      var bioCount = document.getElementById('fzBioCount');
+      if (bioCount) bioCount.textContent = String(e.target.value || '').length + '/180';
+      return;
+    }
     if (e.target.id === 'loginIdent') S.loginIdent = e.target.value;
     if (e.target.id === 'loginPass') S.loginPass = e.target.value;
     if (e.target.id === 'regUser') S.regUser = e.target.value;
