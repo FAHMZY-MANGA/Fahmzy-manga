@@ -245,6 +245,15 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
   function mount() {
     if (!document.body || window.__fzBkMounted) return;
     window.__fzBkMounted = true;
+    try {
+      if (sessionStorage.getItem("fz_bk3d_seen") === "1" && sessionStorage.getItem("fz_bk3d_played") === "1") {
+        var oldBk = document.getElementById("fzBk3d");
+        if (oldBk) oldBk.remove();
+        window.fzHideLoading = function () {};
+        return;
+      }
+      sessionStorage.setItem("fz_bk3d_played", "1");
+    } catch (e) {}
     var boot0 = document.getElementById("fzBoot");
     if (boot0 && boot0.parentNode) boot0.parentNode.removeChild(boot0);
     if (!document.getElementById("fzBk3d")) document.body.insertAdjacentHTML("afterbegin", html);
@@ -2653,7 +2662,7 @@ function pageAuraBadge() {
       var roomObj = null;
       COMM_GROUPS.forEach(function (g) { g.items.forEach(function (it) { if (it.id === S.croom) roomObj = it; }); });
       FORUM_CATS.forEach(function (fc) { if (fc.id === S.croom) roomObj = { name: fc.title, sub: fc.cnt }; });
-      var rTitle = roomObj ? roomObj.name : S.croom;
+      var rTitle = roomObj ? roomObj.name : (String(S.croom || '').indexOf('dm_') === 0 ? 'Chat teman' : S.croom);
       return '<div class="fzc-page"><div class="room-head"><button class="ib" data-act="cback" aria-label="Kembali">' + ic('back') + '</button>' +
         '<div style="min-width:0;flex:1"><div class="ch-name">' + (roomObj && roomObj.hash ? '# ' : '') + esc(rTitle) + '</div>' +
         '<div class="ch-sub">' + esc(roomObj ? roomObj.sub : 'Ruang diskusi') + '</div></div></div>' +
@@ -2839,6 +2848,7 @@ function pageAuraBadge() {
         '<div class="s4-box"><b>0</b><span>Review</span></div>' +
         '<div class="s4-box"><b>0</b><span>Komentar</span></div></div>';
 
+      h += '<div id="fzFriendsMount" class="fz-friends"></div>';
       h += '<div class="aura-box" data-act="go-badge" style="cursor:pointer"><div class="aura-top"><b style="font-family:var(--head);font-size:21px;color:var(--ac)">' + aura + ' Aura</b><span class="mute">Lihat 41 Badge &rsaquo;</span></div>' +
         '<div class="aura-bar"><div class="aura-fill" style="width:' + pct + '%"></div></div>' +
         '<div class="mute">' + Math.max(0, 500 - aura) + ' aura lagi buat naik ke Hunter E-Rank</div></div>';
@@ -3337,7 +3347,7 @@ function pageAuraBadge() {
     var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/', m;
     stopAuto();
     var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
-    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; sheet.hidden = true; updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
+    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } sheet.hidden = true; updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
@@ -3346,7 +3356,13 @@ function pageAuraBadge() {
       if (S.nav === 'badge') return done(pageAuraBadge());
       if (S.nav === 'leaderboard') return done(pageLeaderboard());
       if (S.nav === 'pustaka') return done(pagePustaka());
-      if (S.nav === 'komunitas') return done(pageKomunitas());
+      if (S.nav === 'komunitas') {
+        try {
+          var pendingRoom = sessionStorage.getItem('fz_open_room');
+          if (pendingRoom) { S.croom = pendingRoom; sessionStorage.removeItem('fz_open_room'); }
+        } catch (e) {}
+        return done(pageKomunitas());
+      }
       if (S.nav === 'profil') return done(pageProfil());
       return done(pageHome());
     }).catch(function (err) {
@@ -4951,16 +4967,13 @@ function pageAuraBadge() {
       window.gsap.killTweensOf(list);
       window.gsap.fromTo(
         list,
-        Object.assign({ opacity: 0 }, fromVars || { y: 16, scale: 0.97 }),
+        { y: 6 },
         {
-          opacity: 1,
-          x: 0,
           y: 0,
-          scale: 1,
-          duration: 0.55,
-          stagger: 0.04,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity'
+          duration: 0.18,
+          stagger: 0.012,
+          ease: 'power2.out',
+          clearProps: 'transform'
         }
       );
     } else {
@@ -4982,7 +4995,7 @@ function pageAuraBadge() {
       if (sSig === lastMainRoute) return;
       lastMainRoute = sSig;
 
-      sRoot.querySelectorAll('.stat strong, .stat-box strong, .stat .val, .stat-box .val, .det-stats b, .det-stat b').forEach(countUpScoped);
+      /* Angka statistik ditampilkan langsung, tanpa hitung mundur. */
       var sBlocks = sRoot.querySelectorAll(
         '.det-cov, .dt-cov, .det-hero img, h1, h2, .det-stats > *, .stat, .stat-box, .act-grid > *, .sepuh-bar, .syn, .det-tabs, .ch-list > *, .ch-row, .ch-item'
       );

@@ -21,10 +21,19 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 @keyframes pageIn{
-  from{opacity:0;transform:translate3d(0,10px,0)}
+  from{opacity:.01;transform:translate3d(0,6px,0)}
   to{opacity:1;transform:translate3d(0,0,0)}
 }
-.page-anim{animation:pageIn .3s var(--spring) both}
+.page-anim{animation:pageIn .16s ease-out both}
+#app.fz-route{animation:fzRouteIn .16s ease-out both}
+@keyframes fzRouteIn{
+  from{opacity:.35}
+  to{opacity:1}
+}
+.fz-card,.gi,.fz-shelf-card,.ch,.s-btn,.nv,.btn-sketch{transition:transform .12s ease,filter .12s ease}
+.fz-card:active,.gi:active,.fz-shelf-card:active,.ch:active,.s-btn:active{transform:scale(.98)}
+#pages img{animation:fzPanelIn .18s ease-out both}
+@keyframes fzPanelIn{from{opacity:.01}to{opacity:1}}
 
 /* Top Bar */
 .top{
@@ -815,17 +824,9 @@ svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
   animation:fzMarkerSweep 1.25s cubic-bezier(.16,1,.3,1) .18s forwards;
 }
 
-.fz-slide-left{
-  opacity:0;
-  animation:fzEnterLeft 1.05s cubic-bezier(.16,1,.3,1) calc(var(--fz-stagger,0) * 120ms) forwards;
-  will-change:transform,opacity;
-  backface-visibility:hidden;
-}
-.fz-slide-right{
-  opacity:0;
-  animation:fzEnterRight 1.05s cubic-bezier(.16,1,.3,1) calc(var(--fz-stagger,0) * 120ms) forwards;
-  will-change:transform,opacity;
-  backface-visibility:hidden;
+.fz-slide-left,.fz-slide-right{
+  opacity:1;
+  animation:none;
 }
 
 .fz-tw-cursor{
@@ -1749,9 +1750,24 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
 .fzc-pgrid button{background:none;border:0;font-size:28px;padding:4px;border-radius:8px}
 .fzc-pgrid.emo button{font-size:22px}
 .fzc-pgrid button:active{background:var(--card-2)}
+.fz-friends{margin:12px 0;padding:12px;background:var(--card);border-radius:var(--w2);box-shadow:inset 0 0 0 1.3px rgba(242,239,232,.18)}
+.fz-fr-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fz-fr-head b{font-family:var(--head);font-size:22px;color:var(--ac)}
+.fz-fr-add{display:flex;gap:8px;margin:8px 0}
+.fz-fr-add input{flex:1;min-width:0;background:#111318;border:1.4px solid rgba(242,239,232,.22);border-radius:12px;padding:9px 11px;color:var(--ink);font:inherit}
+.fz-fr-add button,.fz-fr-row button,.fz-fr-note button{border:0;background:var(--ac);color:#0b1116;border-radius:10px;padding:8px 10px;font:inherit;font-weight:700}
+.fz-fr-lbl{margin:10px 0 4px;color:var(--mute);font-size:13px}
+.fz-fr-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(242,239,232,.08)}
+.fz-fr-acts{display:flex;gap:6px}
+.fz-fr-note{color:var(--mute);font-size:13px;line-height:1.4;margin:6px 0}
+.fzc-page{padding-bottom:env(safe-area-inset-bottom)}
 .fzc-form{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:18px;padding:6px}
+.fzc-ib svg,.fzc-send svg,.fzc-lock svg{width:18px;height:18px;display:block}
+.fzc-lock{display:inline-flex;margin-left:4px;color:var(--mute)}
+.fzc-lock svg{width:12px;height:12px}
 .fzc-form input[type=text],.fzc-form input:not([type]){flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px;padding:8px 6px}
-.fzc-ib{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;min-width:36px;height:34px;padding:0 6px;border-radius:10px}
+.fzc-ib{background:none;border:0;color:var(--ink);font:inherit;width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center}
+.fzc-send{display:grid;place-items:center}
 .fzc-ib.on{background:var(--card-2);color:var(--ac)}
 .fzc-send{background:var(--ac);color:#111;border:0;border-radius:12px;min-width:52px;height:34px;padding:0 10px;font:inherit;font-size:14px;font-weight:700}
 .fzc-send:disabled{opacity:.5}
@@ -1908,5 +1924,5 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
 .bk3d.rm .shift.closed{transform:none}
 @media (prefers-reduced-motion:reduce){
   .bk3d .book,.bk3d .p,.bk3d .shift,.bk3d .cam,.bk3d .bar i{animation:none!important;transition:none!important}
-  .page-anim{animation:none}
+  .page-anim,#app.fz-route,#pages img,.fz-card,.gi,.fz-shelf-card,.ch,.s-btn{animation:none!important;transition:none!important}
 }
