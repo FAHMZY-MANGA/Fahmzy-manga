@@ -161,8 +161,130 @@
     }
   }
 
+  var DM_PREFIX = 'fzd1.';
+  var ID_STORE = 'fz_dm_identity_v1';
+  var identityPromise = null;
+
+  function isDmPayload(body) {
+    return typeof body === 'string' && body.indexOf(DM_PREFIX) === 0;
+  }
+
+  function loadIdentity() {
+    try { return JSON.parse(localStorage.getItem(ID_STORE) || 'null'); } catch (e) { return null; }
+  }
+
+  async function ensureIdentity() {
+    if (identityPromise) return identityPromise;
+    identityPromise = (async function () {
+      var saved = loadIdentity();
+      if (saved && saved.priv && saved.pub) return saved;
+      var pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+      var priv = await crypto.subtle.exportKey('jwk', pair.privateKey);
+      var pub = b64uEncode(await crypto.subtle.exportKey('raw', pair.publicKey));
+      var next = { priv: priv, pub: pub, created: Date.now() };
+      localStorage.setItem(ID_STORE, JSON.stringify(next));
+      return next;
+    })();
+    try { return await identityPromise; }
+    catch (e) { identityPromise = null; throw e; }
+  }
+
+  function hasLocalIdentity() {
+    var saved = loadIdentity();
+    return !!(saved && saved.priv && saved.pub);
+  }
+
+  async function importPriv(jwk) {
+    return crypto.subtle.importKey('jwk', jwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+  }
+  async function importPub(b64) {
+    return crypto.subtle.importKey('raw', b64uDecode(b64), { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+  }
+  async function dmAes(privJwk, peerPubB64) {
+    var priv = await importPriv(privJwk);
+    var pub = await importPub(peerPubB64);
+    var bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256);
+    return crypto.subtle.importKey('raw', bits, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+
+  async function publishPublicKey(userKey) {
+    var id = await ensureIdentity();
+    var cfg = window.FAHMZY_AUTH_CONFIG || {};
+    var sb = cfg.supabase || {};
+    var base = String(sb.url || '').replace(/\/+$/, '');
+    var key = sb.anonKey || '';
+    if (!base || !key || !userKey) return id.pub;
+    var f = window.__FZ_RAW_FETCH__ || window.fetch;
+    await f(base + '/rest/v1/fahmzy_chat_keys?on_conflict=user_key', {
+      method: 'POST',
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ user_key: userKey, public_key: id.pub, updated_at: new Date().toISOString() })
+    });
+    return id.pub;
+  }
+
+  async function fetchPublicKey(userKey) {
+    var cfg = window.FAHMZY_AUTH_CONFIG || {};
+    var sb = cfg.supabase || {};
+    var base = String(sb.url || '').replace(/\/+$/, '');
+    var key = sb.anonKey || '';
+    if (!base || !key || !userKey) return '';
+    var f = window.__FZ_RAW_FETCH__ || window.fetch;
+    var res = await f(base + '/rest/v1/fahmzy_chat_keys?user_key=eq.' + encodeURIComponent(userKey) + '&select=public_key&limit=1', {
+      headers: { apikey: key, Authorization: 'Bearer ' + key }
+    });
+    if (!res.ok) return '';
+    var rows = await res.json();
+    return rows && rows[0] && rows[0].public_key ? String(rows[0].public_key) : '';
+  }
+
+  async function encryptDm(plainText, room, peerKey) {
+    var clean = sanitizeText(plainText);
+    if (!clean) return '';
+    var id = await ensureIdentity();
+    var peerPub = await fetchPublicKey(peerKey);
+    if (!peerPub) {
+      var err = new Error('Kunci chat teman belum siap. Minta mereka buka Komunitas sekali.');
+      err.code = 'NO_PEER_KEY';
+      throw err;
+    }
+    var aes = await dmAes(id.priv, peerPub);
+    var iv = new Uint8Array(12);
+    crypto.getRandomValues(iv);
+    var ct = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: iv, additionalData: te('fahmzy-dm-v1|' + String(room || '')), tagLength: 128 },
+      aes,
+      te(clean)
+    );
+    return DM_PREFIX + id.pub + '.' + peerPub + '.' + b64uEncode(iv) + '.' + b64uEncode(ct);
+  }
+
+  async function decryptDm(payload, room) {
+    var raw = String(payload == null ? '' : payload);
+    if (!isDmPayload(raw)) return { ok: true, encrypted: false, text: sanitizeText(raw) };
+    var parts = raw.slice(DM_PREFIX.length).split('.');
+    if (parts.length !== 4) return { ok: false, encrypted: true, text: 'Pesan terenkripsi tidak valid.' };
+    if (!hasLocalIdentity()) {
+      return { ok: false, encrypted: true, newDevice: true, text: 'Pesan lama tidak bisa dibaca di perangkat baru.' };
+    }
+    try {
+      var id = loadIdentity();
+      var peerPub = id.pub === parts[0] ? parts[1] : parts[0];
+      var aes = await dmAes(id.priv, peerPub);
+      var pt = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64uDecode(parts[2]), additionalData: te('fahmzy-dm-v1|' + String(room || '')), tagLength: 128 },
+        aes,
+        b64uDecode(parts[3])
+      );
+      return { ok: true, encrypted: true, text: sanitizeText(td(pt)) };
+    } catch (e) {
+      return { ok: false, encrypted: true, newDevice: true, text: 'Pesan lama tidak bisa dibaca di perangkat baru.' };
+    }
+  }
+
   window.FZCrypto = {
     PREFIX: PREFIX,
+    DM_PREFIX: DM_PREFIX,
     randomHex: randomHex,
     sanitizeText: sanitizeText,
     safeImageUrl: safeImageUrl,
@@ -172,7 +294,14 @@
     setRoomPassphrase: setRoomPassphrase,
     hasCustomPassphrase: hasCustomPassphrase,
     isEncrypted: isEncrypted,
+    isDmPayload: isDmPayload,
     encrypt: encrypt,
-    decrypt: decrypt
+    decrypt: decrypt,
+    ensureIdentity: ensureIdentity,
+    hasLocalIdentity: hasLocalIdentity,
+    publishPublicKey: publishPublicKey,
+    fetchPublicKey: fetchPublicKey,
+    encryptDm: encryptDm,
+    decryptDm: decryptDm
   };
 })();
