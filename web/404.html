@@ -25,7 +25,8 @@
         /^\/(pustaka|komik|komunitas|search)\/?$/.test(path) ||
         /^\/series\/[^/]+\/?$/.test(path) ||
         /^\/chapter\/[^/]+\/[^/]+\/?$/.test(path) ||
-        /^\/u\/[^/]+\/?$/.test(path);
+        /^\/u\/[^/]+\/?$/.test(path) ||
+        /^\/(lencana|lisensi)\/?$/.test(path);
       if (!known) return;
       var host = location.hostname;
       if (location.protocol === "http:" && (host === "fahmzymanga.my.id" || host === "www.fahmzymanga.my.id")) {

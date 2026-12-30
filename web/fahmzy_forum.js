@@ -25,7 +25,7 @@
     'info-komik': 'Bagikan jadwal, status, atau kabar serial.',
     pengumuman: 'Tulis pengumuman resmi untuk pembaca.'
   };
-  var state = { cat: '', post: null, sort: 'baru', q: '', posts: [], comments: [], counts: {}, err: '', admin: false };
+  var state = { cat: '', post: null, sort: 'baru', q: '', posts: [], comments: [], counts: {}, err: '', admin: false, csort: 'baru', rules: false, menu: 0, composer: false, sticker: '', spoiler: false, image: null };
   var draft = null;
   var crop = null;
 
@@ -107,7 +107,8 @@
     if (!images || !images.length) return '';
     if (spoiler) return '<button type="button" class="ff-spoiler" data-ff="reveal">Spoiler. Ketuk untuk melihat gambar.</button>';
     return '<div class="ff-slider" data-i="0"><img src="' + esc(images[0]) + '" alt=""><span>1/' + images.length + '</span>' +
-      (images.length > 1 ? '<button type="button" data-ff="slide" data-d="1">›</button>' : '') + '</div>';
+      (images.length > 1 ? '<button type="button" data-ff="slide" data-d="-1">‹</button><button type="button" data-ff="slide" data-d="1">›</button>' : '') +
+      (images.length > 1 ? '<div class="ff-dots">' + images.map(function (_, n) { return '<i class="' + (n === 0 ? 'on' : '') + '"></i>'; }).join('') + '</div>' : '') + '</div>';
   }
 
   function postCard(p, detail) {
@@ -116,13 +117,13 @@
     if (long) excerpt = excerpt.slice(0, 140);
     return '<article class="ff-card" data-id="' + p.id + '">' +
       (p.pinned ? '<div class="ff-pin">PINNED</div>' : '') +
-      '<div class="ff-author">' + ava(p) + '<b>' + esc(p.display_name) + '</b>' + (p.is_admin ? '<i class="ff-adm">ADMIN</i>' : '') + '</div>' +
+      '<div class="ff-author">' + ava(p) + '<b>' + esc(p.display_name) + '</b>' + (window.FZBadges ? window.FZBadges.inline(window.FZBadges.forOwner(p.owner_id)) : '') + '</div>' +
       '<h3>' + esc(p.title) + '</h3>' +
       '<div class="ff-meta"><span>' + esc(catName(p.category)) + '</span><span>' + esc(when(p.created_at, p.edited_at)) + '</span></div>' +
       '<p>' + esc(excerpt) + (long ? ' <button type="button" data-ff="open" data-id="' + p.id + '">Selengkapnya</button>' : '') + '</p>' +
       slider(p.images, p.spoiler && !p._open) +
-      (p.comic_title ? '<a class="ff-comic" href="/series/' + encodeURIComponent(p.comic_id || '') + '" data-go="/series/' + encodeURIComponent(p.comic_id || '') + '">' + esc(p.comic_title) + '</a>' : '') +
-      '<div class="ff-acts"><button type="button" data-ff="like" data-id="' + p.id + '">Suka ' + (p.likes || 0) + '</button><button type="button" data-ff="open" data-id="' + p.id + '">Komentar ' + (p.comments || 0) + '</button>' +
+      (p.comic_title ? '<a class="ff-comic" href="/series/' + encodeURIComponent(p.comic_id || p.comic_title || '') + '" data-go="/series/' + encodeURIComponent(p.comic_id || p.comic_title || '') + '"><span>' + esc(p.comic_title) + '</span><b>Baca</b></a>' : '') +
+      '<div class="ff-acts"><button type="button" class="' + (p.liked ? 'on' : '') + '" data-ff="like" data-id="' + p.id + '">Suka ' + (p.likes || 0) + '</button><button type="button" data-ff="open" data-id="' + p.id + '">Komentar ' + (p.comments || 0) + '</button>' +
       (state.admin ? '<button type="button" data-ff="pin" data-id="' + p.id + '">' + (p.pinned ? 'Lepas pin' : 'Pin') + '</button><button type="button" data-ff="del" data-id="' + p.id + '">Hapus</button>' : '') +
       '</div></article>';
   }
@@ -146,15 +147,34 @@
     box.innerHTML = h;
   }
 
+  function commentHtml(c) {
+    var uid = window.FZAuth && window.FZAuth.uid && window.FZAuth.uid();
+    var mine = uid && c.owner_id === uid;
+    return '<div class="ff-comment' + (c.parent_id ? ' reply' : '') + '">' + ava(c) + '<div><div class="ff-author"><b>' + esc(c.display_name) + '</b>' + (window.FZBadges ? window.FZBadges.inline(window.FZBadges.forOwner(c.owner_id)) : '') + '<span>' + esc(when(c.created_at)) + '</span>' + (c.pinned ? '<i class="ff-pin">PINNED</i>' : '') + '<button type="button" data-ff="cmenu" data-id="' + c.id + '">...</button></div>' +
+      (c.spoiler && !c._open ? '<button type="button" data-ff="creveal" data-id="' + c.id + '">Spoiler. Ketuk untuk melihat.</button>' : '<p>' + esc(c.body) + '</p>') +
+      (c.sticker ? '<img class="ff-stk" src="/stickers/twemoji/' + esc(c.sticker) + '.svg" alt="">' : '') +
+      (c.image_url ? '<img class="ff-cimg" src="' + esc(c.image_url) + '" alt="">' : '') +
+      '<div class="ff-votes"><button type="button" data-ff="up" data-id="' + c.id + '">▲</button><b>' + (c.score || 0) + '</b><button type="button" data-ff="down" data-id="' + c.id + '">▼</button><button type="button" data-ff="reply" data-id="' + c.id + '">Balas</button></div>' +
+      (state.menu === c.id ? '<div class="ff-cmenu"><button type="button" data-ff="report" data-id="' + c.id + '">Laporkan</button>' + (mine || state.admin ? '<button type="button" data-ff="delc" data-id="' + c.id + '">Hapus</button>' : '') + (state.admin ? '<button type="button" data-ff="pin-c" data-id="' + c.id + '">' + (c.pinned ? 'Lepas pin' : 'Pin') + '</button>' : '') + '</div>' : '') +
+      '</div></div>';
+  }
+
   function paintPost() {
     var box = mount();
     var p = state.post;
     if (!box || !p) return;
     var h = '<div class="ff-bar"><button type="button" data-ff="cat" data-id="' + esc(p.category) + '">Kembali</button><b>Post</b></div>' + postCard(p, true);
-    h += '<div class="ff-comments">' + state.comments.map(function (c) {
-      return '<div class="ff-comment' + (c.parent_id ? ' reply' : '') + '">' + ava(c) + '<div><b>' + esc(c.display_name) + '</b>' + (c.is_admin ? '<i class="ff-adm">ADMIN</i>' : '') + '<p>' + esc(c.body) + '</p><button type="button" data-ff="reply" data-id="' + c.id + '">Balas</button>' + (state.admin ? '<button type="button" data-ff="delc" data-id="' + c.id + '">Hapus</button>' : '') + '</div></div>';
-    }).join('') + '</div>';
-    h += '<form id="ffComment" class="ff-comment-form"><input id="ffCommentInp" maxlength="1000" placeholder="' + (state.replyTo ? 'Balas komentar...' : 'Tulis komentar...') + '"><button type="submit">Kirim</button></form>';
+    h += '<div class="ff-rules"><button type="button" data-ff="rules">Rules Komentar FAHMZY</button>' + (state.rules ? '<ul><li>Hormati sesama</li><li>No politik</li><li>No konten cabul</li><li>No spoiler ending (pakai tag spoiler)</li><li>No spam</li><li>No promosi/judol/link mencurigakan</li></ul><p class="ff-ban">Pelanggaran bisa kena ban.</p>' : '') + '</div>';
+    h += '<div class="ff-csort"><b>' + state.comments.length + ' komentar</b><select id="ffCSort"><option value="baru"' + (state.csort === 'baru' ? ' selected' : '') + '>Paling baru</option><option value="top"' + (state.csort === 'top' ? ' selected' : '') + '>Terpopuler</option><option value="lama"' + (state.csort === 'lama' ? ' selected' : '') + '>Terlama</option></select></div>';
+    var ordered = state.comments.slice();
+    if (state.csort === 'lama') ordered.sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+    else if (state.csort === 'top') ordered.sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+    else ordered.sort(function (a, b) { return (b.pinned - a.pinned) || (new Date(b.created_at) - new Date(a.created_at)); });
+    var roots = ordered.filter(function (c) { return !c.parent_id; });
+    h += '<div class="ff-comments">' + (roots.length ? roots.map(function (c) {
+      return commentHtml(c) + ordered.filter(function (r) { return r.parent_id === c.id; }).map(commentHtml).join('');
+    }).join('') : '<div class="ff-note">Belum ada komentar.</div>') + '</div>';
+    h += '<button type="button" class="ff-copen" data-ff="copen">' + (state.replyTo ? 'Balas komentar...' : 'Tulis komentar...') + '</button>';
     box.innerHTML = h;
   }
 
@@ -162,12 +182,22 @@
     var rows = await rest('fahmzy_forum_posts?id=eq.' + encodeURIComponent(id) + '&select=*');
     state.post = rows && rows[0];
     if (!state.post) return;
-    var likes = await rest('fahmzy_forum_likes?post_id=eq.' + state.post.id + '&select=id');
+    var likes = await rest('fahmzy_forum_likes?post_id=eq.' + state.post.id + '&select=owner_id');
     state.comments = await rest('fahmzy_forum_comments?post_id=eq.' + state.post.id + '&deleted=eq.false&select=*&order=created_at.asc') || [];
-    var clikes = state.comments.length ? await rest('fahmzy_forum_likes?comment_id=in.(' + state.comments.map(function (c) { return c.id; }).join(',') + ')&select=comment_id') : [];
+    var votes = state.comments.length ? await rest('fahmzy_forum_comment_votes?comment_id=in.(' + state.comments.map(function (c) { return c.id; }).join(',') + ')&select=comment_id,owner_id,value') || [] : [];
+    var uid = window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : '';
     state.post.likes = (likes || []).length;
+    state.post.liked = !!(uid && (likes || []).some(function (l) { return l.owner_id === uid; }));
     state.post.comments = state.comments.length;
-    state.comments.forEach(function (c) { c.likes = (clikes || []).filter(function (l) { return l.comment_id === c.id; }).length; });
+    state.comments.forEach(function (c) {
+      var mine = votes.filter(function (v) { return v.comment_id === c.id; });
+      c.score = mine.reduce(function (n, v) { return n + Number(v.value || 0); }, 0);
+      c.myVote = uid ? ((mine.filter(function (v) { return v.owner_id === uid; })[0] || {}).value || 0) : 0;
+    });
+    if (window.FZBadges) {
+      var owners = [state.post.owner_id].concat(state.comments.map(function (c) { return c.owner_id; }));
+      try { await window.FZBadges.load(owners); } catch (e) {}
+    }
     if (state.post.category === 'polling') {
       state.post.options = await rest('fahmzy_forum_poll_options?post_id=eq.' + state.post.id + '&select=*&order=sort.asc') || [];
       state.post.votes = await rest('fahmzy_forum_poll_votes?post_id=eq.' + state.post.id + '&select=*') || [];
@@ -461,9 +491,50 @@
       else if (a === 'reveal') { state.posts.concat(state.post ? [state.post] : []).forEach(function (p) { p._open = true; }); if (state.post) paintPost(); else paintCat(); }
       else if (a === 'like') {
         if (!window.FZAuth || !window.FZAuth.uid()) return;
-        await rest('fahmzy_forum_likes', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ post_id: Number(b.getAttribute('data-id')), owner_id: window.FZAuth.uid() }) });
+        var likeId = Number(b.getAttribute('data-id'));
+        var target = (state.post && state.post.id === likeId) ? state.post : state.posts.filter(function (p) { return p.id === likeId; })[0];
+        if (target) { target.liked = !target.liked; target.likes = Math.max(0, (target.likes || 0) + (target.liked ? 1 : -1)); if (state.post) paintPost(); else paintCat(); }
+        var uidLike = window.FZAuth.uid();
+        if (target && !target.liked) await rest('fahmzy_forum_likes?post_id=eq.' + likeId + '&owner_id=eq.' + encodeURIComponent(uidLike), { method: 'DELETE' });
+        else await rest('fahmzy_forum_likes', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ post_id: likeId, owner_id: uidLike }) });
         if (state.post) await openPost(state.post.id); else { await loadPosts(); paintCat(); }
       }
+      else if (a === 'rules') { state.rules = !state.rules; paintPost(); }
+      else if (a === 'cmenu') { state.menu = state.menu === Number(b.getAttribute('data-id')) ? 0 : Number(b.getAttribute('data-id')); paintPost(); }
+      else if (a === 'creveal') { state.comments.forEach(function (c) { if (String(c.id) === b.getAttribute('data-id')) c._open = true; }); paintPost(); }
+      else if (a === 'copen') { openComposer(); }
+      else if (a === 'up' || a === 'down') { await voteComment(Number(b.getAttribute('data-id')), a === 'up' ? 1 : -1); }
+      else if (a === 'report') {
+        if (!window.FZAuth || !window.FZAuth.uid()) return;
+        await rest('fahmzy_forum_reports', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ comment_id: Number(b.getAttribute('data-id')), owner_id: window.FZAuth.uid(), reason: 'dilaporkan' }) });
+        state.menu = 0; paintPost();
+      }
+      else if (a === 'pin-c') {
+        var pc = state.comments.filter(function (c) { return String(c.id) === b.getAttribute('data-id'); })[0];
+        if (pc) await rest('fahmzy_forum_comments?id=eq.' + pc.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ pinned: !pc.pinned }) });
+        await openPost(state.post.id);
+      }
+      else if (a === 'sticker-open') { paintStickers(); }
+      else if (a === 'sticker') { state.sticker = b.getAttribute('data-id'); var olds = document.getElementById('ffStickers'); if (olds) olds.remove(); openComposer(); }
+      else if (a === 'sticker-fav') {
+        var favs = [];
+        try { favs = JSON.parse(localStorage.getItem('fz_sticker_fav') || '[]'); } catch (e) {}
+        var sid = b.getAttribute('data-id');
+        favs = favs.indexOf(sid) >= 0 ? favs.filter(function (x) { return x !== sid; }) : favs.concat([sid]);
+        localStorage.setItem('fz_sticker_fav', JSON.stringify(favs));
+        paintStickers();
+      }
+      else if (a === 'spoiler-c') { state.spoiler = !state.spoiler; openComposer(); }
+      else if (a === 'mention-c') {
+        var cin = document.getElementById('ffCBody');
+        if (cin) cin.value += (cin.value && !/\s$/.test(cin.value) ? ' ' : '') + '@';
+      }
+      else if (a === 'link-c') {
+        var url = prompt('Tempel tautan');
+        var cin2 = document.getElementById('ffCBody');
+        if (url && cin2) cin2.value += (cin2.value ? ' ' : '') + url;
+      }
+      else if (a === 'image-c') { var fi = document.getElementById('ffCFile'); if (fi) fi.click(); }
       else if (a === 'pin') {
         var post = state.posts.filter(function (p) { return String(p.id) === b.getAttribute('data-id'); })[0] || state.post;
         await rest('fahmzy_forum_posts?id=eq.' + post.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ pinned: !post.pinned }) });
@@ -473,7 +544,7 @@
         await rest('fahmzy_forum_posts?id=eq.' + b.getAttribute('data-id'), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ deleted: true }) });
         state.post = null; await loadPosts(); paintCat();
       }
-      else if (a === 'reply') { state.replyTo = Number(b.getAttribute('data-id')); var inp = document.getElementById('ffCommentInp'); if (inp) inp.placeholder = 'Balas komentar...'; }
+      else if (a === 'reply') { state.replyTo = Number(b.getAttribute('data-id')); openComposer(); }
       else if (a === 'delc') {
         await rest('fahmzy_forum_comments?id=eq.' + b.getAttribute('data-id'), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ deleted: true }) });
         await openPost(state.post.id);
@@ -486,6 +557,7 @@
         sliderEl.setAttribute('data-i', i);
         sliderEl.querySelector('img').src = post.images[i];
         sliderEl.querySelector('span').textContent = (i + 1) + '/' + post.images.length;
+        sliderEl.querySelectorAll('.ff-dots i').forEach(function (dot, n) { dot.classList.toggle('on', n === i); });
       }
     } catch (err) {
       state.err = err.message || 'Gagal.';
@@ -526,20 +598,101 @@
     });
     paintImages();
   });
-  document.addEventListener('submit', async function (e) {
-    if (!e.target || e.target.id !== 'ffComment' || !state.post) return;
-    e.preventDefault();
-    var inp = document.getElementById('ffCommentInp');
+  function openComposer() {
+    var old = document.getElementById('ffComposer');
+    if (old) old.remove();
+    if (!window.FZAuth || !window.FZAuth.uid()) { state.err = 'Masuk dulu untuk berkomentar.'; paintPost(); return; }
+    var el = document.createElement('div');
+    el.id = 'ffComposer';
+    el.className = 'ff-composer';
+    el.innerHTML = '<div class="ff-write-top"><b>' + (state.replyTo ? 'Balas' : 'Komentar') + '</b><button type="button" data-ff="cclose">Tutup</button></div>' +
+      (state.sticker ? '<img class="ff-stk" src="/stickers/twemoji/' + esc(state.sticker) + '.svg" alt="">' : '') +
+      '<textarea id="ffCBody" maxlength="1000" placeholder="Tulis komentar..."></textarea>' +
+      '<div class="ff-ctools"><button type="button" data-ff="image-c">Gambar</button><button type="button" data-ff="mention-c">@</button><button type="button" data-ff="spoiler-c">' + (state.spoiler ? 'Spoiler aktif' : 'Spoiler') + '</button><button type="button" data-ff="link-c">Tautan</button><button type="button" data-ff="sticker-open">Stiker</button><button type="button" data-ff="csend">Kirim</button></div>' +
+      '<input id="ffCFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>';
+    document.body.appendChild(el);
+  }
+  function paintStickers() {
+    var old = document.getElementById('ffStickers');
+    if (old) old.remove();
+    var favs = [];
+    try { favs = JSON.parse(localStorage.getItem('fz_sticker_fav') || '[]'); } catch (e) {}
+    var all = ['1f600','1f603','1f604','1f601','1f606','1f605','1f923','1f602','1f642','1f60a','1f60d','1f970','1f44d','1f44e','1f44f','1f64c','1f91d','1f44b','2764','1f495','1f431','1f436','1f98a','1f43b','1f355','1f354','1f370','2615'];
+    var el = document.createElement('div');
+    el.id = 'ffStickers';
+    el.className = 'ff-composer';
+    el.innerHTML = '<div class="ff-write-top"><b>Cari stiker</b><button type="button" data-ff="sticker-close">Tutup</button></div><input id="ffStickerQ" placeholder="Cari stiker"><div class="ff-stabs"><button type="button" data-ff="stab" data-v="fav">Favorit</button><button type="button" data-ff="stab" data-v="all">Semua</button></div><div class="ff-sgrid" id="ffSGrid"></div><p class="ff-note">Stiker Twemoji, CC BY 4.0. Lihat Lisensi.</p>';
+    document.body.appendChild(el);
+    fillStickers('', 'all', all, favs);
+  }
+  function fillStickers(q, tab, all, favs) {
+    var box = document.getElementById('ffSGrid');
+    if (!box) return;
+    var list = tab === 'fav' ? favs : all;
+    box.innerHTML = list.filter(function (id) { return !q || id.indexOf(q) >= 0; }).map(function (id) {
+      return '<div class="ff-scell"><button type="button" data-ff="sticker" data-id="' + id + '"><img src="/stickers/twemoji/' + id + '.svg" alt=""></button><button type="button" data-ff="sticker-fav" data-id="' + id + '">' + (favs.indexOf(id) >= 0 ? '★' : '☆') + '</button></div>';
+    }).join('') || '<div class="ff-note">Tidak ada stiker.</div>';
+  }
+  async function voteComment(id, value) {
+    if (!window.FZAuth || !window.FZAuth.uid()) return;
+    var c = state.comments.filter(function (x) { return x.id === id; })[0];
+    if (!c) return;
+    var uid = window.FZAuth.uid();
+    if (c.myVote === value) {
+      await rest('fahmzy_forum_comment_votes?comment_id=eq.' + id + '&owner_id=eq.' + encodeURIComponent(uid), { method: 'DELETE' });
+    } else if (c.myVote) {
+      await rest('fahmzy_forum_comment_votes?comment_id=eq.' + id + '&owner_id=eq.' + encodeURIComponent(uid), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ value: value }) });
+    } else {
+      await rest('fahmzy_forum_comment_votes', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ comment_id: id, owner_id: uid, value: value }) });
+    }
+    await openPost(state.post.id);
+  }
+  async function sendComment() {
+    var inp = document.getElementById('ffCBody');
     var body = inp ? inp.value.trim() : '';
-    if (!body || !window.FZAuth || !window.FZAuth.uid()) return;
+    if ((!body && !state.sticker && !state.image) || !window.FZAuth || !window.FZAuth.uid()) return;
+    var imageUrl = null;
+    if (state.image) {
+      var name = window.FZAuth.uid() + '/' + Date.now().toString(36) + '.jpg';
+      var f = window.__FZ_RAW_FETCH__ || window.fetch;
+      var res = await f(BASE + '/storage/v1/object/fahmzy-forum/' + name, { method: 'POST', headers: hdr({ 'Content-Type': 'image/jpeg' }), body: state.image });
+      if (!res.ok) throw new Error('Gambar belum bisa diunggah.');
+      imageUrl = BASE + '/storage/v1/object/public/fahmzy-forum/' + name;
+    }
+    var parent = state.replyTo;
+    if (parent) {
+      var target = state.comments.filter(function (c) { return c.id === parent; })[0];
+      if (target && target.parent_id) parent = target.parent_id;
+    }
     var u = user() || {};
     await rest('fahmzy_forum_comments', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
-      post_id: state.post.id, parent_id: state.replyTo || null, body: body, owner_id: window.FZAuth.uid(),
+      post_id: state.post.id, parent_id: parent || null, body: body || (state.sticker ? ' ' : ''), owner_id: window.FZAuth.uid(),
       display_name: String(u.name || u.username || 'Pembaca').slice(0, 40), username: u.username || null,
-      avatar: /^https:\/\//.test(u.avatar || '') ? u.avatar : null, frame: u.frame || null
+      avatar: /^https:\/\//.test(u.avatar || '') ? u.avatar : null, frame: u.frame || null,
+      image_url: imageUrl, spoiler: !!state.spoiler, sticker: state.sticker || null
     }) });
-    state.replyTo = null;
+    state.replyTo = null; state.sticker = ''; state.spoiler = false; state.image = null;
+    var box = document.getElementById('ffComposer'); if (box) box.remove();
     await openPost(state.post.id);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ff]');
+    if (!b) return;
+    var a = b.getAttribute('data-ff');
+    if (a === 'cclose') { var c = document.getElementById('ffComposer'); if (c) c.remove(); }
+    if (a === 'sticker-close') { var s = document.getElementById('ffStickers'); if (s) s.remove(); }
+    if (a === 'csend') sendComment().catch(function (err) { state.err = err.message || 'Komentar belum terkirim.'; });
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'ffCSort') { state.csort = e.target.value; paintPost(); }
+    if (e.target && e.target.id === 'ffCFile' && e.target.files && e.target.files[0]) state.image = e.target.files[0];
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'ffStickerQ') {
+      var favs = [];
+      try { favs = JSON.parse(localStorage.getItem('fz_sticker_fav') || '[]'); } catch (err) {}
+      fillStickers(e.target.value, 'all', ['1f600','1f603','1f604','1f601','1f606','1f605','1f923','1f602','1f642','1f60a','1f60d','1f970','1f44d','1f44e','1f44f','1f64c','1f91d','1f44b','2764','1f495','1f431','1f436','1f98a','1f43b','1f355','1f354','1f370','2615'], favs);
+    }
   });
 
   window.FZForum = { sync: sync };

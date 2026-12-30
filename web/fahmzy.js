@@ -1259,8 +1259,9 @@ function fzRenderFrameOverlay(container, frameObj) {
     return false;
   }
   function userMiniBadges() {
-    if (!S.user) return '';
-    return '<span class="u-badges"><span class="mbadge leg">' + cic('crown') + '</span><span class="mbadge rare">' + cic('star') + '</span></span>';
+    if (!S.user || !window.FZBadges) return '';
+    var uid = window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : '';
+    return window.FZBadges.inline(window.FZBadges.forOwner(uid));
   }
   function curAvatarUrl() { return (S.user && S.user.avatar) ? S.user.avatar : (S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg=='); }
   function curFrameCls() {
@@ -1369,7 +1370,9 @@ function fzRenderFrameOverlay(container, frameObj) {
       '<div class="pf-col"><h4>Bantuan</h4>' +
       '<button class="pf-link" data-act="go-badge">Aura &amp; Badge</button>' +
       '<button class="pf-link" data-act="go-panduan">Panduan</button>' +
-      '<a class="pf-link" href="/privasi" data-go="/privasi">Kebijakan Privasi</a></div></div>' +
+      '<a class="pf-link" href="/privasi" data-go="/privasi">Kebijakan Privasi</a>' +
+      '<a class="pf-link" href="/lisensi" data-go="/lisensi">Lisensi</a>' +
+      '<a class="pf-link" href="/lencana" data-go="/lencana">Lencana</a></div></div>' +
       '<a class="pf-social" href="https://www.tiktok.com/@fahmzy2" rel="me noopener" target="_blank" aria-label="FAHMZY Manga di TikTok">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4c.4 2.4 1.8 4.2 4.2 4.6v2.5c-1.5 0-2.9-.5-4.2-1.3v6.1c0 3.2-2.5 5.6-5.6 5.6S2.8 19.1 2.8 16s2.5-5.6 5.6-5.6c.3 0 .7 0 1 .1v2.7c-.3-.1-.7-.2-1-.2-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9 2.9-1.3 2.9-2.9V4H14z"/></svg>' +
       '<span>TikTok</span></a>' +
@@ -3033,6 +3036,11 @@ function pageAuraBadge() {
 
   function pageProfil() {
     if (S.user && S.obStep > 0) return renderOnboarding();
+    var badgeUid = window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : '';
+    if (badgeUid && window.FZBadges && !S.badgesReady) {
+      S.badgesReady = true;
+      window.FZBadges.load([badgeUid]).then(function () { render(); }).catch(function () {});
+    }
     var h = topBar() + '<div class="wrap page-anim"><div class="prof-head">Profil</div>';
     if (S.user) {
       var bm = store.get('fm_bm', []), hist = store.get('fm_hist', []);
@@ -3050,6 +3058,7 @@ function pageAuraBadge() {
         '<button class="btn-sketch dark" data-act="open-avam" data-v="frame">Ubah Avatar &amp; Bingkai</button>' +
         '<button class="btn-sketch dark" data-act="go-settings">Pengaturan</button></div>' +
         '<div style="margin-top:8px"><button class="btn-sketch" data-act="share-profile">Bagikan profil</button></div>' +
+        '<div class="fz-lencana-block"><div class="sec"><b>LENCANA</b><a href="/lencana" data-go="/lencana">Katalog</a></div>' + (window.FZBadges ? window.FZBadges.grid(window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : '') : '') + '</div>' +
         '<div style="margin-top:8px"><button class="btn" data-act="otp-logout">Keluar Akun</button></div></div>';
 
       h += '<div class="stat-4"><div class="s4-box"><b>' + hist.length + '</b><span>Riwayat</span></div>' +
@@ -4076,6 +4085,11 @@ function pageAuraBadge() {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
       if ((m = p.match(/^\/u\/([^/]+)/))) return pagePublicProfile(decodeURIComponent(m[1])).then(done);
+      if (p === '/lencana' || p === '/lencana/') {
+        var uidB = window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : '';
+        var readyB = uidB && window.FZBadges ? window.FZBadges.load([uidB]) : Promise.resolve();
+        return readyB.then(function () { return window.FZBadges ? window.FZBadges.pageHtml() : ''; }).then(function (html) { return done(topBar() + html + bottomNav()); });
+      }
       if (S.nav === 'settings') return done(pageSettings());
       if (S.nav === 'panduan') return done(pagePanduan());
       if (S.nav === 'badge') return done(pageAuraBadge());
@@ -4090,8 +4104,9 @@ function pageAuraBadge() {
       }
       if (S.nav === 'profil') return done(pageProfil());
       if (p === '/privasi' || p === '/privasi/' || p === '/privasi.html') return done(pagePrivasi());
+      if (p === '/lisensi' || p === '/lisensi/' || p === '/lisensi.html') return done(topBar() + '<div class="wrap page-anim"><h1>Lisensi</h1><p>Stiker forum memakai Twemoji. Copyright 2020 Twitter, Inc and other contributors. Grafis berlisensi CC-BY 4.0.</p><p><a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></p></div>' + bottomNav());
       if (p === '/admin-akses' || p === '/admin-akses/') return done(pageAdminLogs());
-      if (p !== '/' && p !== '/index.html' && p !== '/komik' && p !== '/komik/' && !/^\/series\//.test(p) && !/^\/chapter\//.test(p) && !/^\/u\//.test(p) && p !== '/pustaka' && p !== '/pustaka/' && p !== '/komunitas' && p !== '/komunitas/' && p !== '/search' && p !== '/search/') {
+      if (p !== '/' && p !== '/index.html' && p !== '/komik' && p !== '/komik/' && !/^\/series\//.test(p) && !/^\/chapter\//.test(p) && !/^\/u\//.test(p) && p !== '/lencana' && p !== '/lencana/' && p !== '/pustaka' && p !== '/pustaka/' && p !== '/komunitas' && p !== '/komunitas/' && p !== '/search' && p !== '/search/') {
         return done(pageNotFound());
       }
       return done(pageHome());
