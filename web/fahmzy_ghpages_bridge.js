@@ -562,7 +562,13 @@
       var suBody = {};
       try { suBody = JSON.parse((init && init.body) || "{}"); } catch (e) {}
       if (suBody.purpose === "reset") {
-        return jsonResponse({ ok: false, error: "Reset password memakai email dari Supabase. Coba lagi nanti." }, 400);
+        var resetMail = String(suBody.email || "").trim().toLowerCase();
+        if (!resetMail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetMail)) {
+          return jsonResponse({ ok: false, error: "Masukkan alamat email yang valid." }, 400);
+        }
+        var reset = await window.FZAuth.resetPassword(resetMail, suBody.captchaToken || suBody.cf_turnstile_response || "");
+        if (!reset || !reset.ok) return jsonResponse({ ok: false, error: (reset && reset.error) || "Email reset belum terkirim." }, 400);
+        return jsonResponse({ ok: true, msg: "Cek email untuk tautan reset password." });
       }
       var suEmail = String(suBody.email || "").trim().toLowerCase();
       var suUser = String(suBody.username || "").trim();
@@ -572,7 +578,7 @@
       }
       if (!suUser || suUser.length < 3) return jsonResponse({ ok: false, error: "Username minimal 3 karakter." }, 400);
       if (!suPass || suPass.length < 6) return jsonResponse({ ok: false, error: "Password minimal 6 karakter." }, 400);
-      var made = await window.FZAuth.signUp(suEmail, suPass, suUser);
+      var made = await window.FZAuth.signUp(suEmail, suPass, suUser, suBody.captchaToken || suBody.cf_turnstile_response || "");
       if (!made || !made.ok) return jsonResponse({ ok: false, error: (made && made.error) || "Pendaftaran gagal." }, 400);
       if (made.user) {
         localStorage.setItem(userKey, JSON.stringify(made.user));
@@ -754,7 +760,7 @@
         var pw = String(body.password || "").trim();
         if (!ident || !pw) return jsonResponse({ ok: false, error: "Email/username dan password wajib diisi." }, 400);
         if (window.FZAuth) {
-          var signed = await window.FZAuth.signIn(ident, pw);
+          var signed = await window.FZAuth.signIn(ident, pw, body.captchaToken || body.cf_turnstile_response || "");
           if (!signed || !signed.ok) return jsonResponse({ ok: false, error: (signed && signed.error) || "Email atau password salah." }, 401);
           localStorage.setItem(userKey, JSON.stringify(signed.user));
           return jsonResponse({ ok: true, user: signed.user });

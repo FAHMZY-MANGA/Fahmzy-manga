@@ -15,6 +15,7 @@
     try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; }
   }
   async function userKey(u) {
+    if (u && u.user_key) return u.user_key;
     if (window.FZCrypto && window.FZCrypto.deriveUserKey) return window.FZCrypto.deriveUserKey(u);
     var src = String((u && (u.email || u.id || u.username)) || 'anon').toLowerCase();
     var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fahmzy-chat-user-v2|' + src));
@@ -111,8 +112,8 @@
     if (state.loading) h += '<div class="fz-fr-note">Memuat daftar teman...</div>';
     else if (state.error) h += '<div class="fz-fr-note">' + esc(state.error) + ' <button type="button" data-fzf="reload">Coba lagi</button></div>';
     if (state.notice) h += '<div class="fz-fr-note">' + esc(state.notice) + '</div>';
-    h += '<div class="fz-fr-note">Kode teman kamu: <b>' + esc(state.myCode || '...') + '</b></div>';
-    h += '<form class="fz-fr-add" id="fzFriendForm"><input id="fzFriendName" maxlength="64" placeholder="Kode teman atau nama" value="' + esc(state.query) + '"><button type="submit">Kirim</button></form>';
+    h += '<div class="fz-fr-code"><div class="fz-fr-lbl">Kode teman kamu</div><div class="fz-fr-chip"><b>' + esc(state.myCode || '...') + '</b><button type="button" data-fzf="copy">Salin</button><button type="button" data-fzf="share">Bagikan</button></div></div>';
+    h += '<form class="fz-fr-add" id="fzFriendForm"><input id="fzFriendName" maxlength="64" placeholder="Masukkan kode teman" value="' + esc(state.query) + '" autocomplete="off"><button type="submit">Kirim</button></form>';
     if (state.incoming.length) {
       h += '<div class="fz-fr-lbl">Permintaan masuk</div>' + state.incoming.map(function (r) {
         return '<div class="fz-fr-row"><span>' + esc(r.from_name) + '</span><span class="fz-fr-acts"><button type="button" data-fzf="accept" data-id="' + esc(r.id) + '">Terima</button><button type="button" data-fzf="decline" data-id="' + esc(r.id) + '">Tolak</button></span></div>';
@@ -120,7 +121,7 @@
     }
     if (state.outgoing.length) {
       h += '<div class="fz-fr-lbl">Menunggu jawaban</div>' + state.outgoing.map(function (r) {
-        return '<div class="fz-fr-row"><span>' + esc(r.to_name) + '</span><span class="mute">Terkirim</span></div>';
+        return '<div class="fz-fr-row"><span>' + esc(r.to_name) + '</span><span class="mute">Menunggu</span></div>';
       }).join('');
     }
     h += '<div class="fz-fr-lbl">Chat pribadi</div>';
@@ -146,21 +147,17 @@
       if (x && typeof x === 'object') return { title: x.title || x.st || (hit && hit.title) || 'Komik', chapter: '' };
       return { title: (hit && hit.title) || String(id), chapter: '' };
     });
-    var bio = '';
-    try { bio = localStorage.getItem('fz_bio') || u.bio || ''; } catch (e) {}
+    if (!window.FZAuth || !window.FZAuth.uid || !window.FZAuth.uid()) return;
     try {
-      await rest('fahmzy_profiles?on_conflict=user_key', {
-        method: 'POST',
-        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      await rest('fahmzy_profiles?owner_id=eq.' + encodeURIComponent(window.FZAuth.uid()), {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
         body: JSON.stringify({
-          user_key: me,
-          owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null,
           display_name: String(u.name || u.username || 'Pembaca').slice(0, 40),
           username: String(u.username || u.name || 'pembaca').slice(0, 30),
           avatar: /^https:\/\//.test(String(u.avatar || '')) ? String(u.avatar).slice(0, 500) : null,
-          frame: String(u.frame || 'fr-none').slice(0, 40),
+          frame: String((!u.frame || u.frame === 'none') ? 'fr-none' : u.frame).slice(0, 40),
           banner: /^https:\/\//.test(String(u.banner || '')) ? String(u.banner).slice(0, 500) : null,
-          bio: String(bio).slice(0, 180),
           reading: hist,
           bookmarks: bm,
           updated_at: new Date().toISOString()
@@ -176,6 +173,15 @@
     if (!u) { paint(); return; }
     state.loading = true; state.error = ''; paint();
     try {
+      if (window.FZAuth && window.FZAuth.token && window.FZAuth.token()) {
+        try {
+          var ensured = await rest('rpc/fahmzy_ensure_profile', { method: 'POST', body: '{}' });
+          if (ensured && ensured.user_key) {
+            u.user_key = ensured.user_key;
+            try { localStorage.setItem('fm_user', JSON.stringify(u)); } catch (e) {}
+          }
+        } catch (e) {}
+      }
       var me = await userKey(u);
       state.myCode = me;
       await syncMine(me);
@@ -200,20 +206,15 @@
   async function sendRequest(name) {
     var u = user();
     name = String(name || '').trim();
-    if (!u || !name) { state.notice = 'Isi kode teman atau nama dulu.'; paint(); return; }
-    state.query = name; state.notice = 'Mengirim permintaan...'; state.error = ''; paint();
+    if (!u || !name) { state.notice = 'Masukkan kode teman dulu.'; paint(); return; }
+    state.query = ''; state.notice = 'Mengirim permintaan...'; state.error = ''; paint();
     try {
       var me = await userKey(u);
-      var target = '';
-      if (/^[a-f0-9]{16,64}$/i.test(name)) target = name.toLowerCase().slice(0, 32);
-      else {
-        var found = await rest('fahmzy_profiles?or=(username.eq.' + encodeURIComponent(name) + ',display_name.eq.' + encodeURIComponent(name) + ')&select=user_key,display_name&limit=1');
-        if (found && found[0] && found[0].user_key) target = found[0].user_key;
-      }
+      var found = await rest('rpc/fahmzy_lookup_friend', { method: 'POST', body: JSON.stringify({ p_query: name }) });
+      var target = found && found.user_key ? found.user_key : '';
       if (!target) { state.notice = 'Teman tidak ditemukan. Pakai kode teman mereka.'; paint(); return; }
       if (target === me) { state.notice = 'Tidak bisa menambahkan diri sendiri.'; paint(); return; }
-      await rest('fahmzy_friend_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ from_key: me, to_key: target, from_owner: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, from_name: u.name || u.username || 'Pembaca', to_name: name, status: 'pending' }) });
-      state.query = '';
+      await rest('fahmzy_friend_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ from_key: me, to_key: target, from_owner: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, to_owner: found.owner_id || null, from_name: u.name || u.username || 'Pembaca', to_name: found.display_name || found.username || name, status: 'pending' }) });
       state.notice = 'Permintaan teman terkirim.';
       await refresh();
     } catch (e) {
@@ -276,7 +277,17 @@
     var b = e.target.closest && e.target.closest('[data-fzf]');
     if (!b) return;
     var a = b.getAttribute('data-fzf');
-    if (a === 'reload') refresh();
+    if (a === 'copy') {
+      var code = state.myCode || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { state.notice = 'Kode teman disalin.'; paint(); }).catch(function () { state.notice = 'Kode belum bisa disalin.'; paint(); });
+      else { state.notice = code; paint(); }
+    }
+    else if (a === 'share') {
+      var shareCode = state.myCode || '';
+      if (navigator.share) navigator.share({ title: 'Kode teman FAHMZY', text: shareCode }).catch(function () {});
+      else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareCode).then(function () { state.notice = 'Kode teman disalin.'; paint(); });
+    }
+    else if (a === 'reload') refresh();
     else if (a === 'accept') setStatus(b.getAttribute('data-id'), 'accepted');
     else if (a === 'decline') setStatus(b.getAttribute('data-id'), 'declined');
     else if (a === 'chat') openChat(b.getAttribute('data-key'), b.getAttribute('data-name'));
