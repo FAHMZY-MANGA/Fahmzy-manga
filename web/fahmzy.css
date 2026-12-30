@@ -93,6 +93,7 @@ svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 .fz-search-x{width:42px;height:42px;border-radius:12px;border:1.4px solid rgba(242,239,232,.22);background:#16191f;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .fz-search-x svg{width:18px;height:18px}
 .fz-search-results{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;max-width:760px;width:100%;margin:0 auto;padding-bottom:18px}
+.fz-search-hint{margin:18px 4px 0;color:var(--mute);font-size:14px;text-align:center}
 .fz-search-results .fz-card{margin-bottom:8px}
 body.fz-search-lock{overflow:hidden}
 .wrap{max-width:780px;margin:0 auto;padding:12px 14px}
