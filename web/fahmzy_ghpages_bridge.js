@@ -897,7 +897,79 @@
     if (mChap && !/^info$/i.test(mChap[2])) {
       var cFld = decodeURIComponent(mChap[1]);
       var cKey = decodeURIComponent(mChap[2]);
-      return __fzFetchRepoMulti(cFld, encodeURIComponent(cKey) + ".json")
+      var __fzPcLookup = async function () {
+        if (/^pages_cache$/i.test(cKey)) return null;
+        var fLow = cFld.toLowerCase();
+        var kHint = String((window.__fzFolderKDir && window.__fzFolderKDir[fLow]) || "").trim();
+        if (kHint === "kode" || kHint === "Kode") return null;
+        var cBkM = pathOnly.match(/^\/repo-api\/([^/]+)\//i);
+        var cBk = (window.__fzFolderBucket && window.__fzFolderBucket[fLow]) || (cBkM && cBkM[1]) || "";
+        if (!cBk) return null;
+        window.__fzPcMem = window.__fzPcMem || Object.create(null);
+        window.__fzPcMiss = window.__fzPcMiss || Object.create(null);
+        var memKey = cBk + "/" + cFld;
+        if (window.__fzPcMiss[memKey]) return null;
+        var pc = window.__fzPcMem[memKey];
+        if (!pc) {
+          var pcUrl = "https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/"
+            + encodeURIComponent(cBk) + "/"
+            + encodeURIComponent(cFld).replace(/'/g, "%27")
+            + "/pages_cache.json";
+          var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+          var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2500) : null;
+          try {
+            var opts = { cache: "default" };
+            if (ctrl) opts.signal = ctrl.signal;
+            var rPc = await fetch(pcUrl, opts);
+            if (!rPc || !rPc.ok) {
+              window.__fzPcMiss[memKey] = true;
+              return null;
+            }
+            pc = await rPc.json();
+            if (!pc || typeof pc !== "object") {
+              window.__fzPcMiss[memKey] = true;
+              return null;
+            }
+            window.__fzPcMem[memKey] = pc;
+          } catch (_) {
+            return null;
+          } finally {
+            if (tid) clearTimeout(tid);
+          }
+        }
+        var nRaw = cKey.replace(/^cp/i, "").replace(/_/g, ".");
+        var isNum = /^\d+(?:\.\d+)?$/.test(nRaw);
+        var nNum = isNum ? Number(nRaw) : NaN;
+        var tryKeys = [cKey, nRaw];
+        if (isNum) {
+          tryKeys.push("Chapter " + nRaw, "Ch " + nRaw, "cp" + nRaw, "cp" + nRaw.replace(/\./g, "_"));
+        }
+        var arr = null;
+        for (var ti = 0; ti < tryKeys.length; ti++) {
+          var tk = tryKeys[ti];
+          if (tk !== "" && Array.isArray(pc[tk]) && pc[tk].length) {
+            arr = pc[tk];
+            break;
+          }
+        }
+        if (!arr && !isNaN(nNum)) {
+          var mk = Object.keys(pc).find(function (k) {
+            var m = String(k).match(/^(?:chapter|ch|chap|ep|episode|cp)?[-_\s]*(\d+(?:[._]\d+)?)(?:$|\s|[-_:])/i);
+            return m && Number(m[1].replace("_", ".")) === nNum;
+          });
+          if (mk && Array.isArray(pc[mk]) && pc[mk].length) arr = pc[mk];
+        }
+        if (!arr || !arr.length) return null;
+        var normPages = arr.map(function (u) {
+          var val = (u && typeof u === "object") ? (u.url || u.src || u.image || u.file || u.filename || "") : u;
+          return String(val || "").trim();
+        }).filter(function (u) { return /^https?:\/\//i.test(u); });
+        if (!normPages.length) return null;
+        return jsonResponse({ ok: true, chapter_id: cKey, pages: normPages, images: normPages }, 200);
+      };
+      return __fzPcLookup().then(function (fastHit) {
+        if (fastHit) return fastHit;
+        return __fzFetchRepoMulti(cFld, encodeURIComponent(cKey) + ".json")
         .then(async function (cr) {
           if (cr && cr.ok) return cr;
           if (/^pages_cache$/i.test(cKey)) {
@@ -949,6 +1021,7 @@
           return jsonResponse({ ok: true, chapter_id: cid, pages: pages, images: pages }, 200);
         })
         .catch(function () { return jsonResponse({ ok: false, pages: [] }, 404); });
+      });
     }
 
     if (/^https?:\/\//i.test(rawUrl) &&
