@@ -145,12 +145,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleIntentUrl(intent: Intent?) {
-        val target = intent?.data?.toString()
-        if (!target.isNullOrBlank() && target.startsWith("http")) {
+        val target = profileUrl(intent?.data)
+        if (!target.isNullOrBlank()) {
             webView.loadUrl(target)
         } else if (webView.url.isNullOrBlank()) {
             webView.loadUrl(START_URL)
         }
+    }
+
+    private fun profileUrl(data: Uri?): String? {
+        if (data == null) return null
+        val host = data.host ?: ""
+        val path = data.path ?: ""
+        if (data.scheme == "https" && (host == "fahmzymanga.my.id" || host == "www.fahmzymanga.my.id") && path.startsWith("/u/")) {
+            return "https://fahmzymanga.my.id$path"
+        }
+        if (data.scheme == "com.fahmzy.manga" && host == "u") {
+            val user = path.trim('/')
+            if (user.isNotBlank()) return "https://fahmzymanga.my.id/u/" + Uri.encode(user)
+        }
+        if (data.scheme == "http" || data.scheme == "https") return data.toString()
+        return null
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -178,9 +193,14 @@ class MainActivity : AppCompatActivity() {
             javaScriptCanOpenWindowsAutomatically = true
             setSupportMultipleWindows(true)
 
+            val installed = try {
+                packageManager.getPackageInfo(packageName, 0).longVersionCode
+            } catch (_: Exception) {
+                0L
+            }
             userAgentString = userAgentString
                 .replace("; wv", "")
-                .replace("Version/4.0 ", "")
+                .replace("Version/4.0 ", "") + " FahmzyApp/" + installed
         }
     }
 

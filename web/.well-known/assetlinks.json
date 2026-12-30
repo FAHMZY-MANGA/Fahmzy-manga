@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fahmzy.manga",
+      "sha256_cert_fingerprints": [
+        "6E:87:81:D1:E7:61:42:C7:20:E5:F2:69:50:05:49:9F:26:2B:D0:15:E7:3C:48:9D:1F:E8:6D:FE:17:0D:9C:AE"
+      ]
+    }
+  }
+]

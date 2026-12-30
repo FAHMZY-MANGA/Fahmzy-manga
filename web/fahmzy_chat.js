@@ -200,8 +200,8 @@
     var safeId = esc(m.id);
     var safeImg = (window.FZCrypto && window.FZCrypto.safeImageUrl) ? window.FZCrypto.safeImageUrl(m.image_url, BASE) : (m.image_url && /^https:\/\//.test(m.image_url) ? m.image_url : null);
     var lockTag = m._enc ? ' <span class="fzc-lock" title="' + (m._locked ? 'Pesan terkunci' : 'Pesan terenkripsi') + '">' + ICO.lock + '</span>' : '';
-    var h = '<div class="fzc-msg' + (mine ? ' mine' : '') + (m.is_admin ? ' isadm' : '') + (m._tmp ? ' tmp' : '') + '" data-id="' + safeId + '"><span class="fzc-swipe" aria-hidden="true">' + ICO.reply + '</span><button type="button" class="fzc-who" data-fzc="who" data-id="' + safeId + '">' + avatarHtml(m) + '</button><div class="fzc-bub">';
-    h += '<div class="fzc-top"><button type="button" class="fzc-name" data-fzc="who" data-id="' + safeId + '">' + esc(m.display_name) + '</button>' +
+    var h = '<div class="fzc-msg' + (mine ? ' mine' : '') + (m.is_admin ? ' isadm' : '') + (m._tmp ? ' tmp' : '') + '" data-id="' + safeId + '" data-fz-owner="' + esc(m.owner_id || '') + '"><span class="fzc-swipe" aria-hidden="true">' + ICO.reply + '</span><button type="button" class="fzc-who" data-fzc="who" data-id="' + safeId + '">' + avatarHtml(m) + '</button><div class="fzc-bub">';
+    h += '<div class="fzc-top"><button type="button" class="fzc-name" data-fzc="who" data-id="' + safeId + '" data-fz-owner="' + esc(m.owner_id || '') + '" data-fz-admin="' + (m.is_admin ? '1' : '0') + '">' + esc(m.display_name) + '</button>' +
       (m.is_admin ? '<span class="fzc-adm">ADMIN</span>' : '') +
       '<span class="fzc-time">' + esc(timeStr(m.created_at)) + lockTag + '</span>' +
       (!m._tmp ? '<button type="button" class="fzc-more" data-fzc="menu" data-id="' + safeId + '" aria-label="Aksi pesan">' + ICO.more + '</button>' : '') +
@@ -235,6 +235,7 @@
     if (!list.length && !cur.error) html += '<div class="fzc-empty">' + (cur.loaded ? 'Belum ada pesan. Jadilah yang pertama menyapa.' : 'Memuat pesan...') + '</div>';
     html += list.map(function (m) { return msgHtml(m, cur.me, cur.adm); }).join('');
     feed.innerHTML = html;
+    if (window.FZStyle) window.FZStyle.paint(feed);
     cur.painted = true;
     if (first || nearBottom || cur.stick) { feed.scrollTop = feed.scrollHeight; cur.stick = false; }
   }
@@ -285,7 +286,7 @@
   }
   function mentionRow(p) {
     return '<button type="button" class="fzc-person" data-fzc="mention-pick" data-user="' + esc(p.username || '') + '">' +
-      avatarHtml(p) + '<span class="fzc-meta"><b>' + esc(p.display_name || p.username || 'Pembaca') + '</b><small>@' + esc(p.username || '') + '</small></span>' +
+      avatarHtml(p) + '<span class="fzc-meta"><b data-fz-owner="' + esc(p.owner_id || '') + '" data-fz-admin="' + (p.is_admin ? '1' : '0') + '">' + esc(p.display_name || p.username || 'Pembaca') + '</b><small>@' + esc(p.username || '') + '</small></span>' +
       (p.is_admin ? '<i class="fzc-adm">ADMIN</i>' : '') + '</button>';
   }
   async function fillMentions(q) {
@@ -298,6 +299,7 @@
       var html = '';
       if (admins.length) html += '<div class="fzc-sheet-h sub">Admin dan moderator</div>' + admins.map(mentionRow).join('');
       if (others.length) html += '<div class="fzc-sheet-h sub">Pengguna</div>' + others.map(mentionRow).join('');
+      if (window.FZStyle) window.FZStyle.paint(box);
       box.innerHTML = html || '<div class="fzc-empty">Tidak ada pengguna.</div>';
     } catch (e) {
       box.innerHTML = '<div class="fzc-empty">Daftar pengguna belum bisa dimuat.</div>';

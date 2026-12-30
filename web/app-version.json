@@ -1,0 +1,10 @@
+{
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "apkUrl": "https://github.com/FAHMZY-MANGA/Fahmzy-manga/releases/download/latest/FahmzyManga-latest.apk",
+  "released_at": "2026-12-30T19:00:00Z",
+  "changelog": [
+    "Tautan profil bisa dibuka langsung di aplikasi Android.",
+    "Ada pemberitahuan saat versi aplikasi yang lebih baru tersedia."
+  ]
+}
