@@ -2,8 +2,8 @@
 // Chapter reading stays public. A valid user JWT is optional and only fills user_id.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const RATE_LIMIT = 8;
-const RATE_WINDOW_MS = 60_000;
+const RATE_LIMIT = 60;
+const RATE_WINDOW_MS = 10 * 60_000;
 const THROTTLE_MS = 10 * 60_000;
 const HINTS = "Sec-CH-UA, Sec-CH-UA-Mobile, Sec-CH-UA-Platform, Sec-CH-UA-Platform-Version, Sec-CH-UA-Model, Sec-CH-UA-Full-Version-List";
 
@@ -222,27 +222,26 @@ Deno.serve(async (req) => {
   };
 
   let throttled = false;
-  if (event === "chapter_open") {
-    const { data: hold } = await admin
-      .from("fahmzy_access_throttle")
-      .select("until_at")
-      .eq("rate_key", rateKey)
-      .maybeSingle();
-    if (hold?.until_at && new Date(hold.until_at).getTime() > Date.now()) throttled = true;
-
+  let retryAfter = 0;
+  const prefetch = body.prefetch === true;
+  if (event === "chapter_open" && !prefetch) {
     const since = new Date(Date.now() - RATE_WINDOW_MS).toISOString();
-    const { count } = await admin
+    const { data: recent } = await admin
       .from("fahmzy_access_logs")
-      .select("id", { count: "exact", head: true })
+      .select("manga_id, chapter_id")
       .eq("rate_key", rateKey)
       .eq("event", "chapter_open")
-      .gte("created_at", since);
-    if ((count || 0) >= RATE_LIMIT) {
+      .gte("created_at", since)
+      .limit(400);
+    const seen = new Set((recent || []).map((item) => String(item.manga_id || "") + "|" + String(item.chapter_id || "")));
+    const reopen = seen.has(String(mangaId || "") + "|" + String(chapterId || ""));
+    if (!reopen && seen.size >= RATE_LIMIT) {
       throttled = true;
-      const until = new Date(Date.now() + THROTTLE_MS).toISOString();
+      const untilMs = Date.now() + THROTTLE_MS;
+      retryAfter = Math.ceil(THROTTLE_MS / 1000);
       await admin.from("fahmzy_access_throttle").upsert({
         rate_key: rateKey,
-        until_at: until,
+        until_at: new Date(untilMs).toISOString(),
         reason: "rate",
         updated_at: new Date().toISOString(),
       });
@@ -254,6 +253,8 @@ Deno.serve(async (req) => {
     }
   }
 
+  if (prefetch) return json({ ok: true, throttled: false, retry_after: 0 });
+
   const { error } = await admin.from("fahmzy_access_logs").insert({
     ...row,
     event,
@@ -261,5 +262,5 @@ Deno.serve(async (req) => {
   });
   if (error) return json({ ok: false, error: "log" }, 500);
 
-  return json({ ok: true, throttled });
+  return json({ ok: true, throttled, retry_after: retryAfter });
 });
