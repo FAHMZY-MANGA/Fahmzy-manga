@@ -505,7 +505,7 @@
       return txt ? JSON.parse(txt) : [];
     } catch (e) {
       console.warn("Supabase unreachable:", subpath, e);
-      return { ok: false, error: "Server akun tidak dapat dijangkau (cek URL/status Supabase).", _sbNetwork: true };
+      return { ok: false, error: "Tidak bisa terhubung ke server akun. Coba lagi.", _sbNetwork: true };
     }
   }
   async function sbPass(pass) {
@@ -733,7 +733,12 @@
         var hit = Object.values(accounts()).find(function (x) {
           return String(x.user.email || "").toLowerCase() === ident || String(x.user.username || "").toLowerCase() === ident;
         });
-        if (!hit) return jsonResponse({ ok: false, error: remote ? remote.error : "Akun belum terdaftar. Daftar pakai OTP atau lanjut dengan Google." }, 404);
+        if (!hit) {
+          var loginMiss = "Akun belum terdaftar. Daftar pakai OTP atau lanjut dengan Google.";
+          if (remote && remote._sbNetwork) loginMiss = "Tidak bisa terhubung ke server akun. Coba lagi.";
+          else if (remote && remote._sbErr) loginMiss = "Email atau password salah.";
+          return jsonResponse({ ok: false, error: loginMiss }, remote && remote._sbNetwork ? 503 : 404);
+        }
         if (!hit.hash) return jsonResponse({ ok: false, error: "Akun ini belum punya password. Ketuk Lupa password untuk membuatnya." }, 401);
         if ((await hashPw(pw, hit.salt)).hash !== hit.hash) return jsonResponse({ ok: false, error: "Password salah." }, 401);
         if (remote) {
