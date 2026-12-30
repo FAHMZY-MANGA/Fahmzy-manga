@@ -2,17 +2,67 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <title>FAHMZY MANGA</title>
-  <style>html,body{background:#0d0e11;color:#f2efe8;margin:0}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>FAHMZY Manga - Halaman tidak ditemukan</title>
+  <meta name="robots" content="noindex,follow">
+  <base href="/">
+  <link rel="stylesheet" href="/fahmzy.css?v=gh204">
+  <style>
+    html,body{margin:0;background:#0d0e11;color:#f2efe8}
+    .fz-404{min-height:100dvh;display:flex;flex-direction:column}
+    .fz-404-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 18px 12px}
+    .fz-404 h1{font-family:Caveat,cursive;font-size:34px;margin:14px 0 6px;color:#f2efe8}
+    .fz-404 p{margin:0 0 16px;color:#8e96a0;max-width:28ch}
+    .fz-404-btn{display:inline-flex;align-items:center;justify-content:center;background:#64d8cb;color:#091918;font-weight:700;text-decoration:none;border-radius:14px;padding:10px 18px}
+    .fz-404 .prof-footer{width:min(100%,760px);margin:18px auto 24px;padding:0 16px;box-sizing:border-box}
+    .fz-404 .pf-link{display:block;background:none;border:0;color:inherit;text-align:left;padding:3px 0;font:inherit}
+    .pf-social{display:inline-flex;align-items:center;gap:8px;color:#64d8cb;text-decoration:none;font-weight:700}
+  </style>
   <script>
-    var host = location.hostname;
-    if (location.protocol === "http:" && (host === "fahmzymanga.my.id" || host === "www.fahmzymanga.my.id")) {
-      location.replace("https://fahmzymanga.my.id" + location.pathname + location.search + location.hash);
-    } else {
+    (function () {
+      var path = (location.pathname || "/").replace(/^\/Fahmzy-manga(?=\/|$)/i, "") || "/";
+      var known = path === "/" || path === "/index.html" ||
+        /^\/(pustaka|komik|komunitas|search)\/?$/.test(path) ||
+        /^\/series\/[^/]+\/?$/.test(path) ||
+        /^\/chapter\/[^/]+\/[^/]+\/?$/.test(path);
+      if (!known) return;
+      var host = location.hostname;
+      if (location.protocol === "http:" && (host === "fahmzymanga.my.id" || host === "www.fahmzymanga.my.id")) {
+        location.replace("https://fahmzymanga.my.id" + location.pathname + location.search + location.hash);
+        return;
+      }
       sessionStorage.setItem("fahmzy_spa_redirect", location.pathname + location.search + location.hash);
       location.replace("/");
-    }
+    })();
   </script>
 </head>
-<body></body>
+<body>
+  <div class="fz-404" id="fzNotFound">
+    <div class="top">
+      <a class="brand" href="/"><div class="brand-txt"><b>FAHMZY</b></div></a>
+    </div>
+    <main class="fz-404-main">
+      <svg width="148" height="108" viewBox="0 0 148 108" fill="none" aria-hidden="true">
+        <path d="M18 22c16-8 34-8 50 0v68c-16-8-34-8-50 0V22z" stroke="#f2efe8" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M80 22c16-8 34-8 50 0v68c-16-8-34-8-50 0V22z" stroke="#64d8cb" stroke-width="2.2" stroke-dasharray="5 5" stroke-linejoin="round"/>
+        <path d="M74 18v74" stroke="#f2efe8" stroke-width="2"/>
+        <text x="105" y="64" text-anchor="middle" fill="#64d8cb" font-family="Caveat, cursive" font-size="36">?</text>
+      </svg>
+      <div style="width:72px;height:1px;background:rgba(100,216,203,.7);margin-top:8px"></div>
+      <h1>Halaman tidak ditemukan</h1>
+      <p>Halaman yang kamu cari nggak ada atau udah dipindahin.</p>
+      <a class="fz-404-btn" href="/">Kembali ke Beranda</a>
+    </main>
+    <footer class="prof-footer">
+      <div class="pf-brand"><div><b>FAHMZY MANGA</b></div></div>
+      <p class="pf-desc">Baca manga, manhwa, dan manhua terbaru. Simpan bacaan di Pustaka dan ngobrol bareng di Komunitas.</p>
+      <div class="pf-cols">
+        <div class="pf-col"><h4>Akun</h4><a class="pf-link" href="/">Pengaturan</a><a class="pf-link" href="/">Leaderboard</a></div>
+        <div class="pf-col"><h4>Bantuan</h4><a class="pf-link" href="/">Aura &amp; Badge</a><a class="pf-link" href="/">Panduan</a></div>
+      </div>
+      <a class="pf-social" href="https://www.tiktok.com/@fahmzy2" rel="me noopener" target="_blank" aria-label="FAHMZY Manga di TikTok"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14 4c.4 2.4 1.8 4.2 4.2 4.6v2.5c-1.5 0-2.9-.5-4.2-1.3v6.1c0 3.2-2.5 5.6-5.6 5.6S2.8 19.1 2.8 16s2.5-5.6 5.6-5.6c.3 0 .7 0 1 .1v2.7c-.3-.1-.7-.2-1-.2-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9 2.9-1.3 2.9-2.9V4H14z"/></svg> TikTok</a>
+      <div class="pf-copy">&copy; 2026 FAHMZY Manga. Semua hak dilindungi.</div>
+    </footer>
+  </div>
+</body>
 </html>
