@@ -2877,6 +2877,8 @@ function pageAuraBadge() {
         '<div class="s4-box"><b>0</b><span>Review</span></div>' +
         '<div class="s4-box"><b>0</b><span>Komentar</span></div></div>';
 
+      h += '<button type="button" class="fz-akun-card" data-act="acct-chat" style="width:100%;text-align:left"><div><div class="set-t">Teman di Komunitas</div><div class="set-s">Kode teman, permintaan, dan chat pribadi ada di tab Komunitas.</div></div><span class="fz-akun-btn">Buka</span></button>';
+
       h += '<div class="aura-box" data-act="go-badge" style="cursor:pointer"><div class="aura-top"><b style="font-family:var(--head);font-size:21px;color:var(--ac)">' + aura + ' Aura</b><span class="mute">Lihat 41 Badge &rsaquo;</span></div>' +
         '<div class="aura-bar"><div class="aura-fill" style="width:' + pct + '%"></div></div>' +
         '<div class="mute">' + Math.max(0, 500 - aura) + ' aura lagi buat naik ke Hunter E-Rank</div></div>';

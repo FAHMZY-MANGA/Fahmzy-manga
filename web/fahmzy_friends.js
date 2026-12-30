@@ -93,9 +93,14 @@
     document.body.appendChild(box);
   }
 
+  function onKomunitas() {
+    try { return !!(window.__fzNav && window.__fzNav().nav === 'komunitas'); } catch (e) { return false; }
+  }
+
   function paint() {
     var box = document.getElementById('fzFriendsMount');
     if (!box) return;
+    if (!onKomunitas()) { box.remove(); return; }
     var u = user();
     if (!u) {
       box.innerHTML = '<div class="fz-fr-head"><b>Teman</b></div><div class="fz-fr-note">Masuk dulu untuk menambah teman dan chat pribadi.</div>';
@@ -165,6 +170,7 @@
   async function refresh() {
     var u = user();
     if (!document.getElementById('fzFriendsMount')) return;
+    if (!onKomunitas()) { paint(); return; }
     if (!u) { paint(); return; }
     state.loading = true; state.error = ''; paint();
     try {
