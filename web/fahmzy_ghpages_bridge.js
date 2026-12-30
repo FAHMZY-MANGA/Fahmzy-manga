@@ -952,6 +952,20 @@
             break;
           }
         }
+        if (!arr && pc && Array.isArray(pc.chapters)) {
+          var chHit = pc.chapters.find(function (item) {
+            if (!item || typeof item !== "object") return false;
+            var cv = item.chapter != null ? item.chapter : (item.no != null ? item.no : item.number);
+            var cm = cv != null ? String(cv).match(/(\d+(?:\.\d+)?)/) : null;
+            if (!isNaN(nNum) && cm && Number(cm[1]) === nNum) return true;
+            return String(item.chapter_url || item.id || item.slug || "") === cKey;
+          });
+          if (chHit) {
+            var ci = Array.isArray(chHit.images) ? chHit.images
+              : (Array.isArray(chHit.pages) ? chHit.pages : []);
+            if (ci.length) arr = ci;
+          }
+        }
         if (!arr && !isNaN(nNum)) {
           var mk = Object.keys(pc).find(function (k) {
             var m = String(k).match(/^(?:chapter|ch|chap|ep|episode|cp)?[-_\s]*(\d+(?:[._]\d+)?)(?:$|\s|[-_:])/i);

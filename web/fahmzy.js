@@ -1114,6 +1114,21 @@ function fzRenderFrameOverlay(container, frameObj) {
               for (var ci = 0; ci < cands.length; ci++) {
                 if (Array.isArray(pc[cands[ci]]) && pc[cands[ci]].length) { arr = pc[cands[ci]]; break; }
               }
+              if (!arr && pc && Array.isArray(pc.chapters)) {
+                var _ch1 = pc.chapters.find(function (it) {
+                  if (!it || typeof it !== 'object') return false;
+                  var cv = it.chapter != null ? it.chapter : (it.no != null ? it.no : it.number);
+                  var cm = cv != null ? String(cv).match(/(\d+(?:\.\d+)?)/) : null;
+                  if (!isNaN(nVal) && cm && Number(cm[1]) === nVal) return true;
+                  return typeof cands !== 'undefined' && Array.isArray(cands)
+                    && cands.indexOf(String(it.chapter_url || it.id || it.slug || '')) !== -1;
+                });
+                if (_ch1) {
+                  var _im1 = Array.isArray(_ch1.images) ? _ch1.images
+                    : (Array.isArray(_ch1.pages) ? _ch1.pages : []);
+                  if (_im1.length) arr = _im1;
+                }
+              }
               if (!arr && !isNaN(nVal)) {
                 var mk = Object.keys(pc).find(function (k) {
                   var m = k.match(/(?:chapter|ch|cp)[-_\s]*(\d+(?:[._]\d+)?)(?:\D|$)/i);
@@ -5946,6 +5961,21 @@ function pageAuraBadge() {
           var cPages = null;
           for (var ci = 0; ci < cands.length; ci++) {
             if (Array.isArray(cJson[cands[ci]]) && cJson[cands[ci]].length) { cPages = cJson[cands[ci]]; break; }
+          }
+          if ((!cPages || !cPages.length) && cJson && Array.isArray(cJson.chapters)) {
+            var _ch2 = cJson.chapters.find(function (it) {
+              if (!it || typeof it !== 'object') return false;
+              var cv = it.chapter != null ? it.chapter : (it.no != null ? it.no : it.number);
+              var cm = cv != null ? String(cv).match(/(\d+(?:\.\d+)?)/) : null;
+              if (!isNaN(nVal) && cm && Number(cm[1]) === nVal) return true;
+              return typeof cands !== 'undefined' && Array.isArray(cands)
+                && cands.indexOf(String(it.chapter_url || it.id || it.slug || '')) !== -1;
+            });
+            if (_ch2) {
+              var _im2 = Array.isArray(_ch2.images) ? _ch2.images
+                : (Array.isArray(_ch2.pages) ? _ch2.pages : []);
+              if (_im2.length) cPages = _im2;
+            }
           }
           if ((!cPages || !cPages.length) && !isNaN(nVal)) {
             var matchKey = Object.keys(cJson).find(function (k) {
