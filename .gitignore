@@ -20,6 +20,16 @@ _backup_sebelum_rapi/
 android/
 api/border/
 node_modules/
+web/series/
+web/series.html
+web/komik/
+web/komik.html
+web/pustaka/
+web/pustaka.html
+web/komunitas/
+web/komunitas.html
+web/search/
+web/search.html
 nohup.out
 server.log
 update_label_info.py
