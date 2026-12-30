@@ -537,7 +537,7 @@ function fzRenderFrameOverlay(container, frameObj) {
     regUser: '', regPass: '', regEmail: '', otpSent: false,
     authMsg: '', authErr: false, showAuth: false, authBusy: false,
     obStep: 0, obChoice: 'new', obName: '', obUser: '', obAvatar: '', obGenres: [],
-    q: '', search: false, cq: '', order: 'desc', narrow: false, profile: ''
+    q: '', search: false, searchOpen: false, searchQ: '', cq: '', order: 'desc', narrow: false, profile: ''
   };
 
   try {
@@ -1224,7 +1224,7 @@ function fzRenderFrameOverlay(container, frameObj) {
         ? '<button class="ib-ava" style="width:36px;height:36px;padding:0;border-radius:50%;border:0;background:transparent;box-shadow:none;overflow:visible;display:inline-flex;align-items:center;justify-content:center" data-act="acct-menu" aria-label="Menu akun" aria-expanded="' + (S.acctOpen ? 'true' : 'false') + '">' + renderAvaWithFrame(avaUrl, frCls, 36) + '</button>'
         : '<button class="ib" data-act="acct-menu" aria-label="Menu akun" aria-expanded="' + (S.acctOpen ? 'true' : 'false') + '">' + ic('user') + '</button>') +
       '</div>' + accountMenu() + '</div>' +
-      (S.search ? '<div class="search"><input id="q" value="' + esc(S.q) + '" placeholder="Cari judul komik..." autocomplete="off"></div>' : '');
+      '';
   }
 
   function bottomNav() {
@@ -1560,12 +1560,12 @@ function card(s, i) {
         ['alltime', 'Rank All Time', '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>']
       ];
       var l = filtered(), top = S.series.slice(0, 6), h = topBar() + '<div class="wrap page-anim">';
-      if (S.nav === 'home' && !S.q && top.length) {
+      if (S.nav === 'home' && top.length) {
         h += renderStage(top) + '<div class="tabs">' + tabs.map(function (t) {
           return '<button class="tab ' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-v="' + t[0] + '">' + t[2] + '<span>' + t[1] + '</span></button>';
         }).join('') + '</div>';
-      } else {
-        h += '<div class="sec"><span class="pill">' + (S.nav === 'komik' ? 'Daftar komik' : 'Hasil pencarian') + '</span><span class="mute">' + l.length + ' judul</span></div>';
+      } else if (S.nav === 'komik') {
+        h += '<div class="sec"><span class="pill">Daftar komik</span><span class="mute">' + l.length + ' judul</span></div>';
       }
       if (S.nav === 'komik') {
         
@@ -1601,8 +1601,7 @@ window.fzApply = function (list, f, sort) {
         window.__fzKomikList = kl; window.__fzKomikShown = Math.min(kl.length, FZ_PAGE);
         h += kl.length ? '<div class="fz-row-list" style="padding:0">' + kl.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' + (kl.length > FZ_PAGE ? '<div id=\"fzMoreSentinel\" style=\"height:1px\"></div>' : '') : '<div class="empty">Belum ada komik.</div>';
       } else {
-        window.__fzKomikList = l; window.__fzKomikShown = Math.min(l.length, FZ_PAGE);
-        h += l.length ? '<div class="fz-row-list" style="padding:0">' + l.slice(0, FZ_PAGE).map(fzLeftCard).join('') + '</div>' + (l.length > FZ_PAGE ? '<div id="fzMoreSentinel" style="height:1px"></div>' : '') : '<div class="empty">Tidak ada judul yang cocok.</div>';
+        h += l.length ? '<div class="grid fz-rec-row">' + l.slice(0, FZ_PAGE).map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
       }
       return h + '</div>' + bottomNav();
     }
@@ -3557,14 +3556,93 @@ function pageAuraBadge() {
   window.__fzOnChatSent = function () { addAura(5); };
   window.__fzSetUser = function (u) { persistUser(u); S.showAuth = false; S.authMsg = ''; S.authBusy = false; render(); };
   window.__fzAuthError = function (m) { S.authBusy = false; S.authErr = true; S.authMsg = m; render(); };
+  function searchBase() {
+    return /^\/Fahmzy-manga(?=\/|$)/i.test(location.pathname || '') ? '/Fahmzy-manga' : '';
+  }
+  function searchHref(q) {
+    var query = String(q || '').trim();
+    return searchBase() + '/search' + (query ? ('?q=' + encodeURIComponent(query)) : '');
+  }
+  function ensureSearchOverlay() {
+    var ov = document.getElementById('fzSearchOv');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'fzSearchOv';
+    ov.className = 'fz-search-ov';
+    ov.hidden = true;
+    ov.innerHTML = '<div class="fz-search-bar"><input id="fzSearchQ" type="search" placeholder="Cari judul komik..." autocomplete="off" enterkeyhint="search"><button type="button" class="fz-search-x" data-act="search-close" aria-label="Tutup pencarian"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div><div class="fz-search-results" id="fzSearchResults"></div>';
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov) closeSearchOverlay();
+    });
+    document.body.appendChild(ov);
+    return ov;
+  }
+  function paintSearchResults() {
+    var box = document.getElementById('fzSearchResults');
+    if (!box) return;
+    var q = String(S.searchQ || '').trim().toLowerCase();
+    var list = (S.series || []).filter(function (s) {
+      return !q || String(s.title || '').toLowerCase().indexOf(q) >= 0;
+    }).slice(0, 40);
+    box.innerHTML = list.length
+      ? list.map(function (s, i) { return fzLeftCard(s, i); }).join('')
+      : '<div class="empty">Tidak ada judul yang cocok.</div>';
+  }
+  function syncSearchUrl() {
+    if (!S.searchOpen) return;
+    var next = searchHref(S.searchQ);
+    if ((location.pathname + location.search) !== next.replace(searchBase(), '') && location.pathname + location.search !== next) {
+      history.replaceState({ fzSearch: 1 }, '', next);
+    }
+  }
+  function syncSearchOverlay() {
+    var ov = ensureSearchOverlay();
+    if (!S.searchOpen) {
+      ov.hidden = true;
+      document.body.classList.remove('fz-search-lock');
+      return;
+    }
+    ov.hidden = false;
+    document.body.classList.add('fz-search-lock');
+    var inp = document.getElementById('fzSearchQ');
+    if (inp && inp.value !== (S.searchQ || '')) inp.value = S.searchQ || '';
+    paintSearchResults();
+    if (inp && document.activeElement !== inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
+  }
+  function openSearchOverlay() {
+    S.searchOpen = true;
+    S.search = false;
+    var next = searchHref(S.searchQ);
+    if (!(history.state && history.state.fzSearch)) history.pushState({ fzSearch: 1 }, '', next);
+    else history.replaceState({ fzSearch: 1 }, '', next);
+    syncSearchOverlay();
+  }
+  function closeSearchOverlay() {
+    if (!S.searchOpen) return;
+    S.searchOpen = false;
+    S.searchQ = '';
+    syncSearchOverlay();
+    if (history.state && history.state.fzSearch) history.back();
+    else if (/\/search\/?$/.test((location.pathname || '').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/')) {
+      history.replaceState({}, '', searchBase() + '/');
+    }
+  }
   function render() {
     var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/', m;
     // Direct visits and reloads of /pustaka restore the path after the GitHub Pages 404 fallback.
     // Nav state starts at home, so the path has to select the Pustaka tab before the page is chosen.
     if (p === '/pustaka' || p === '/pustaka/') S.nav = 'pustaka';
+    if (p === '/search' || p === '/search/') {
+      S.nav = 'home';
+      try {
+        var sq = new URLSearchParams(location.search || '').get('q');
+        if (sq != null) S.searchQ = sq;
+      } catch (e) {}
+      S.searchOpen = true;
+    }
     stopAuto();
     var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
-    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } sheet.hidden = true; updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
+    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } sheet.hidden = true; updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} syncSearchOverlay(); };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
@@ -3595,8 +3673,14 @@ function pageAuraBadge() {
     history.pushState({}, '', target);
     render();
   }
-  window.addEventListener('popstate', function () { S.acctOpen = false; render(); });
+  window.addEventListener('popstate', function () {
+    S.acctOpen = false;
+    var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/';
+    if (p !== '/search' && p !== '/search/') S.searchOpen = false;
+    render();
+  });
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && S.searchOpen) { closeSearchOverlay(); return; }
     if (e.key === 'Escape' && S.acctOpen) { S.acctOpen = false; render(); }
   });
   document.addEventListener('click', function (e) {
@@ -3612,6 +3696,11 @@ function pageAuraBadge() {
     var a = e.target.closest('[data-go]');
     if (a && !e.defaultPrevented && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
+      if (S.searchOpen) {
+        S.searchOpen = false;
+        S.searchQ = '';
+        syncSearchOverlay();
+      }
       if (a.getAttribute('data-go') === '/') { S.nav = 'home'; S.q = ''; }
       S.acctOpen = false;
       return go(a.getAttribute('data-go'));
@@ -3890,7 +3979,8 @@ function pageAuraBadge() {
     }
     if (act === 'croom') { S.croom = v; return render(); }
     if (act === 'cback') { S.croom = ''; return render(); }
-    if (act === 'search') { S.search = !S.search; render(); var q = document.getElementById('q'); if (q) q.focus(); return; }
+    if (act === 'search') { openSearchOverlay(); return; }
+    if (act === 'search-close') { closeSearchOverlay(); return; }
     if (act === 'back') return history.length > 1 ? go('/') : go('/');
     if (act === 'back-series') return go('/series/' + encodeURIComponent(v));
     if (act === 'order') { S.order = S.order === 'desc' ? 'asc' : 'desc'; return render(); }
@@ -3987,6 +4077,7 @@ function pageAuraBadge() {
       var im2 = document.getElementById('bnImg');
       if (im2) im2.style.objectPosition = '50% ' + S.bannerY + '%';
     }
+    if (e.target.id === 'fzSearchQ') { S.searchQ = e.target.value; paintSearchResults(); syncSearchUrl(); return; }
     if (e.target.id === 'q') { S.q = e.target.value; fzSmartKeepInputRender('q'); return; }
     if (e.target.id === 'cq') { S.cq = e.target.value; fzSmartKeepInputRender('cq'); return; }
     if (e.target.id === 'faqQ') { S.faqQ = e.target.value; fzSmartKeepInputRender('faqQ'); return; }

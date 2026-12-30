@@ -82,6 +82,15 @@ svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke
 
 .search{padding:10px 14px 0;max-width:780px;margin:0 auto}
 .search input{width:100%;background:var(--card);border:1.5px solid var(--ac);border-radius:var(--w1);padding:10px 14px;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.fz-search-ov{position:fixed;inset:0;z-index:90;background:rgba(4,6,10,.72);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.fz-search-ov[hidden]{display:none}
+.fz-search-bar{display:flex;align-items:center;gap:8px;max-width:760px;width:100%;margin:0 auto 10px}
+.fz-search-bar input{flex:1;min-width:0;background:#16191f;border:1.5px solid var(--ac);border-radius:14px;padding:11px 13px;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.fz-search-x{width:42px;height:42px;border-radius:12px;border:1.4px solid rgba(242,239,232,.22);background:#16191f;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.fz-search-x svg{width:18px;height:18px}
+.fz-search-results{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;max-width:760px;width:100%;margin:0 auto;padding-bottom:18px}
+.fz-search-results .fz-card{margin-bottom:8px}
+body.fz-search-lock{overflow:hidden}
 .wrap{max-width:780px;margin:0 auto;padding:12px 14px}
 
 /* Stage Carousel */
