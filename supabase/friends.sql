@@ -1,5 +1,5 @@
 -- FAHMZY MANGA: permintaan teman dan daftar teman.
--- Jalankan di Supabase SQL Editor setelah supabase/chat.sql.
+-- Urutan: 1) supabase/chat.sql  2) supabase/friends.sql  3) supabase/friends_profiles.sql
 -- Aman dijalankan ulang.
 
 create table if not exists public.fahmzy_friend_requests (

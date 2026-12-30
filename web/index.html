@@ -9,18 +9,6 @@
   }
 })();
 </script>
-<script>
-(function(){
-  if (sessionStorage.getItem("fz_bk3d_seen")) {
-    var st = document.createElement("style");
-    st.textContent = ".bk3d{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}";
-    document.head.appendChild(st);
-  } else {
-    sessionStorage.setItem("fz_bk3d_seen", "1");
-  }
-})();
-</script>
-
 <base href="/">
 <script>
 (function(){
@@ -43,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./fahmzy.css?v=gh193">
+  <link rel="stylesheet" href="./fahmzy.css?v=gh196">
 <style>html,body{background:#0d0e11;color:#f2efe8;margin:0}</style>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon.png">
@@ -69,7 +57,7 @@
 </style>
 <script>
 (function(){
-  if (location.pathname.indexOf("/series/") === -1 || !sessionStorage.getItem("fz_bk3d_seen")) return;
+  if (location.pathname.indexOf("/series/") === -1) return;
   document.addEventListener("DOMContentLoaded", function(){
     var el = document.createElement("div");
     el.id = "fz-skel";
@@ -130,10 +118,10 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script defer src="./fahmzy_config.js?v=gh192"></script>
   <script defer src="./fahmzy_ghpages_bridge.js?v=gh192"></script>
-  <script defer src="./fahmzy_crypto.js?v=gh192"></script>
-  <script defer src="./fahmzy_chat.js?v=gh193"></script>
-  <script defer src="./fahmzy_friends.js?v=gh193"></script>
-  <script defer src="./fahmzy.js?v=gh194"></script>
+  <script defer src="./fahmzy_crypto.js?v=gh195"></script>
+  <script defer src="./fahmzy_chat.js?v=gh195"></script>
+  <script defer src="./fahmzy_friends.js?v=gh196"></script>
+  <script defer src="./fahmzy.js?v=gh196"></script>
   <script src="./fahmzy_borders_loader.js?v=gh154" defer></script>
 </body>
 </html>

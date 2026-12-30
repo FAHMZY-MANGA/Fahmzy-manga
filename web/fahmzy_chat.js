@@ -11,7 +11,6 @@
   var COLS = 'id,user_key,username,display_name,avatar,body,image_url,reply_to,reply_name,reply_snip,is_admin,created_at';
   var ICO = {
     image: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M21 16l-5.2-5.2a1.5 1.5 0 0 0-2.1 0L7 17"/></svg>',
-    key: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="3.2"/><path d="M10.4 13.2L20 4.5M16.2 5.2l2.4 2.4"/></svg>',
     send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
     lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
   };
@@ -89,13 +88,14 @@
     var feed = $('fzcFeed');
     if (!feed || !cur) return;
     var list = cache[cur.room] || [];
-    var sig = list.map(function (m) { return m.id; }).join(',') + '|' + (cur.error || '') + '|' + (cur.me ? cur.me.key : '') + '|' + cur.adm;
+    var sig = list.map(function (m) { return m.id; }).join(',') + '|' + (cur.error || '') + '|' + (cur.deviceNote || '') + '|' + (cur.me ? cur.me.key : '') + '|' + cur.adm;
     if (!force && sig === cur.sig) return;
     cur.sig = sig;
     var nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 140;
     var first = !cur.painted;
     var html = '';
     if (cur.error) html += '<div class="fzc-err"><span>' + esc(cur.error) + '</span><button type="button" class="fzc-retry" data-fzc="retry">Coba lagi</button></div>';
+    if (cur.deviceNote) html += '<div class="fzc-err"><span>' + esc(cur.deviceNote) + '</span></div>';
     if (!list.length && !cur.error) html += '<div class="fzc-empty">' + (cur.loaded ? 'Belum ada pesan. Jadilah yang pertama menyapa.' : 'Memuat pesan...') + '</div>';
     html += list.map(function (m) { return msgHtml(m, cur.me, cur.adm); }).join('');
     feed.innerHTML = html;
@@ -121,7 +121,6 @@
     h += '<form class="fzc-form" id="fzcForm" autocomplete="off">' +
       '<button type="button" class="fzc-ib" data-fzc="pick" aria-label="Kirim gambar">' + ICO.image + '</button>' +
       '<input id="fzcInp" maxlength="1000" placeholder="Tulis pesan..." enterkeyhint="send">' +
-      '<button type="button" class="fzc-ib' + (window.FZCrypto && window.FZCrypto.hasCustomPassphrase && window.FZCrypto.hasCustomPassphrase(cur.room) ? ' on' : '') + '" data-fzc="roomkey" title="Kunci ruang" aria-label="Kunci ruang">' + ICO.key + '</button>' +
       '<input type="file" id="fzcFile" accept="image/*" hidden>' +
       '<button type="submit" class="fzc-send" aria-label="Kirim"' + (cur.busy ? ' disabled' : '') + '>' + ICO.send + '</button></form>';
     box.innerHTML = h;
@@ -139,13 +138,22 @@
       if (!cur || cur.room !== room) return;
       var tmp = (cache[room] || []).filter(function (m) { return m._tmp; });
       var rawRows = (rows || []).reverse();
+      var dm = String(room || '').indexOf('dm_') === 0;
+      var sawNewDevice = false;
       var real = await Promise.all(rawRows.map(async function (m) {
-        if (m && m.body && window.FZCrypto && window.FZCrypto.isEncrypted(m.body)) {
+        if (!m || !m.body || !window.FZCrypto) return m;
+        if (dm && window.FZCrypto.isDmPayload && window.FZCrypto.isDmPayload(m.body)) {
+          var dmDec = await window.FZCrypto.decryptDm(m.body, room);
+          if (dmDec.newDevice) sawNewDevice = true;
+          return Object.assign({}, m, { body: dmDec.text, _enc: true, _locked: !dmDec.ok });
+        }
+        if (window.FZCrypto.isEncrypted(m.body)) {
           var d = await window.FZCrypto.decrypt(m.body, room, m.user_key);
           return Object.assign({}, m, { body: d.text, _enc: true, _locked: !d.ok });
         }
         return m;
       }));
+      if (cur) cur.deviceNote = sawNewDevice ? 'Perangkat ini baru. Pesan lama tidak bisa dibaca di sini, karena kunci chat hanya tersimpan di perangkat sebelumnya.' : '';
       // buang pesan sementara yang sudah muncul sebagai pesan asli
       tmp = tmp.filter(function (t) { return !real.some(function (m) { return m.user_key === t.user_key && m.body === t.body && m.image_url === t.image_url && Date.now() - new Date(m.created_at) < 60000; }); });
       cache[room] = real.concat(tmp);
@@ -202,8 +210,15 @@
       var tmp = { id: 'tmp' + Date.now(), _tmp: true, user_key: st.me.key, username: st.user.username || '', display_name: st.adm ? 'Admin FAHMZY' : (st.user.name || st.user.username), avatar: null, body: text, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: reply ? reply.snip : null, is_admin: st.adm, created_at: new Date().toISOString() };
       (cache[st.room] = cache[st.room] || []).push(tmp);
       st.stick = true; paintFeed(true);
-      var wireBody = (text && window.FZCrypto && window.FZCrypto.encrypt) ? await window.FZCrypto.encrypt(text, st.room, st.me.key) : text;
-      var wireSnip = reply && reply.snip ? String(reply.snip).slice(0, 120) : null;
+      var isDmRoom = String(st.room || '').indexOf('dm_') === 0;
+      var wireBody = text;
+      if (text && isDmRoom && window.FZCrypto && window.FZCrypto.encryptDm) {
+        var peer = '';
+        try { peer = sessionStorage.getItem('fz_dm_peer') || ''; } catch (e) {}
+        if (!peer) throw new Error('Teman chat tidak dikenali. Buka chat dari daftar teman.');
+        wireBody = await window.FZCrypto.encryptDm(text, st.room, peer);
+      }
+      var wireSnip = reply && reply.snip ? (isDmRoom ? 'Pesan' : String(reply.snip).slice(0, 120)) : null;
       if (st.adm) {
         await rest('rpc/fahmzy_admin_post', { method: 'POST', body: JSON.stringify({ p_token: adminToken(), p_room: st.room, p_body: wireBody, p_image: imgUrl, p_reply_to: reply ? reply.id : null, p_reply_name: reply ? reply.name : null, p_reply_snip: wireSnip }) });
       } else {
@@ -252,6 +267,9 @@
     cur.user = st.user || null;
     cur.adm = isAdmin(st.user);
     cur.me = st.user ? { key: cur.adm ? 'admin-fahmzy' : await userKey(st.user) } : null;
+    if (cur.me && String(st.room || '').indexOf('dm_') === 0 && window.FZCrypto && window.FZCrypto.publishPublicKey) {
+      try { await window.FZCrypto.publishPublicKey(cur.me.key); } catch (e) {}
+    }
     if (!cur || cur.room !== st.room) return;
     if (!sameRoom) { cur.painted = false; cur.sig = ''; }
     paintFeed(!sameRoom); paintComposer();
@@ -270,11 +288,6 @@
     if (!b || !cur) return;
     var a = b.getAttribute('data-fzc');
     if (a === 'retry') { cur.error = ''; cur.loaded = false; paintFeed(true); load(); }
-    else if (a === 'roomkey' && window.FZCrypto) {
-      var curPass = window.FZCrypto.hasCustomPassphrase(cur.room) ? '(aktif)' : '(default)';
-      var np = prompt('Kunci E2EE untuk ruang #' + cur.room + ' ' + curPass + '.\nKosongkan untuk kembali ke kunci default:', '');
-      if (np !== null) { window.FZCrypto.setRoomPassphrase(cur.room, np); cur.sig = ''; load(); paintComposer(); }
-    }
     else if (a === 'pick') { var f = $('fzcFile'); if (f) f.click(); }
     else if (a === 'drop-img') { cur.draft = ($('fzcInp') || {}).value || ''; cur.image = null; paintComposer(); }
     else if (a === 'cancel-reply') { cur.draft = ($('fzcInp') || {}).value || ''; cur.reply = null; paintComposer(); }
