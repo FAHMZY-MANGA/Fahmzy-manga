@@ -7,6 +7,12 @@
     if (!page || page.dataset.drawn === '1') return;
     page.dataset.drawn = '1';
     var src = page.getAttribute('data-src') || '';
+    if (/shinigami|shngm|komiknesia|kiryuu|komikcast|westmanga|komiku|bacakomik/i.test(src) && src.indexOf('fz-proxy') < 0) {
+      src = 'https://fz-proxy.storefahmzy7.workers.dev/img?url=' + encodeURIComponent(src);
+    }
+    try {
+      if (JSON.parse(localStorage.getItem('fm_prefs') || '{}').dataSaver) src = 'https://wsrv.nl/?url=' + encodeURIComponent(src) + '&w=640&output=jpg&q=68';
+    } catch (e) {}
     var canvas = page.querySelector('canvas');
     if (!src || !canvas) return;
     fetch(src, { referrerPolicy: 'no-referrer', mode: 'cors', credentials: 'omit' }).then(function (res) {
