@@ -419,7 +419,7 @@ function fzRenderFrameOverlay(container, frameObj) {
   };
 
   var defaultPrefs = {
-    readMode: 'scroll', pageWidth: 'fit', autoNext: true, autoDelay: 3,
+    readMode: 'auto', pageWidth: 'fit', autoSpeed: 2, readerBg: 'black', dataSaver: false, preloadNext: true, autoNext: true, autoDelay: 3,
     notifAll: true, notifPush: false, notifCh: true, notifNew: true,
     notifReply: true, notifLike: true, notifMention: true,
     privBm: true, privRev: true, privCom: true
@@ -2912,9 +2912,10 @@ function pageAuraBadge() {
     } else if (sub === 'baca') {
       h += '<div class="prof-card"><div class="comm-grp-lbl" style="margin-top:0">MODE BACA</div>' +
         '<div class="mode-3">' +
-        '<button class="m-card ' + (S.prefs.readMode === 'scroll' ? 'on' : '') + '" data-act="set-pref" data-k="readMode" data-v="scroll">' + cic('scroll') + '<span>Gulir</span></button>' +
-        '<button class="m-card ' + (S.prefs.readMode === 'single' ? 'on' : '') + '" data-act="set-pref" data-k="readMode" data-v="single">' + cic('single') + '<span>Halaman</span></button>' +
-        '<button class="m-card ' + (S.prefs.readMode === 'dual' ? 'on' : '') + '" data-act="set-pref" data-k="readMode" data-v="dual">' + cic('dual') + '<span>Dua halaman</span></button></div></div>' +
+        '<button class="m-card ' + ((S.prefs.readMode || 'auto') === 'auto' ? 'on' : '') + '" data-act="set-pref" data-k="readMode" data-v="auto"><span>Otomatis</span></button>' +
+        '<button class="m-card ' + (S.prefs.readMode === 'scroll' ? 'on' : '') + '" data-act="set-pref" data-k="readMode" data-v="scroll"><span>Scroll</span></button>' +
+        '<button class="m-card ' + (S.prefs.readMode === 'book' ? 'on' : '') + '" data-act="set-pref" data-k="readMode" data-v="book"><span>Buku</span></button></div>' +
+        '<div class="set-s">Otomatis: manga memakai Mode buku, manhwa dan manhua memakai gulir.</div></div>' +
         '<div class="prof-card"><div class="comm-grp-lbl" style="margin-top:0">LEBAR HALAMAN</div>' +
         '<div class="mode-2">' +
         '<button class="m-card ' + (S.prefs.pageWidth === 'fit' ? 'on' : '') + '" data-act="set-pref" data-k="pageWidth" data-v="fit"><span>Pas layar</span></button>' +
@@ -3453,10 +3454,11 @@ function pageAuraBadge() {
         var older = idx >= 0 && idx + 1 < list.length ? list[idx + 1] : null;
         var newer = idx > 0 ? list[idx - 1] : null;
         var url = function (x) { return '/chapter/' + encodeURIComponent(String(s.id || s.manga_id || s.folder || '')) + '/' + encodeURIComponent(String((x && (x.id || x.chapter_id || x.folder)) || '')); };
-        window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer) };
-        var isNarrow = S.narrow || S.prefs.pageWidth === 'fit';
+        window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer), nextChapter: newer };
+        var isNarrow = S.prefs.pageWidth !== 'wide';
+        var readerBg = S.prefs.readerBg === 'white' ? '#f4f1ea' : (S.prefs.readerBg === 'gray' ? '#2a2d33' : '#000');
         return '<div class="rbar"><button class="ib" data-act="back-series" data-v="' + esc(s.id) + '" aria-label="Kembali">' + ic('back') + '</button><div class="tl"><b>' + esc(s.title) + '</b><span>' + esc(c.title) + '</span></div></div>' +
-          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? ((window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, pg.length, false, c) : '') + (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr).map(function(u){ return /pstatic\.net|webtoons\.com/i.test(String(u)) ? (FZ_IMG_PROXY + '/img?url=' + encodeURIComponent(u)) : u; }); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<div class="fz-page" data-src="' + esc(img(u, s, c)) + '"><canvas aria-hidden="true"></canvas><i class="fz-page-shield" aria-hidden="true"></i></div>'; }); })(pg).join('')) : ('<div class="empty" style="margin:20px">Chapter ini belum bisa ditampilkan.</div>' + (window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, 0, true, c) : ''))) + '</div>' +
+          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages" style="background:' + readerBg + '">' + (pg.length ? ((window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, pg.length, false, c) : '') + (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr).map(function(u){ return /pstatic\.net|webtoons\.com/i.test(String(u)) ? (FZ_IMG_PROXY + '/img?url=' + encodeURIComponent(u)) : u; }); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<div class="fz-page" data-src="' + esc(img(u, s, c)) + '"><canvas aria-hidden="true"></canvas><i class="fz-page-shield" aria-hidden="true"></i></div>'; }); })(pg).join('')) : ('<div class="empty" style="margin:20px">Chapter ini belum bisa ditampilkan.</div>' + (window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, 0, true, c) : ''))) + '</div>' +
           '<div class="tbar"><button data-act="rprev"' + (older ? '' : ' disabled') + '>' + ic('prev') + '<span>Lalu</span></button><button data-act="rlist">' + ic('list') + '<span>Chapter</span></button>' +
           '<button data-act="rauto" class="' + (auto ? 'on' : '') + '" id="autob">' + ic(auto ? 'pause' : 'play') + '<span>Auto</span></button><button data-act="rmode" class="' + (isNarrow ? 'on' : '') + '">' + ic('sliders') + '<span>Mode</span></button>' +
           '<button data-act="rnext"' + (newer ? '' : ' disabled') + '>' + ic('next') + '<span>Lanjut</span></button></div>';
@@ -3466,7 +3468,92 @@ function pageAuraBadge() {
   }
 
   var auto = null;
-  function stopAuto() { if (auto) { clearInterval(auto); auto = null; } }
+  var autoPaused = false;
+  var autoLast = 0;
+  var autoCarry = 0;
+  function clampSpeed(v) {
+    var n = Number(v);
+    if (!(n >= 0.5)) n = 0.5;
+    if (n > 6) n = 6;
+    return n;
+  }
+  function flipSeconds() {
+    var speed = clampSpeed(S.prefs.autoSpeed);
+    return 15 - ((speed - 0.5) / 5.5) * 12;
+  }
+  function stopAuto() {
+    if (auto) cancelAnimationFrame(auto);
+    auto = null;
+    autoLast = 0;
+    autoCarry = 0;
+    if (window.FZBook && window.FZBook.setAuto) window.FZBook.setAuto(false);
+  }
+  function tickAuto(ts) {
+    if (!auto) return;
+    if (!autoLast) autoLast = ts;
+    var dt = Math.min(48, ts - autoLast);
+    autoLast = ts;
+    if (!autoPaused && !(window.FZBook && window.FZBook.isOpen && window.FZBook.isOpen())) {
+      autoCarry += clampSpeed(S.prefs.autoSpeed) * (dt / 16.67);
+      var step = Math.floor(autoCarry);
+      if (step > 0) {
+        window.scrollBy(0, step);
+        autoCarry -= step;
+      }
+    }
+    auto = requestAnimationFrame(tickAuto);
+  }
+  function saveReaderPrefs() {
+    S.prefs.autoSpeed = clampSpeed(S.prefs.autoSpeed);
+    store.set('fm_prefs', S.prefs);
+    if (!window.FZAuth || !window.FZAuth.uid()) return;
+    seriesRest('fahmzy_reader_prefs?on_conflict=owner_id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({
+        owner_id: window.FZAuth.uid(),
+        read_mode: S.prefs.readMode === 'book' || S.prefs.readMode === 'scroll' ? S.prefs.readMode : 'auto',
+        auto_speed: S.prefs.autoSpeed,
+        page_width: S.prefs.pageWidth === 'wide' ? 'wide' : 'fit',
+        reader_bg: S.prefs.readerBg === 'white' || S.prefs.readerBg === 'gray' ? S.prefs.readerBg : 'black',
+        data_saver: !!S.prefs.dataSaver,
+        preload_next: S.prefs.preloadNext !== false,
+        updated_at: new Date().toISOString()
+      })
+    }).catch(function () {});
+  }
+  function loadReaderPrefs() {
+    if (!window.FZAuth || !window.FZAuth.uid()) return Promise.resolve();
+    return seriesRest('fahmzy_reader_prefs?owner_id=eq.' + encodeURIComponent(window.FZAuth.uid()) + '&select=*&limit=1').then(function (rows) {
+      var row = rows && rows[0];
+      if (!row) return;
+      S.prefs.readMode = row.read_mode || 'auto';
+      S.prefs.autoSpeed = clampSpeed(row.auto_speed);
+      S.prefs.pageWidth = row.page_width === 'wide' ? 'wide' : 'fit';
+      S.prefs.readerBg = row.reader_bg || 'black';
+      S.prefs.dataSaver = !!row.data_saver;
+      S.prefs.preloadNext = row.preload_next !== false;
+      store.set('fm_prefs', S.prefs);
+    }).catch(function () {});
+  }
+  function readerSheet() {
+    var speed = clampSpeed(S.prefs.autoSpeed);
+    return '<div class="box fz-read-sheet"><b>Pengaturan baca</b>' +
+      '<div class="comm-grp-lbl">MODE BACA</div><div class="mode-3">' +
+      '<button class="m-card ' + (S.prefs.readMode === 'scroll' ? 'on' : '') + '" data-act="read-pref" data-k="readMode" data-v="scroll"><span>Scroll</span></button>' +
+      '<button class="m-card ' + (S.prefs.readMode === 'book' ? 'on' : '') + '" data-act="read-pref" data-k="readMode" data-v="book"><span>Buku</span></button>' +
+      '<button class="m-card ' + ((S.prefs.readMode || 'auto') === 'auto' ? 'on' : '') + '" data-act="read-pref" data-k="readMode" data-v="auto"><span>Otomatis</span></button></div>' +
+      '<div class="comm-grp-lbl">KECEPATAN AUTO</div><label class="fz-speed">Lambat<input id="fzAutoSpeed" type="range" min="0.5" max="6" step="0.1" value="' + speed + '">Cepat</label>' +
+      '<div class="comm-grp-lbl">LEBAR HALAMAN</div><div class="mode-2">' +
+      '<button class="m-card ' + (S.prefs.pageWidth === 'wide' ? 'on' : '') + '" data-act="read-pref" data-k="pageWidth" data-v="wide"><span>Penuh</span></button>' +
+      '<button class="m-card ' + (S.prefs.pageWidth !== 'wide' ? 'on' : '') + '" data-act="read-pref" data-k="pageWidth" data-v="fit"><span>Pas</span></button></div>' +
+      '<div class="comm-grp-lbl">BACKGROUND</div><div class="mode-3">' +
+      '<button class="m-card ' + ((S.prefs.readerBg || 'black') === 'black' ? 'on' : '') + '" data-act="read-pref" data-k="readerBg" data-v="black"><span>Hitam</span></button>' +
+      '<button class="m-card ' + (S.prefs.readerBg === 'gray' ? 'on' : '') + '" data-act="read-pref" data-k="readerBg" data-v="gray"><span>Abu</span></button>' +
+      '<button class="m-card ' + (S.prefs.readerBg === 'white' ? 'on' : '') + '" data-act="read-pref" data-k="readerBg" data-v="white"><span>Putih</span></button></div>' +
+      '<button class="set-item" data-act="read-toggle" data-k="dataSaver"><div><div class="set-t">Hemat data</div><div class="set-s">Gambar lebih kecil</div></div><span>' + (S.prefs.dataSaver ? 'Nyala' : 'Mati') + '</span></button>' +
+      '<button class="set-item" data-act="read-toggle" data-k="preloadNext"><div><div class="set-t">Preload chapter berikutnya</div><div class="set-s">Siapkan chapter selanjutnya</div></div><span>' + (S.prefs.preloadNext !== false ? 'Nyala' : 'Mati') + '</span></button></div>';
+  }
   function pagePustaka() {
     var bm = [], hist = [], queue = [];
     try {
@@ -3954,7 +4041,7 @@ function pageAuraBadge() {
   window.__fzOnChatSent = function () { addAura(5); };
   window.__fzSetUser = function (u) {
     persistUser(u); S.showAuth = false; S.authMsg = ''; S.authBusy = false; render();
-    loadServerProfile().then(function () { return refreshAdminFlag(); }).then(function () { render(); }).catch(function () {});
+    loadServerProfile().then(function () { return refreshAdminFlag(); }).then(function () { return loadReaderPrefs(); }).then(function () { render(); }).catch(function () {});
   };
   window.__fzAuthError = function (m) { S.authBusy = false; S.authErr = true; S.authMsg = m; render(); };
   function searchBase() {
@@ -4075,7 +4162,7 @@ function pageAuraBadge() {
     stopAuto();
     var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
     var keepSheet = !!(same && sheet && !sheet.hidden);
-    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } if (!keepSheet) closeSheet(); updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} syncSearchOverlay(); if (window.FZReader) window.FZReader.mount(); if (p.indexOf('/chapter/') === 0 && window.FZAccess) { var cm = p.match(/^\/chapter\/([^/]+)\/([^/]+)/); if (cm && (!window.FZReader || window.FZReader.shouldLog(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])))) window.FZAccess.chapter(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])).then(function (r) { if (r && r.throttled && window.FZReader) window.FZReader.notice(r.retry_after || 60); }).catch(function () {}); } if (p === '/admin-akses' || p === '/admin-akses/') loadAdminLogs(); };
+    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } if (!keepSheet) closeSheet(); updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} syncSearchOverlay(); if (window.FZReader) window.FZReader.mount(); if (window.FZBook) window.FZBook.sync(window._rd && window._rd.s); if (S.prefs.preloadNext !== false && window._rd && window._rd.nextChapter) { pagesOf(window._rd.s, window._rd.nextChapter, window._rd.nextChapter.id).then(function (pages) { (pages || []).slice(0, 2).forEach(function (u) { var im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = u; }); }).catch(function () {}); } if (p.indexOf('/chapter/') === 0 && window.FZAccess) { var cm = p.match(/^\/chapter\/([^/]+)\/([^/]+)/); if (cm && (!window.FZReader || window.FZReader.shouldLog(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])))) window.FZAccess.chapter(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])).then(function (r) { if (r && r.throttled && window.FZReader) window.FZReader.notice(r.retry_after || 60); }).catch(function () {}); } if (p === '/admin-akses' || p === '/admin-akses/') loadAdminLogs(); };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
@@ -4322,7 +4409,7 @@ function pageAuraBadge() {
     }
 
     if (act === 'tgl-pref') { S.prefs[v] = !S.prefs[v]; store.set('fm_prefs', S.prefs); return render(); }
-    if (act === 'set-pref') { var k = b.getAttribute('data-k'); S.prefs[k] = (k === 'autoDelay') ? Number(v) : v; store.set('fm_prefs', S.prefs); return render(); }
+    if (act === 'set-pref') { var k = b.getAttribute('data-k'); S.prefs[k] = (k === 'autoDelay') ? Number(v) : v; saveReaderPrefs(); return render(); }
     if (act === 'tgl-genre') {
       var listG = (S.user && S.user.genres) ? S.user.genres : S.obGenres;
       var iG = listG.indexOf(v);
@@ -4496,10 +4583,36 @@ function pageAuraBadge() {
     if (!r) return;
     if (act === 'rprev' && r.older) return go(r.older);
     if (act === 'rnext' && r.newer) return go(r.newer);
-    if (act === 'rmode') { S.narrow = !S.narrow; var pg = document.getElementById('pages'); if (pg) pg.classList.toggle('narrow', S.narrow); return b.classList.toggle('on', S.narrow); }
+    if (act === 'rmode') {
+      sheet.innerHTML = readerSheet();
+      openSheet();
+      return;
+    }
+    if (act === 'read-pref') {
+      S.prefs[b.getAttribute('data-k')] = v;
+      saveReaderPrefs();
+      sheet.innerHTML = readerSheet();
+      openSheet();
+      render();
+      openSheet();
+      sheet.innerHTML = readerSheet();
+      return;
+    }
+    if (act === 'read-toggle') {
+      var key = b.getAttribute('data-k');
+      S.prefs[key] = !S.prefs[key];
+      saveReaderPrefs();
+      sheet.innerHTML = readerSheet();
+      return;
+    }
     if (act === 'rauto') {
       if (auto) { stopAuto(); b.classList.remove('on'); b.querySelector('svg').innerHTML = I.play; }
-      else { auto = setInterval(function () { window.scrollBy(0, 2); }, 16); b.classList.add('on'); b.querySelector('svg').innerHTML = I.pause; }
+      else {
+        auto = requestAnimationFrame(tickAuto);
+        if (window.FZBook && window.FZBook.isOpen && window.FZBook.isOpen()) window.FZBook.setAuto(true, flipSeconds());
+        b.classList.add('on');
+        b.querySelector('svg').innerHTML = I.pause;
+      }
       return;
     }
     if (act === 'rlist') {
@@ -4565,7 +4678,15 @@ function pageAuraBadge() {
       if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
     }, 0);
   }
+  document.addEventListener('touchstart', function () { if (auto) autoPaused = true; }, { passive: true });
+  document.addEventListener('touchend', function () { autoPaused = false; autoLast = 0; }, { passive: true });
   document.addEventListener('input', function (e) {
+    if (e.target.id === 'fzAutoSpeed') {
+      S.prefs.autoSpeed = clampSpeed(e.target.value);
+      saveReaderPrefs();
+      if (auto && window.FZBook && window.FZBook.isOpen && window.FZBook.isOpen()) window.FZBook.setAuto(true, flipSeconds());
+      return;
+    }
     if (e.target.id === 'cropZoom') {
       S.cropZoom = Number(e.target.value) || 1;
       var tCrop = cropTransform();
@@ -7093,6 +7214,7 @@ function pageAuraBadge() {
       return '<div class="fz-page" data-src="' + String(u).replace(/"/g, "&quot;") + '"><canvas aria-hidden="true"></canvas><i class="fz-page-shield" aria-hidden="true"></i></div>';
     }).join("");
     if (window.FZReader) window.FZReader.mount();
+    if (window.FZBook) window.FZBook.sync(window._rd && window._rd.s);
   }
 
   var obs = new MutationObserver(function () {
