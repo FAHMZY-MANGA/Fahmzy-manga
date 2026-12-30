@@ -22,7 +22,26 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(id) { return document.getElementById(id); }
   function adminToken() { try { return localStorage.getItem('fz_admin_token') || ''; } catch (e) { return ''; } }
-  function isAdmin(u) { return !!(u && ADMIN_EMAIL && String(u.email || '').toLowerCase() === ADMIN_EMAIL && adminToken()); }
+  function isAdmin(u) {
+    if (u && u.admin) return true;
+    return !!(u && adminToken());
+  }
+  async function refreshAdmin(u) {
+    if (!u || !window.FZAuth || !window.FZAuth.token()) return isAdmin(u);
+    try {
+      var ok = await rest('rpc/fahmzy_is_admin', { method: 'POST', body: '{}' });
+      u.admin = ok === true;
+      return u.admin || !!adminToken();
+    } catch (e) {
+      return isAdmin(u);
+    }
+  }
+  function roomFilter(room) {
+    var alias = { pengumuman: 'f_pengumuman', 'info-komik': 'f_infokomik', f_pengumuman: 'pengumuman', f_infokomik: 'info-komik' };
+    var other = alias[room];
+    if (!other) return 'room=eq.' + encodeURIComponent(room);
+    return 'room=in.(' + encodeURIComponent(room) + ',' + encodeURIComponent(other) + ')';
+  }
 
   function hdr(extra) {
     if (window.FZAuth && window.FZAuth.headers) return window.FZAuth.headers(extra || {});
@@ -41,6 +60,7 @@
     return data;
   }
   async function userKey(u) {
+    if (u && u.user_key) return u.user_key;
     if (window.FZCrypto && window.FZCrypto.deriveUserKey) return window.FZCrypto.deriveUserKey(u);
     var src = String((u && (u.email || u.id || u.username)) || 'anon').toLowerCase();
     var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fahmzy-chat-user-v2|' + src));
@@ -90,7 +110,7 @@
     var feed = $('fzcFeed');
     if (!feed || !cur) return;
     var list = cache[cur.room] || [];
-    var sig = list.map(function (m) { return m.id; }).join(',') + '|' + (cur.error || '') + '|' + (cur.deviceNote || '') + '|' + (cur.me ? cur.me.key : '') + '|' + cur.adm;
+    var sig = list.map(function (m) { return m.id; }).join(',') + '|' + (cur.error || '') + '|' + (cur.deviceNote || '') + '|' + (cur.me ? cur.me.key : '') + '|' + cur.adm + '|' + (cur.loaded ? '1' : '0');
     if (!force && sig === cur.sig) return;
     cur.sig = sig;
     var nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 140;
@@ -136,7 +156,10 @@
     if (!cur || !BASE || !KEY) { if (cur) { cur.error = 'Supabase belum diatur di fahmzy_config.js.'; paintFeed(true); } return; }
     var room = cur.room;
     try {
-      var rows = await rest('fahmzy_chat_messages?room=eq.' + encodeURIComponent(room) + '&select=' + COLS + '&order=id.desc&limit=100');
+      var rows = await Promise.race([
+        rest('fahmzy_chat_messages?' + roomFilter(room) + '&select=' + COLS + '&order=id.desc&limit=100'),
+        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('Kanal terlalu lama dimuat.')); }, 10000); })
+      ]);
       if (!cur || cur.room !== room) return;
       var tmp = (cache[room] || []).filter(function (m) { return m._tmp; });
       var rawRows = (rows || []).reverse();
@@ -162,7 +185,7 @@
       cur.error = ''; cur.loaded = true;
     } catch (e) {
       if (!cur || cur.room !== room) return;
-      cur.error = friendly(e);
+      cur.error = friendly(e) || 'Pesan belum bisa dimuat.';
       cur.loaded = true;
     }
     paintFeed();
@@ -223,7 +246,7 @@
       }
       var wireSnip = reply && reply.snip ? (isDmRoom ? 'Pesan' : String(reply.snip).slice(0, 120)) : null;
       if (st.adm) {
-        await rest('rpc/fahmzy_admin_post', { method: 'POST', body: JSON.stringify({ p_token: adminToken(), p_room: st.room, p_body: wireBody, p_image: imgUrl, p_reply_to: reply ? reply.id : null, p_reply_name: reply ? reply.name : null, p_reply_snip: wireSnip }) });
+        await rest('rpc/fahmzy_admin_post', { method: 'POST', body: JSON.stringify({ p_token: adminToken(), p_room: st.room === 'f_pengumuman' ? 'pengumuman' : st.room, p_body: wireBody, p_image: imgUrl, p_reply_to: reply ? reply.id : null, p_reply_name: reply ? reply.name : null, p_reply_snip: wireSnip }) });
       } else {
         var av = String(st.user.avatar || '');
         await rest('fahmzy_chat_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ room: st.room, user_key: st.me.key, owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, username: String(st.user.username || st.user.name || 'user').slice(0, 30), display_name: String(st.user.name || st.user.username || 'User').slice(0, 40), avatar: /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//.test(av) && av.length <= 300 ? av : null, body: wireBody, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: wireSnip }) });
@@ -268,7 +291,8 @@
       cur = { room: st.room, sig: '', painted: false, loaded: false, error: '', reply: null, image: null, panel: '', busy: false, draft: '' };
     }
     cur.user = st.user || null;
-    cur.adm = isAdmin(st.user);
+    cur.adm = await refreshAdmin(st.user);
+    if (!cur || cur.room !== st.room) return;
     cur.me = st.user ? { key: cur.adm ? 'admin-fahmzy' : await userKey(st.user) } : null;
     if (cur.me && String(st.room || '').indexOf('dm_') === 0 && window.FZCrypto && window.FZCrypto.publishPublicKey) {
       try { await window.FZCrypto.publishPublicKey(cur.me.key); } catch (e) {}
@@ -276,7 +300,7 @@
     if (!cur || cur.room !== st.room) return;
     if (!sameRoom) { cur.painted = false; cur.sig = ''; }
     paintFeed(!sameRoom); paintComposer();
-    if (cur.adm) rest('rpc/fahmzy_admin_check', { method: 'POST', body: JSON.stringify({ p_token: adminToken() }) }).then(function (ok) {
+    if (cur.adm && adminToken() && !(st.user && st.user.admin)) rest('rpc/fahmzy_admin_check', { method: 'POST', body: JSON.stringify({ p_token: adminToken() }) }).then(function (ok) {
       if (ok === false) { try { localStorage.removeItem('fz_admin_token'); } catch (e) {} if (cur) { cur.adm = false; paintFeed(true); paintComposer(); } }
     }).catch(function () {});
     if (!vvBound && window.visualViewport) { vvBound = true; window.visualViewport.addEventListener('resize', fitViewport); window.visualViewport.addEventListener('scroll', fitViewport); }

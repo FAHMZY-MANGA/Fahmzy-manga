@@ -53,9 +53,15 @@
   }
 
   function frameUrl() {
-    var cur = loadSaved();
-    if (!cur || cur.id === "none" || cur.id === "fr-none") return "";
-    return cur.image || cur.animated_url || cur.static_url || "";
+    var user = null;
+    try { user = JSON.parse(localStorage.getItem("fm_user") || "null"); } catch (_) { user = null; }
+    var id = user && user.frame ? String(user.frame) : "fr-none";
+    if (!id || id === "none" || id === "fr-none") return "";
+    var list = window.FZ_FRAMES || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) return list[i].image || list[i].thumb || "";
+    }
+    return "";
   }
 
   function applyOverlay(host, imgUrl) {

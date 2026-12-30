@@ -448,7 +448,6 @@ function fzRenderFrameOverlay(container, frameObj) {
     'fr-toska': '<svg class="ava-svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="none" stroke="#64d8cb" stroke-width="3.2"/></svg>'
   };
 
-  window.FZ_FRAMES = null;
   var FRAMES = [
   { id: 'fr-none', name: 'Tanpa bingkai', tier: 'free', thumb: '', image: '', locked: false },
   { id: 'fz-angry', name: 'Angry', tier: 'plus', thumb: 'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/border/angry_static.png', image: 'https://raw.githubusercontent.com/FAHMZY-MANGA/fahmzy-manga-api/main/api/border/angry_static.png', locked: false },
@@ -552,12 +551,115 @@ function fzRenderFrameOverlay(container, frameObj) {
   } catch (e) {}
 
   function persistUser(u) {
+    if (u && S.user && String(S.user.email || '').toLowerCase() === String(u.email || '').toLowerCase()) {
+      u = Object.assign({}, S.user, u, {
+        frame: u.frame || S.user.frame,
+        banner: u.banner || S.user.banner,
+        bio: u.bio || S.user.bio,
+        user_key: u.user_key || S.user.user_key
+      });
+    }
     S.user = u || null;
     store.set('fm_user', S.user);
     try {
       if (S.user) localStorage.setItem('fz_gh_user', JSON.stringify(S.user));
       else localStorage.removeItem('fz_gh_user');
     } catch (e) {}
+  }
+
+  function profileHeaders(extra) {
+    if (window.FZAuth && window.FZAuth.headers) return window.FZAuth.headers(extra || {});
+    return extra || {};
+  }
+  function publicMedia(url) {
+    var s = String(url || '');
+    return /^https:\/\//.test(s) ? s.slice(0, 500) : null;
+  }
+  function applyProfileRow(row) {
+    if (!row || !S.user) return;
+    S.user.user_key = row.user_key || S.user.user_key || '';
+    if (row.display_name) S.user.name = row.display_name;
+    if (row.username) S.user.username = row.username;
+    if (row.avatar) S.user.avatar = row.avatar;
+    S.user.frame = (!row.frame || row.frame === 'none') ? 'fr-none' : row.frame;
+    S.user.banner = row.banner || '';
+    S.user.bio = row.bio || '';
+    try { localStorage.setItem('fz_bio', S.user.bio); } catch (e) {}
+    try { localStorage.removeItem('fahmzy_github_border_v23'); } catch (e) {}
+    persistUser(S.user);
+  }
+  async function loadServerProfile() {
+    if (!window.FZAuth || !window.FZAuth.token() || !S.user) return false;
+    var cfg = window.FAHMZY_AUTH_CONFIG || {};
+    var sb = cfg.supabase || {};
+    var base = String(sb.url || '').replace(/\/+$/, '');
+    if (!base) return false;
+    var f = window.__FZ_RAW_FETCH__ || window.fetch;
+    var res = await f(base + '/rest/v1/rpc/fahmzy_ensure_profile', {
+      method: 'POST',
+      headers: profileHeaders(),
+      body: '{}'
+    });
+    if (!res.ok) return false;
+    var row = await res.json();
+    if (!row || !row.user_key) return false;
+    applyProfileRow(row);
+    return true;
+  }
+  async function saveServerProfile(patch) {
+    if (!window.FZAuth || !window.FZAuth.token() || !S.user) {
+      throw new Error('Masuk ulang dulu supaya profil tersimpan.');
+    }
+    if (!S.user.user_key) {
+      var ok = await loadServerProfile();
+      if (!ok) throw new Error('Profil server belum siap.');
+    }
+    var cfg = window.FAHMZY_AUTH_CONFIG || {};
+    var sb = cfg.supabase || {};
+    var base = String(sb.url || '').replace(/\/+$/, '');
+    var f = window.__FZ_RAW_FETCH__ || window.fetch;
+    var body = Object.assign({
+      display_name: String(S.user.name || S.user.username || 'Pembaca').slice(0, 40),
+      username: String(S.user.username || S.user.name || 'pembaca').slice(0, 30),
+      avatar: publicMedia(S.user.avatar),
+      frame: curFrameCls(),
+      banner: publicMedia(S.user.banner),
+      bio: String(S.user.bio || '').slice(0, 180),
+      updated_at: new Date().toISOString()
+    }, patch || {});
+    var res = await f(base + '/rest/v1/fahmzy_profiles?owner_id=eq.' + encodeURIComponent(window.FZAuth.uid()) + '&select=user_key,display_name,username,avatar,frame,bio,banner', {
+      method: 'PATCH',
+      headers: profileHeaders({ Prefer: 'return=representation' }),
+      body: JSON.stringify(body)
+    });
+    var rows = null;
+    try { rows = await res.json(); } catch (e) { rows = null; }
+    if (!res.ok || !Array.isArray(rows) || !rows.length) {
+      throw new Error('Profil belum tersimpan di server. Coba lagi.');
+    }
+    applyProfileRow(rows[0]);
+    return rows[0];
+  }
+  async function refreshAdminFlag() {
+    if (!S.user || !window.FZAuth || !window.FZAuth.token()) {
+      if (S.user) S.user.admin = false;
+      return false;
+    }
+    try {
+      var cfg = window.FAHMZY_AUTH_CONFIG || {};
+      var sb = cfg.supabase || {};
+      var f = window.__FZ_RAW_FETCH__ || window.fetch;
+      var res = await f(String(sb.url || '').replace(/\/+$/, '') + '/rest/v1/rpc/fahmzy_is_admin', {
+        method: 'POST', headers: profileHeaders(), body: '{}'
+      });
+      var flag = res.ok ? await res.json() : false;
+      S.user.admin = flag === true;
+      persistUser(S.user);
+      return S.user.admin;
+    } catch (e) {
+      S.user.admin = false;
+      return false;
+    }
   }
 
   function readAuthJson(r) {
@@ -1161,7 +1263,12 @@ function fzRenderFrameOverlay(container, frameObj) {
     return '<span class="u-badges"><span class="mbadge leg">' + cic('crown') + '</span><span class="mbadge rare">' + cic('star') + '</span></span>';
   }
   function curAvatarUrl() { return (S.user && S.user.avatar) ? S.user.avatar : (S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg=='); }
-  function curFrameCls() { return (S.user && S.user.frame) ? S.user.frame : 'fr-none'; }
+  function curFrameCls() {
+    var fr = S.user && S.user.frame ? String(S.user.frame) : 'fr-none';
+    if (!fr || fr === 'none' || fr === 'fr-none') return 'fr-none';
+    return fr;
+  }
+  window.FZ_FRAMES = FRAMES;
   function renderNameFrameChip(frameCls) {
     if (!frameCls || frameCls === 'fr-none') return '';
     var fObj = FRAMES.filter(function (x) { return x.id === frameCls; })[0];
@@ -1832,9 +1939,15 @@ window.fzApply = function (list, f, sort) {
     return h + '</div>' + bottomNav();
   }
 
+  function turnstileSiteKey() {
+    return String(window.FAHMZY_TURNSTILE_SITE_KEY || ((window.FAHMZY_AUTH_CONFIG || {}).turnstileSiteKey) || '').trim();
+  }
   function turnstileMountHtml() {
-    var key = String(((window.FAHMZY_AUTH_CONFIG || {}).turnstileSiteKey) || '').trim();
-    return key ? '<div id="fzTurnstileMount" class="fz-ts-mount"></div>' : '';
+    return turnstileSiteKey() ? '<div id="fzTurnstileMount" class="fz-ts-mount"></div>' : '';
+  }
+  function turnstileToken() {
+    if (!turnstileSiteKey()) return '';
+    return String(window.__FZ_CF_TOKEN__ || (document.querySelector('[name="cf-turnstile-response"]') && document.querySelector('[name="cf-turnstile-response"]').value) || '');
   }
 
   function authBusyAttr() {
@@ -1894,7 +2007,8 @@ window.fzApply = function (list, f, sort) {
         '<input class="otp-inp" id="loginPass" type="password" autocomplete="current-password" value="' + esc(S.loginPass) + '" placeholder="Password akun"' + (busy ? ' disabled' : '') + '>' +
         '<div class="auth-forgot"><button type="button" data-act="amode" data-v="forgot">Lupa password?</button></div>';
       if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '" role="status">' + esc(S.authMsg) + '</div>';
-      h += '<button class="btn-sketch" style="width:100%;margin-top:8px" data-act="do-login"' + authBusyAttr() + '>' + (busy ? 'Memeriksa akun...' : 'Masuk dengan email') + '</button>' +
+      h += turnstileMountHtml() +
+        '<button class="btn-sketch" style="width:100%;margin-top:8px" data-act="do-login"' + authBusyAttr() + '>' + (busy ? 'Memeriksa akun...' : 'Masuk dengan email') + '</button>' +
         '<div class="auth-or"><span></span><em>atau</em><span></span></div>' +
         '<div id="fzGoogleRealWrap">' +
           '<button type="button" class="fz-google-btn" id="fzGoogleRealBtn"' + authBusyAttr() + '>' +
@@ -2759,7 +2873,7 @@ function pageAuraBadge() {
         '<button class="set-item" data-act="set-sub" data-v="selera"><div><div class="set-t">Selera baca</div><div class="set-s">Genre dan tema favorit kamu buat beranda</div></div>' + ic('next') + '</button>' +
         '<button class="set-item" data-act="go-badge"><div><div class="set-t">Aura &amp; 41 Badge</div><div class="set-s">Lihat tangga Hunter dan koleksi lencana</div></div>' + ic('next') + '</button>' +
         '<button class="set-item" data-act="go-panduan"><div><div class="set-t">Panduan</div><div class="set-s">Cara pakai fitur FAHMZY MANGA</div></div>' + cic('ext') + '</button>' +
-        ((S.user && String(S.user.email || '').toLowerCase() === String((window.FAHMZY_AUTH_CONFIG || {}).adminEmail || '').toLowerCase()) ? '<button class="set-item" data-act="go-admin-logs"><div><div class="set-t">Log akses</div><div class="set-s">Login, chapter, perangkat, dan kota</div></div>' + ic('next') + '</button>' : '') +
+        ((S.user && S.user.admin) ? '<button class="set-item" data-act="go-admin-logs"><div><div class="set-t">Log akses</div><div class="set-s">Login, chapter, perangkat, dan kota</div></div>' + ic('next') + '</button>' : '') +
         '</div></div>' + bottomNav();
       return h;
     }
@@ -3396,36 +3510,15 @@ function pageAuraBadge() {
 
   async function saveBioProfile(bio) {
     bio = String(bio || '').slice(0, 180);
-    try { localStorage.setItem('fz_bio', bio); } catch (e) {}
-    if (S.user) {
-      S.user.bio = bio;
-      store.set('fm_user', S.user);
-    }
+    if (S.user) S.user.bio = bio;
     try {
-      var cfg = window.FAHMZY_AUTH_CONFIG || {};
-      var sb = cfg.supabase || {};
-      var base = String(sb.url || '').replace(/\/+$/, '');
-      var key = sb.anonKey || '';
-      var mine = window.FZCrypto && window.FZCrypto.deriveUserKey && S.user ? await window.FZCrypto.deriveUserKey(S.user) : '';
-      if (!base || !key || !mine) return;
-      var f = window.__FZ_RAW_FETCH__ || window.fetch;
-      var headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
-      var patch = await f(base + '/rest/v1/fahmzy_profiles?user_key=eq.' + encodeURIComponent(mine), {
-        method: 'PATCH', headers: headers, body: JSON.stringify({ bio: bio, updated_at: new Date().toISOString() })
-      });
-      if (patch && patch.ok) return;
-      await f(base + '/rest/v1/fahmzy_profiles?on_conflict=user_key', {
-        method: 'POST',
-        headers: Object.assign({}, headers, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
-        body: JSON.stringify({
-          user_key: mine,
-          display_name: String((S.user && (S.user.name || S.user.username)) || 'Pembaca').slice(0, 40),
-          username: String((S.user && (S.user.username || S.user.name)) || 'pembaca').slice(0, 30),
-          bio: bio,
-          updated_at: new Date().toISOString()
-        })
-      });
-    } catch (e) {}
+      await saveServerProfile({ bio: bio });
+      try { localStorage.setItem('fz_bio', bio); } catch (e) {}
+      S.acctMsg = 'Bio tersimpan.';
+    } catch (e) {
+      S.acctMsg = (e && e.message) || 'Bio belum tersimpan. Coba lagi.';
+    }
+    render();
   }
 
   function akunField(kind, label, value, hint) {
@@ -3608,12 +3701,19 @@ function pageAuraBadge() {
           S.user.bannerY = 50;
         }
         store.set('fm_user', S.user);
-        S.acctMsg = url ? '' : 'Gambar tersimpan di perangkat ini. Unggahan server belum aktif.';
-        closeSheet();
-        render();
+        if (!url) {
+          S.acctMsg = 'Gambar belum terunggah ke server. Coba lagi.';
+          render();
+          return;
+        }
+        return saveServerProfile(S.cropKind === 'photo' ? { avatar: url } : { banner: url }).then(function () {
+          S.acctMsg = '';
+          closeSheet();
+          render();
+        });
       });
-    }).catch(function () {
-      S.acctMsg = 'Gambar belum bisa disimpan. Coba gambar lain.';
+    }).catch(function (e) {
+      S.acctMsg = (e && e.message) || 'Gambar belum bisa disimpan. Coba gambar lain.';
       render();
     });
   }
@@ -3657,7 +3757,12 @@ function pageAuraBadge() {
     }
     store.set('fm_user', S.user);
     S.acctEdit = '';
-    S.acctMsg = 'Tersimpan.';
+    try {
+      await saveServerProfile(kind === 'name' ? { display_name: S.user.name } : { username: S.user.username });
+      S.acctMsg = 'Tersimpan.';
+    } catch (e) {
+      S.acctMsg = (e && e.message) || 'Belum tersimpan. Coba lagi.';
+    }
     render();
   }
 
@@ -3676,7 +3781,10 @@ function pageAuraBadge() {
   window.__fzRender = function () { render(); };
   window.__fzNav = function () { return { nav: S.nav, q: S.q }; };
   window.__fzOnChatSent = function () { addAura(5); };
-  window.__fzSetUser = function (u) { persistUser(u); S.showAuth = false; S.authMsg = ''; S.authBusy = false; render(); };
+  window.__fzSetUser = function (u) {
+    persistUser(u); S.showAuth = false; S.authMsg = ''; S.authBusy = false; render();
+    loadServerProfile().then(function () { return refreshAdminFlag(); }).then(function () { render(); }).catch(function () {});
+  };
   window.__fzAuthError = function (m) { S.authBusy = false; S.authErr = true; S.authMsg = m; render(); };
   function searchBase() {
     return /^\/Fahmzy-manga(?=\/|$)/i.test(location.pathname || '') ? '/Fahmzy-manga' : '';
@@ -3899,7 +4007,7 @@ function pageAuraBadge() {
       if (!S.regEmail) { S.authErr = true; S.authMsg = 'Masukkan email akun dulu.'; return render(); }
       if (!sending && (!S.otpInput || S.regPass.length < 6)) { S.authErr = true; S.authMsg = 'Isi kode OTP dan password baru minimal 6 karakter.'; return render(); }
       var payload = sending
-        ? { purpose: 'reset', email: S.regEmail, cf_turnstile_response: window.__FZ_CF_TOKEN__ || '' }
+        ? { purpose: 'reset', email: S.regEmail, captchaToken: turnstileToken(), cf_turnstile_response: turnstileToken() }
         : { purpose: 'reset', email: S.regEmail, code: S.otpInput, password: S.regPass };
       S.authBusy = true; S.authErr = false; S.authMsg = sending ? 'Mengirim kode OTP...' : 'Menyimpan password...'; render();
       fetch(sending ? '/auth/otp-send' : '/auth/otp-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
@@ -3959,8 +4067,9 @@ function pageAuraBadge() {
     if (act === 'pick-preset') { S.draftAva = v; return openAvatarModal(); }
     if (act === 'save-avatar-frame' && S.user) {
       S.user.avatar = S.draftAva || curAvatarUrl();
-      S.user.frame = S.draftFrame || 'fr-none';
+      S.user.frame = (!S.draftFrame || S.draftFrame === 'none') ? 'fr-none' : S.draftFrame;
       store.set('fm_user', S.user);
+      try { localStorage.removeItem('fahmzy_github_border_v23'); } catch (e) {}
       if (Array.isArray(S.lbUsers)) {
         S.lbUsers = S.lbUsers.map(function (u) {
           if ((S.user.id && Number(u.id) === Number(S.user.id)) || (S.user.username && u.username === S.user.username)) {
@@ -3969,11 +4078,13 @@ function pageAuraBadge() {
           return u;
         });
       }
-      fetch('/auth/profile-save', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: S.user.id, name: S.user.name, username: S.user.username, avatar: S.user.avatar, frame: S.user.frame, banner: S.user.banner || '', genres: S.user.genres || [], onboarding_done: true })
-      }).catch(function () {});
-      closeSheet(); return render();
+      saveServerProfile({ avatar: publicMedia(S.user.avatar), frame: S.user.frame }).then(function () {
+        closeSheet(); render();
+      }).catch(function (e) {
+        S.acctMsg = (e && e.message) || 'Bingkai belum tersimpan. Coba lagi.';
+        closeSheet(); render();
+      });
+      return;
     }
     if (act === 'open-bnm') {
       S.draftBanner = (S.user && S.user.banner) || '';
@@ -4050,13 +4161,14 @@ function pageAuraBadge() {
       if (pwEl) S.loginPass = pwEl.value;
       if (!S.loginIdent || !S.loginPass) { S.authErr = true; S.authMsg = 'Isi email dan password dulu.'; return render(); }
       S.authBusy = true; S.authErr = false; S.authMsg = 'Memeriksa akun...'; render();
-      fetch('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ident: S.loginIdent, password: S.loginPass }) })
+      fetch('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ident: S.loginIdent, password: S.loginPass, captchaToken: turnstileToken(), cf_turnstile_response: turnstileToken() }) })
         .then(readAuthJson)
         .then(function (d) {
           S.authBusy = false;
           if (d && d.ok && d.user) {
             persistUser(d.user); S.showAuth = false; S.authMsg = ''; S.loginPass = '';
             S.obStep = d.user.onboarding_done ? 0 : 1;
+            loadServerProfile().then(function () { return refreshAdminFlag(); }).then(function () { render(); });
           } else { S.authErr = true; S.authMsg = (d && d.error) || 'Email atau password salah.'; }
           render();
         }).catch(function () { S.authBusy = false; S.authErr = true; S.authMsg = 'Tidak bisa terhubung. Cek koneksi internet lalu coba lagi.'; render(); });
@@ -4073,8 +4185,8 @@ function pageAuraBadge() {
       if (!S.regUser || S.regUser.length < 3) { S.authErr = true; S.authMsg = 'Username minimal 3 karakter.'; return render(); }
       if (!S.regPass || S.regPass.length < 6) { S.authErr = true; S.authMsg = 'Password minimal 6 karakter.'; return render(); }
       S.authBusy = true; S.authErr = false; S.authMsg = window.FZAuth ? 'Membuat akun...' : 'Mengirim kode OTP ke ' + S.regEmail + '...'; render();
-      var cfTok = (window.__FZ_CF_TOKEN__ || (document.querySelector('[name="cf-turnstile-response"]') && document.querySelector('[name="cf-turnstile-response"]').value) || '');
-      fetch('/auth/otp-send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: S.regUser, password: S.regPass, email: S.regEmail, cf_turnstile_response: cfTok }) })
+      var cfTok = turnstileToken();
+      fetch('/auth/otp-send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: S.regUser, password: S.regPass, email: S.regEmail, captchaToken: cfTok, cf_turnstile_response: cfTok }) })
         .then(readAuthJson)
         .then(function (d) {
           S.authBusy = false;
@@ -4140,7 +4252,6 @@ function pageAuraBadge() {
       var bioInp = document.getElementById('setBio');
       var nextBio = (window.FZSanitize && window.FZSanitize.text ? window.FZSanitize.text(bioInp && bioInp.value) : String((bioInp && bioInp.value) || '')).slice(0, 180);
       S.acctEdit = '';
-      S.acctMsg = 'Bio tersimpan.';
       saveBioProfile(nextBio);
       return render();
     }
@@ -4319,9 +4430,27 @@ function pageAuraBadge() {
     if (window.FZAuth) {
       var authUser = window.FZAuth.user();
       if (authUser) persistUser(authUser);
-      else persistUser(null);
+      else {
+        var legacy = S.user || store.get('fm_user', null) || store.get('fz_gh_user', null);
+        persistUser(null);
+        try { localStorage.removeItem('fz_gh_user'); } catch (e) {}
+        if (legacy) {
+          var seen = false;
+          try { seen = localStorage.getItem('fz_relogin_prompt') === '1'; } catch (e) {}
+          if (!seen) {
+            try { localStorage.setItem('fz_relogin_prompt', '1'); } catch (e) {}
+            S.nav = 'profil';
+            S.showAuth = true;
+            S.authErr = false;
+            S.authMsg = 'Keamanan akun sudah diperbarui. Masuk ulang dengan Google atau email untuk membuka profil kamu.';
+          }
+        }
+      }
     }
     render();
+    if (window.FZAuth && window.FZAuth.user()) {
+      loadServerProfile().then(function () { return refreshAdminFlag(); }).then(function () { render(); }).catch(function () {});
+    }
   });
 
 
@@ -6880,11 +7009,12 @@ function pageAuraBadge() {
     function mountWidgets() {
       var cfg = window.FAHMZY_AUTH_CONFIG || {};
       var tsMount = document.getElementById("fzTurnstileMount");
-      if (tsMount && !tsMount.dataset.mounted && cfg.turnstileSiteKey && window.turnstile && typeof window.turnstile.render === "function") {
+      var tsKey = String(window.FAHMZY_TURNSTILE_SITE_KEY || cfg.turnstileSiteKey || "").trim();
+      if (tsMount && !tsMount.dataset.mounted && tsKey && window.turnstile && typeof window.turnstile.render === "function") {
         tsMount.dataset.mounted = "1";
         window.__FZ_CF_TOKEN__ = "";
         window.turnstile.render(tsMount, {
-          sitekey: cfg.turnstileSiteKey,
+          sitekey: tsKey,
           theme: "dark",
           callback: function (tok) { window.__FZ_CF_TOKEN__ = tok; },
           "expired-callback": function () { window.__FZ_CF_TOKEN__ = ""; }

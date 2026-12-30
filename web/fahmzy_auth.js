@@ -45,6 +45,16 @@
     writeSession(session);
     return session;
   }
+  function captchaError(data) {
+    var msg = String((data && (data.msg || data.error_description || data.error || data.error_code)) || '');
+    if (/captcha/i.test(msg)) return 'Verifikasi captcha gagal. Muat ulang halaman lalu coba lagi.';
+    return '';
+  }
+  function withCaptcha(body, captchaToken) {
+    var payload = Object.assign({}, body || {});
+    if (captchaToken) payload.gotrue_meta_security = { captcha_token: String(captchaToken) };
+    return payload;
+  }
   async function authFetch(path, body) {
     var res = await rawFetch(BASE + path, {
       method: 'POST',
@@ -74,8 +84,19 @@
     var session = await currentSession();
     if (session && session.user) {
       try {
-        localStorage.setItem('fm_user', JSON.stringify(appUser(session.user)));
-        localStorage.setItem('fz_gh_user', JSON.stringify(appUser(session.user)));
+        var next = appUser(session.user);
+        var prev = null;
+        try { prev = JSON.parse(localStorage.getItem('fm_user') || 'null'); } catch (e2) { prev = null; }
+        if (prev && String(prev.email || '').toLowerCase() === next.email) {
+          next = Object.assign({}, prev, next, {
+            frame: prev.frame || next.frame,
+            banner: prev.banner || next.banner,
+            bio: prev.bio || next.bio,
+            user_key: prev.user_key || next.user_key
+          });
+        }
+        localStorage.setItem('fm_user', JSON.stringify(next));
+        localStorage.setItem('fz_gh_user', JSON.stringify(next));
       } catch (e) {}
     }
     return session;
@@ -117,21 +138,21 @@
         'Content-Type': 'application/json'
       }, extra || {});
     },
-    signIn: async function (email, password) {
-      var got = await authFetch('/auth/v1/token?grant_type=password', { email: email, password: password });
-      if (!got.ok) return { ok: false, error: (got.data && (got.data.error_description || got.data.msg || got.data.error)) || 'Email atau password salah.' };
+    signIn: async function (email, password, captchaToken) {
+      var got = await authFetch('/auth/v1/token?grant_type=password', withCaptcha({ email: email, password: password }, captchaToken));
+      if (!got.ok) return { ok: false, error: captchaError(got.data) || (got.data && (got.data.error_description || got.data.msg || got.data.error)) || 'Email atau password salah.' };
       var session = saveAuthPayload(got.data);
       if (!session) return { ok: false, error: 'Sesi login tidak terbentuk.' };
       logEvent('login');
       return { ok: true, user: appUser(session.user) };
     },
-    signUp: async function (email, password, username) {
-      var got = await authFetch('/auth/v1/signup', {
+    signUp: async function (email, password, username, captchaToken) {
+      var got = await authFetch('/auth/v1/signup', withCaptcha({
         email: email,
         password: password,
         data: { username: username, name: username }
-      });
-      if (!got.ok) return { ok: false, error: (got.data && (got.data.msg || got.data.error_description || got.data.error)) || 'Pendaftaran gagal.' };
+      }, captchaToken));
+      if (!got.ok) return { ok: false, error: captchaError(got.data) || (got.data && (got.data.msg || got.data.error_description || got.data.error)) || 'Pendaftaran gagal.' };
       if (got.data && got.data.access_token) {
         var session = saveAuthPayload(got.data);
         logEvent('login');
@@ -146,6 +167,11 @@
       if (!session) return { ok: false, error: 'Sesi Google tidak terbentuk.' };
       logEvent('login');
       return { ok: true, user: appUser(session.user) };
+    },
+    resetPassword: async function (email, captchaToken) {
+      var got = await authFetch('/auth/v1/recover', withCaptcha({ email: email }, captchaToken));
+      if (!got.ok) return { ok: false, error: captchaError(got.data) || (got.data && (got.data.msg || got.data.error_description || got.data.error)) || 'Email reset belum terkirim.' };
+      return { ok: true };
     },
     signOut: async function () {
       var session = readSession();

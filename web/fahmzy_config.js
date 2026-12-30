@@ -3,9 +3,10 @@
 window.FAHMZY_SEO = {
   googleSiteVerification: ""
 };
+window.FAHMZY_TURNSTILE_SITE_KEY = "0x4AAAAAAHJzzdmgI27C8tPV";
 window.FAHMZY_AUTH_CONFIG = {
   adminEmail: "fahmiakbar097@gmail.com",
-  turnstileSiteKey: "",
+  turnstileSiteKey: window.FAHMZY_TURNSTILE_SITE_KEY,
   googleClientId: "758958046036-fkggq0iui8er27tr0khjlp6cu4ov5oc3.apps.googleusercontent.com",
   emailjs: {
     serviceId: "service_ojo8p3v",
