@@ -44,8 +44,8 @@
   }
   function friendly(e) {
     if (!e) return 'Gagal.';
-    if (e.status === 404 || e.code === '42P01' || e.code === 'PGRST205') return 'Database chat belum disiapkan. Jalankan supabase/chat.sql di Supabase.';
-    if (e.name === 'TypeError') return 'Gagal terhubung ke server chat (' + (BASE || 'URL Supabase kosong') + '). Cek Brave Shields atau status project Supabase.';
+    if (e.status === 404 || e.code === '42P01' || e.code === 'PGRST205') return 'Chat belum siap. Coba lagi nanti.';
+    if (e.name === 'TypeError' || e.status === 0) return 'Chat tidak bisa dimuat. Cek koneksi, lalu ketuk Coba lagi.';
     return String(e.message || 'Gagal.').replace(/^.*?(Kanal|Nama|Terlalu|Sesi)/, '$1');
   }
 
@@ -91,7 +91,7 @@
     var nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 140;
     var first = !cur.painted;
     var html = '';
-    if (cur.error) html += '<div class="fzc-err">' + esc(cur.error) + '</div>';
+    if (cur.error) html += '<div class="fzc-err"><span>' + esc(cur.error) + '</span><button type="button" class="fzc-retry" data-fzc="retry">Coba lagi</button></div>';
     if (!list.length && !cur.error) html += '<div class="fzc-empty">' + (cur.loaded ? 'Belum ada pesan. Jadilah yang pertama menyapa.' : 'Memuat pesan...') + '</div>';
     html += list.map(function (m) { return msgHtml(m, cur.me, cur.adm); }).join('');
     feed.innerHTML = html;
@@ -121,12 +121,12 @@
         '</div></div>';
     }
     h += '<form class="fzc-form" id="fzcForm" autocomplete="off">' +
-      '<button type="button" class="fzc-ib' + (cur.panel ? ' on' : '') + '" data-fzc="panel" aria-label="Stiker dan emoji">☺</button>' +
-      '<input id="fzcInp" maxlength="1000" placeholder="Kirim pesan sebagai @' + esc(cur.user.username || cur.user.name) + '" enterkeyhint="send">' +
-      '<button type="button" class="fzc-ib' + (window.FZCrypto && window.FZCrypto.hasCustomPassphrase && window.FZCrypto.hasCustomPassphrase(cur.room) ? ' on' : '') + '" data-fzc="roomkey" title="Kunci E2EE Ruang" aria-label="Kunci E2EE Ruang">🔑</button>' +
-      '<button type="button" class="fzc-ib" data-fzc="pick" aria-label="Kirim gambar">🖼</button>' +
+      '<button type="button" class="fzc-ib' + (cur.panel ? ' on' : '') + '" data-fzc="panel" aria-label="Stiker dan emoji">Emoji</button>' +
+      '<input id="fzcInp" maxlength="1000" placeholder="Tulis pesan..." enterkeyhint="send">' +
+      '<button type="button" class="fzc-ib' + (window.FZCrypto && window.FZCrypto.hasCustomPassphrase && window.FZCrypto.hasCustomPassphrase(cur.room) ? ' on' : '') + '" data-fzc="roomkey" title="Kunci ruang" aria-label="Kunci ruang">Kunci</button>' +
+      '<button type="button" class="fzc-ib" data-fzc="pick" aria-label="Kirim gambar">Foto</button>' +
       '<input type="file" id="fzcFile" accept="image/*" hidden>' +
-      '<button type="submit" class="fzc-send" aria-label="Kirim"' + (cur.busy ? ' disabled' : '') + '>➤</button></form>';
+      '<button type="submit" class="fzc-send" aria-label="Kirim"' + (cur.busy ? ' disabled' : '') + '>Kirim</button></form>';
     box.innerHTML = h;
     var inp = $('fzcInp');
     if (inp) inp.value = keepTxt;
@@ -256,8 +256,8 @@
     cur.adm = isAdmin(st.user);
     cur.me = st.user ? { key: cur.adm ? 'admin-fahmzy' : await userKey(st.user) } : null;
     if (!cur || cur.room !== st.room) return;
-    cur.painted = false; cur.sig = '';
-    paintFeed(true); paintComposer();
+    if (!sameRoom) { cur.painted = false; cur.sig = ''; }
+    paintFeed(!sameRoom); paintComposer();
     if (cur.adm) rest('rpc/fahmzy_admin_check', { method: 'POST', body: JSON.stringify({ p_token: adminToken() }) }).then(function (ok) {
       if (ok === false) { try { localStorage.removeItem('fz_admin_token'); } catch (e) {} if (cur) { cur.adm = false; paintFeed(true); paintComposer(); } }
     }).catch(function () {});
@@ -272,7 +272,8 @@
     var b = e.target.closest && e.target.closest('[data-fzc]');
     if (!b || !cur) return;
     var a = b.getAttribute('data-fzc');
-    if (a === 'panel') { cur.panel = cur.panel ? '' : 'stk'; cur.draft = ($('fzcInp') || {}).value || ''; paintComposer(); }
+    if (a === 'retry') { cur.error = ''; cur.loaded = false; paintFeed(true); load(); }
+    else if (a === 'panel') { cur.panel = cur.panel ? '' : 'stk'; cur.draft = ($('fzcInp') || {}).value || ''; paintComposer(); }
     else if (a === 'ptab') { cur.panel = b.getAttribute('data-v'); cur.draft = ($('fzcInp') || {}).value || ''; paintComposer(); }
     else if (a === 'stk') { send(b.getAttribute('data-e')); }
     else if (a === 'emo') { var i = $('fzcInp'); if (i) { i.value += b.getAttribute('data-e'); i.focus(); } }

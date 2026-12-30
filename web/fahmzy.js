@@ -239,24 +239,8 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
 
   var html = window.__fzBkHtml || "<div class=\"bk3d\" id=\"fzBk3d\"><div class=\"stage\"><div class=\"cam\" id=\"bkc\"><div class=\"book\"><div class=\"shift closed\" id=\"bks\"><div class=\"cv cvl\"></div><div class=\"cv cvr\"></div><div class=\"p cov\" style=\"--zr:4.5px;--zl:0.0px\"><div class=\"f\"></div><div class=\"k\"></div></div><div class=\"p\" style=\"--zr:4.0px;--zl:0.5px\"><div class=\"f g\"><i class=\"c1\"></i><i class=\"c8\"></i><i class=\"c15\"></i><i class=\"c7\"></i></div><div class=\"k g\"><i class=\"c14\"></i><i class=\"c6\"></i><i class=\"c13\"></i><i class=\"c5\"></i></div></div><div class=\"p\" style=\"--zr:3.5px;--zl:1.0px\"><div class=\"f g\"><i class=\"c12\"></i><i class=\"c4\"></i><i class=\"c11\"></i><i class=\"c3\"></i></div><div class=\"k g\"><i class=\"c10\"></i><i class=\"c2\"></i><i class=\"c9\"></i><i class=\"c1\"></i></div></div><div class=\"p\" style=\"--zr:3.0px;--zl:1.5px\"><div class=\"f g\"><i class=\"c8\"></i><i class=\"c15\"></i><i class=\"c7\"></i><i class=\"c14\"></i></div><div class=\"k g\"><i class=\"c6\"></i><i class=\"c13\"></i><i class=\"c5\"></i><i class=\"c12\"></i></div></div><div class=\"p\" style=\"--zr:2.5px;--zl:2.0px\"><div class=\"f g\"><i class=\"c4\"></i><i class=\"c11\"></i><i class=\"c3\"></i><i class=\"c10\"></i></div><div class=\"k g\"><i class=\"c2\"></i><i class=\"c9\"></i><i class=\"c1\"></i><i class=\"c8\"></i></div></div><div class=\"p\" style=\"--zr:2.0px;--zl:2.5px\"><div class=\"f g\"><i class=\"c15\"></i><i class=\"c7\"></i><i class=\"c14\"></i><i class=\"c6\"></i></div><div class=\"k g\"><i class=\"c13\"></i><i class=\"c5\"></i><i class=\"c12\"></i><i class=\"c4\"></i></div></div><div class=\"p\" style=\"--zr:1.5px;--zl:3.0px\"><div class=\"f g\"><i class=\"c11\"></i><i class=\"c3\"></i><i class=\"c10\"></i><i class=\"c2\"></i></div><div class=\"k g\"><i class=\"c9\"></i><i class=\"c1\"></i><i class=\"c8\"></i><i class=\"c15\"></i></div></div><div class=\"p\" style=\"--zr:1.0px;--zl:3.5px\"><div class=\"f g\"><i class=\"c7\"></i><i class=\"c14\"></i><i class=\"c6\"></i><i class=\"c13\"></i></div><div class=\"k g\"><i class=\"c5\"></i><i class=\"c12\"></i><i class=\"c4\"></i><i class=\"c11\"></i></div></div><div class=\"p\" style=\"--zr:0.5px;--zl:4.0px\"><div class=\"f g\"><i class=\"c3\"></i><i class=\"c10\"></i><i class=\"c2\"></i><i class=\"c9\"></i></div><div class=\"k g\"><i class=\"c1\"></i><i class=\"c8\"></i><i class=\"c15\"></i><i class=\"c7\"></i></div></div></div></div></div></div><div class=\"bar\"><i id=\"bkf\"></i></div><div class=\"lbl\"><span id=\"bkt\">Menyiapkan buku...</span><span id=\"bkp\">0%</span></div></div>";
 
-  var activeFetches = 0;
-  var origFetch = window.fetch ? window.fetch.bind(window) : null;
-  if (origFetch) {
-    window.fetch = function () {
-      activeFetches++;
-      return origFetch.apply(null, arguments).finally(function () {
-        activeFetches = Math.max(0, activeFetches - 1);
-      });
-    };
-  }
-
-  function triggerBottomHomeRender() {
-    try {
-      window.dispatchEvent(new Event("resize"));
-      window.dispatchEvent(new Event("scroll"));
-      if (typeof window.fzRenderHomeSections === "function") window.fzRenderHomeSections();
-    } catch (e) {}
-  }
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
   function mount() {
     if (!document.body || window.__fzBkMounted) return;
@@ -272,107 +256,87 @@ window.__FAHMZY_LOAD_LOCAL_97__ = async function () {
         f = document.getElementById("bkf"),
         t = document.getElementById("bkt"),
         p = document.getElementById("bkp"),
-        n = pg.length - 1,
+        n = Math.max(0, pg.length - 1),
         s = 0,
         stepTimer = null,
         pollTimer = null,
         maxTimer = null,
-        bootPlayed = false,
         bootAt = Date.now(),
-        readyAt = 0;
+        hiding = false;
+
+    if (root && reduceMotion) root.classList.add("rm");
 
     function set(v, m) {
+      v = Math.max(0, Math.min(100, v));
       if (f) f.style.width = v + "%";
       if (p) p.textContent = Math.round(v) + "%";
       if (t && m) t.textContent = m;
     }
 
-    var renderPct = 90;
-
     function step() {
       if (!bks || !cam) return;
       if (s === 0) {
-        renderPct = 90;
         bks.classList.remove("closed");
-        cam.style.setProperty("--z", ".85");
-        set(14, "Membuka sampul...");
+        cam.style.setProperty("--z", ".88");
+        set(18, "Membuka sampul...");
       } else if (s <= n) {
-        pg[s].classList.add("on");
-        cam.style.setProperty("--z", (.85 + .3 * s / n).toFixed(2));
-        set(Math.min(90, Math.round(14 + (s / n) * 76)), "Membuka halaman " + s + "/" + n);
+        pg[s - 1].classList.add("on");
+        cam.style.setProperty("--z", (0.88 + 0.06 * s / Math.max(1, n)).toFixed(2));
+        set(Math.min(88, Math.round(18 + (s / Math.max(1, n)) * 70)), "Membuka halaman...");
       } else {
-        if (renderPct < 99) renderPct += 1;
-        set(renderPct, "Merender halaman...");
+        set(94, "Menyiapkan katalog...");
       }
       s++;
     }
 
-    function isHomeFullyRendered() {
+    function isHomeReady() {
       var app = document.getElementById("app");
       if (!app) return true;
       if (!app.children.length) return false;
-      if (app.querySelector && app.querySelector(".fz-skel-page")) return false;
-      if (activeFetches > 0 && (app.querySelectorAll("img").length < 2)) return false;
-      var imgs = Array.prototype.slice.call(app.querySelectorAll("img"));
-      var waited = Date.now() - bootAt;
-      var rich = imgs.length >= 3 || (app.textContent || "").trim().length > 300;
-      if (!rich && waited < 10000) return false;
-      if (imgs.length === 0) return true;
-      var checkImgs = imgs.slice(0, 2);
-      for (var i = 0; i < checkImgs.length; i++) {
-        if (!checkImgs[i].complete) return false;
-      }
-      return true;
+      if ((app.textContent || "").trim().length < 40) return false;
+      return (Date.now() - bootAt) > 700;
     }
 
     window.fzHideLoading = function (force) {
-      if (!force && typeof isHomeFullyRendered === "function" && !isHomeFullyRendered()) {
-        if (renderPct < 99) renderPct += 1;
-        set(renderPct, "Menyiapkan katalog komik...");
+      if (!force && !isHomeReady()) {
+        set(96, "Menyiapkan katalog...");
         return;
       }
+      if (hiding) return;
+      hiding = true;
       if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       if (maxTimer) { clearTimeout(maxTimer); maxTimer = null; }
-      if (!root || root.classList.contains("off")) return;
-      set(100, "Selesai!");
+      if (!root) return;
+      set(100, "Siap dibaca");
+      var wait = reduceMotion ? 80 : 280;
       setTimeout(function () {
         if (root) root.classList.add("off");
         setTimeout(function () {
           if (root && root.parentNode) root.parentNode.removeChild(root);
-        }, 450);
-      }, 220);
+        }, reduceMotion ? 80 : 420);
+      }, wait);
     };
 
-    if (!bootPlayed) {
-      bootPlayed = true;
+    if (reduceMotion) {
+      if (bks) bks.classList.remove("closed");
+      set(70, "Memuat katalog...");
+    } else {
       step();
       stepTimer = setInterval(function () {
         if (s <= n + 1) step();
-      }, 210);
-
-      var startedAt = Date.now();
-      pollTimer = setInterval(function () {
-        if ((Date.now() - startedAt) < 1000) return;
-        if (s <= n + 1) return;
-        if (isHomeFullyRendered()) {
-          if (!readyAt) {
-            readyAt = Date.now();
-            set(98, "Hampir selesai...");
-          } else if (Date.now() - readyAt > 300) {
-            window.fzHideLoading(true);
-          }
-        } else {
-          readyAt = 0;
-          if (renderPct < 99) renderPct += 1;
-          set(renderPct, "Merender halaman...");
-        }
-      }, 180);
-
-      maxTimer = setTimeout(function () {
-        window.fzHideLoading(true);
-      }, 25000);
+        else if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
+      }, 720);
     }
+
+    pollTimer = setInterval(function () {
+      if (!reduceMotion && s <= n + 1) return;
+      if (isHomeReady()) window.fzHideLoading(true);
+    }, 180);
+
+    maxTimer = setTimeout(function () {
+      window.fzHideLoading(true);
+    }, reduceMotion ? 4000 : 12000);
   }
 
   if (document.readyState === "loading") {
@@ -560,19 +524,20 @@ function fzRenderFrameOverlay(container, frameObj) {
     ctab: 'chat', croom: '', ltab: 'bm', ptab: 'bm', ntab: 'all',
     dtab: 'detail', setSub: '', faqOpen: -1, faqQ: '',
     auraTab: 'aura', badgeFilter: 'all', lbTab: 'season',
-    rulesOpen: true, comSort: 'new',
+    rulesOpen: false, comSort: 'new',
     avaModalTab: 'frame', draftAva: '', draftFrame: '',
     draftBanner: '', bannerZoom: 1, bannerY: 50,
     prefs: Object.assign({}, defaultPrefs, store.get('fm_prefs', {})),
-    user: store.get('fm_user', null),
+    user: store.get('fm_user', null) || store.get('fz_gh_user', null),
     authMode: 'login', loginIdent: '', loginPass: '',
     regUser: '', regPass: '', regEmail: '', otpSent: false,
-    authMsg: '', authErr: false, showAuth: false,
+    authMsg: '', authErr: false, showAuth: false, authBusy: false,
     obStep: 0, obChoice: 'new', obName: '', obUser: '', obAvatar: '', obGenres: [],
     q: '', search: false, cq: '', order: 'desc', narrow: false, profile: ''
   };
 
   try {
+    if (S.user && !store.get('fm_user', null)) store.set('fm_user', S.user);
     var pend = JSON.parse(localStorage.getItem('fz_gh_otp_pending') || 'null');
     if (!S.user && pend && pend.purpose === 'register' && Date.now() < pend.expiresAt) {
       S.regEmail = pend.email; S.regUser = pend.username;
@@ -580,6 +545,19 @@ function fzRenderFrameOverlay(container, frameObj) {
       S.authMsg = 'Masukkan kode OTP yang sudah dikirim ke ' + pend.email;
     }
   } catch (e) {}
+
+  function persistUser(u) {
+    S.user = u || null;
+    store.set('fm_user', S.user);
+    try {
+      if (S.user) localStorage.setItem('fz_gh_user', JSON.stringify(S.user));
+      else localStorage.removeItem('fz_gh_user');
+    } catch (e) {}
+  }
+
+  function readAuthJson(r) {
+    return r.json().catch(function () { return { ok: false, error: 'Server akun tidak merespons dengan benar.' }; });
+  }
 
   var I = {
     search: '<circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>',
@@ -1810,70 +1788,79 @@ window.fzApply = function (list, f, sort) {
     return h + footerBlock() + '</div>' + bottomNav();
   }
 
+  function turnstileMountHtml() {
+    var key = String(((window.FAHMZY_AUTH_CONFIG || {}).turnstileSiteKey) || '').trim();
+    return key ? '<div id="fzTurnstileMount" class="fz-ts-mount"></div>' : '';
+  }
+
+  function authBusyAttr() {
+    return S.authBusy ? ' disabled' : '';
+  }
+
   function renderAuthBox() {
-    var h = '<div class="auth-box" style="padding:18px;border-radius:18px;background:#12161f;border:1px solid #242d3d">' +
-      '<div style="text-align:center;margin-bottom:14px">' +
-        '<div style="font-family:var(--head);font-size:21px;font-weight:800;color:#fff">Masuk ke FAHMZY</div>' +
-        '<div style="font-size:12.5px;color:#8fa1b8;margin-top:4px">Simpan riwayat baca, bookmark, dan level Aura akunmu</div>' +
+    var busy = !!S.authBusy;
+    var h = '<div class="auth-box">' +
+      '<div class="auth-head">' +
+        '<div class="auth-title">Masuk ke FAHMZY</div>' +
+        '<div class="auth-sub">Simpan riwayat baca, bookmark, dan Aura akunmu.</div>' +
       '</div>';
 
     if (S.authMode === 'forgot') {
-      h += '<div style="color:#f2efe8;font-weight:700;margin-bottom:8px">Lupa password</div>' +
-        '<label class="otp-lbl">Email akun</label>' +
-        '<input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail || S.loginIdent) + '" placeholder="nama@gmail.com">';
+      h += '<div class="auth-mode">Lupa password</div>' +
+        '<label class="otp-lbl" for="regEmail">Email akun</label>' +
+        '<input class="otp-inp" id="regEmail" type="email" autocomplete="email" value="' + esc(S.regEmail || S.loginIdent) + '" placeholder="nama@gmail.com"' + (busy ? ' disabled' : '') + '>';
       if (S.otpSent) {
-        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label>' +
-          '<input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000" value="' + esc(S.otpInput || '') + '">' +
-          '<label class="otp-lbl">Password baru</label>' +
-          '<input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Minimal 6 karakter">' +
-          '<div id="fzTurnstileMount" style="margin:10px 0;min-height:66px;display:flex;justify-content:center"></div>' +
+        h += '<label class="otp-lbl" for="otpCode">Kode OTP 6 digit</label>' +
+          '<input class="otp-inp code" id="otpCode" type="tel" inputmode="numeric" maxlength="6" placeholder="000000" value="' + esc(S.otpInput || '') + '"' + (busy ? ' disabled' : '') + '>' +
+          '<label class="otp-lbl" for="regPass">Password baru</label>' +
+          '<input class="otp-inp" id="regPass" type="password" autocomplete="new-password" value="' + esc(S.regPass) + '" placeholder="Minimal 6 karakter"' + (busy ? ' disabled' : '') + '>' +
+          turnstileMountHtml() +
           '<div class="row2" style="margin-bottom:0">' +
-            '<button class="btn-sketch" data-act="fp-verify">Simpan Password</button>' +
-            '<button class="btn-sketch dark" data-act="fp-send">Kirim Ulang</button>' +
+            '<button class="btn-sketch" data-act="fp-verify"' + authBusyAttr() + '>' + (busy ? 'Menyimpan...' : 'Simpan password') + '</button>' +
+            '<button class="btn-sketch dark" data-act="fp-send"' + authBusyAttr() + '>Kirim ulang</button>' +
           '</div>';
       } else {
-        h += '<div id="fzTurnstileMount" style="margin:10px 0;min-height:66px;display:flex;justify-content:center"></div>' +
-          '<button class="btn-sketch" style="width:100%" data-act="fp-send">Kirim Kode OTP ke Email</button>';
+        h += turnstileMountHtml() +
+          '<button class="btn-sketch" style="width:100%" data-act="fp-send"' + authBusyAttr() + '>' + (busy ? 'Mengirim kode...' : 'Kirim kode OTP') + '</button>';
       }
-      h += '<div style="text-align:center;margin-top:10px"><button type="button" style="background:none;border:0;color:#5ce6d0;font-size:12.5px;cursor:pointer" data-act="amode" data-v="login">Kembali ke Masuk</button></div>';
+      h += '<div class="auth-switch"><button type="button" data-act="amode" data-v="login">Kembali ke masuk</button></div>';
     } else if (S.authMode === 'register' || S.otpSent) {
-      h += '<label class="otp-lbl">Email</label>' +
-        '<input class="otp-inp" id="regEmail" type="email" value="' + esc(S.regEmail || S.loginIdent) + '" placeholder="nama@gmail.com">' +
-        '<label class="otp-lbl">Username</label>' +
-        '<input class="otp-inp" id="regUser" value="' + esc(S.regUser) + '" placeholder="contoh: fahmzy">' +
-        '<label class="otp-lbl">Password</label>' +
-        '<input class="otp-inp" id="regPass" type="password" value="' + esc(S.regPass) + '" placeholder="Minimal 6 karakter">';
+      h += '<label class="otp-lbl" for="regEmail">Email</label>' +
+        '<input class="otp-inp" id="regEmail" type="email" autocomplete="email" value="' + esc(S.regEmail || S.loginIdent) + '" placeholder="nama@gmail.com"' + (busy ? ' disabled' : '') + '>' +
+        '<label class="otp-lbl" for="regUser">Username</label>' +
+        '<input class="otp-inp" id="regUser" autocomplete="username" value="' + esc(S.regUser) + '" placeholder="contoh: fahmzy"' + (busy ? ' disabled' : '') + '>' +
+        '<label class="otp-lbl" for="regPass">Password</label>' +
+        '<input class="otp-inp" id="regPass" type="password" autocomplete="new-password" value="' + esc(S.regPass) + '" placeholder="Minimal 6 karakter"' + (busy ? ' disabled' : '') + '>';
       if (S.otpSent) {
-        h += '<label class="otp-lbl">Kode OTP 6 Digit dari Gmail</label>' +
-          '<input class="otp-inp code" id="otpCode" type="tel" maxlength="6" placeholder="000000">' +
+        h += '<label class="otp-lbl" for="otpCode">Kode OTP 6 digit</label>' +
+          '<input class="otp-inp code" id="otpCode" type="tel" inputmode="numeric" maxlength="6" placeholder="000000" value="' + esc(S.otpInput || '') + '"' + (busy ? ' disabled' : '') + '>' +
           '<div class="row2" style="margin-bottom:0">' +
-            '<button class="btn-sketch" data-act="otp-verify">Verifikasi &amp; Masuk</button>' +
-            '<button class="btn-sketch dark" data-act="otp-send">Kirim Ulang</button>' +
+            '<button class="btn-sketch" data-act="otp-verify"' + authBusyAttr() + '>' + (busy ? 'Memverifikasi...' : 'Verifikasi &amp; masuk') + '</button>' +
+            '<button class="btn-sketch dark" data-act="otp-send"' + authBusyAttr() + '>Kirim ulang</button>' +
           '</div>';
       } else {
-        h += '<div id="fzTurnstileMount" style="margin:10px 0;min-height:66px;display:flex;justify-content:center"></div>' +
-          '<button class="btn-sketch" style="width:100%" data-act="otp-send">Kirim Kode OTP ke Email</button>';
+        h += turnstileMountHtml() +
+          '<button class="btn-sketch" style="width:100%" data-act="otp-send"' + authBusyAttr() + '>' + (busy ? 'Mengirim kode...' : 'Kirim kode OTP') + '</button>';
       }
-      h += '<div style="text-align:center;margin-top:10px"><button type="button" style="background:none;border:0;color:#5ce6d0;font-size:12.5px;cursor:pointer" data-act="amode" data-v="login">Sudah punya akun? Masuk</button></div>';
+      h += '<div class="auth-switch"><button type="button" data-act="amode" data-v="login">Sudah punya akun? Masuk</button></div>';
     } else {
-      h += '<label class="otp-lbl">Email</label>' +
-        '<input class="otp-inp" id="loginIdent" type="email" value="' + esc(S.loginIdent) + '" placeholder="nama@gmail.com">' +
-        '<label class="otp-lbl">Password</label>' +
-        '<input class="otp-inp" id="loginPass" type="password" value="' + esc(S.loginPass) + '" placeholder="Password akun">' +
-        '<div style="text-align:right;margin:2px 0 8px"><button type="button" style="background:none;border:0;color:#5ce6d0;font-size:12.5px;cursor:pointer" data-act="amode" data-v="forgot">Lupa password?</button></div>' +
-        '<button class="btn-sketch" style="width:100%;margin-top:2px" data-act="do-login">Lanjutkan dengan email</button>' +
-        '<div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:#64748b;font-size:11px;font-weight:700;letter-spacing:.8px">' +
-          '<span style="flex:1;height:1px;background:#232b3a"></span><span>ATAU</span><span style="flex:1;height:1px;background:#232b3a"></span>' +
-        '</div>' +
-        '<div id="fzGoogleRealWrap" style="display:flex;flex-direction:column;align-items:center;gap:8px">' +
-          '<button type="button" class="fz-google-btn" id="fzGoogleRealBtn">' +
+      h += '<label class="otp-lbl" for="loginIdent">Email</label>' +
+        '<input class="otp-inp" id="loginIdent" type="email" autocomplete="username" value="' + esc(S.loginIdent) + '" placeholder="nama@gmail.com"' + (busy ? ' disabled' : '') + '>' +
+        '<label class="otp-lbl" for="loginPass">Password</label>' +
+        '<input class="otp-inp" id="loginPass" type="password" autocomplete="current-password" value="' + esc(S.loginPass) + '" placeholder="Password akun"' + (busy ? ' disabled' : '') + '>' +
+        '<div class="auth-forgot"><button type="button" data-act="amode" data-v="forgot">Lupa password?</button></div>';
+      if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '" role="status">' + esc(S.authMsg) + '</div>';
+      h += '<button class="btn-sketch" style="width:100%;margin-top:8px" data-act="do-login"' + authBusyAttr() + '>' + (busy ? 'Memeriksa akun...' : 'Masuk dengan email') + '</button>' +
+        '<div class="auth-or"><span></span><em>atau</em><span></span></div>' +
+        '<div id="fzGoogleRealWrap">' +
+          '<button type="button" class="fz-google-btn" id="fzGoogleRealBtn"' + authBusyAttr() + '>' +
             '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' +
             '<span>Lanjutkan dengan Google</span>' +
           '</button>' +
         '</div>' +
-        '<div style="text-align:center;margin-top:12px"><button type="button" style="background:none;border:0;color:#8fa1b8;font-size:12px;cursor:pointer" data-act="amode" data-v="register">Daftar akun baru dengan OTP Email</button></div>';
+        '<div class="auth-switch"><button type="button" data-act="amode" data-v="register">Belum punya akun? Daftar</button></div>';
     }
-    if (S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '">' + esc(S.authMsg) + '</div>';
+    if (S.authMode !== 'login' && S.authMsg) h += '<div class="otp-msg ' + (S.authErr ? 'err' : '') + '" role="status">' + esc(S.authMsg) + '</div>';
     return h + '</div>';
   }
 
@@ -2651,14 +2638,14 @@ function pageAuraBadge() {
   ];
 
   var FORUM_CATS = [
-    { id: 'f_pengumuman', title: 'Pengumuman', cnt: '4 post', ico: 'mega' },
-    { id: 'f_infokomik', title: 'Info Komik', cnt: '4 post', ico: 'book' },
-    { id: 'f_tanya', title: 'Tanya', cnt: '501 post', ico: 'help' },
-    { id: 'f_teori', title: 'Teori', cnt: '492 post', ico: 'eye' },
-    { id: 'f_rekomendasi', title: 'Rekomendasi', cnt: '2.3k post', ico: 'star' },
-    { id: 'f_offtopic', title: 'Off-topic', cnt: '532 post', ico: 'coffee' },
-    { id: 'f_polling', title: 'Polling', cnt: '128 post', ico: 'poll' },
-    { id: 'f_review', title: 'Review', cnt: '840 post', ico: 'layers' }
+    { id: 'f_pengumuman', title: 'Pengumuman', cnt: 'Buka diskusi', ico: 'mega' },
+    { id: 'f_infokomik', title: 'Info Komik', cnt: 'Buka diskusi', ico: 'book' },
+    { id: 'f_tanya', title: 'Tanya', cnt: 'Buka diskusi', ico: 'help' },
+    { id: 'f_teori', title: 'Teori', cnt: 'Buka diskusi', ico: 'eye' },
+    { id: 'f_rekomendasi', title: 'Rekomendasi', cnt: 'Buka diskusi', ico: 'star' },
+    { id: 'f_offtopic', title: 'Off-topic', cnt: 'Buka diskusi', ico: 'coffee' },
+    { id: 'f_polling', title: 'Polling', cnt: 'Buka diskusi', ico: 'poll' },
+    { id: 'f_review', title: 'Review', cnt: 'Buka diskusi', ico: 'layers' }
   ];
 
   function pageKomunitas() {
@@ -2998,21 +2985,19 @@ function pageAuraBadge() {
 
       if (S.dtab === 'komentar') {
         var ckey = 'fm_s_komentar_' + s.id;
-        var listC = store.get(ckey, [
-          { id: 'c1', u: 'Rayzn', b: 'leg', bl: 'S', t: '6 hari lalu', m: 'Ceritanya padat dan ilustrasi pertarungannya rapi banget.', up: 69 },
-          { id: 'c2', u: 'Sanca', b: 'rare', bl: 'III', t: '1 minggu lalu', m: 'Gas terus updatenya min!', up: 14 }
-        ]);
+        var listC = store.get(ckey, []);
+        if (!Array.isArray(listC)) listC = [];
         var votes = store.get('fm_votes', {});
         h += '<div class="sec"><span class="mute">' + listC.length + ' komentar</span><button class="f-chip" data-act="csort">' + (S.comSort === 'new' ? 'Paling baru' : 'Teratas') + '</button></div>';
-        h += '<div class="rules-box"><button class="rules-hd" data-act="rules-tgl"><span>Rules Komentar FAHMZY</span><span>' + (S.rulesOpen ? 'v' : '>') + '</span></button>' +
-          (S.rulesOpen ? '<ol class="rules-list"><li>Hormati sesama pembaca. Dilarang rasis, SARA, atau provokasi.</li><li>No politik dan konten terlarang dalam foto profil maupun teks.</li><li>Dilarang spoiler ending atau chapter jauh di depan.</li><li>No spam berulang demi menaikkan level Aura.</li></ol><div class="rules-warn">Pelanggaran berat berakibat pembatasan akun permanen.</div>' : '') + '</div>';
+        h += '<div class="rules-box"><button class="rules-hd" data-act="rules-tgl"><span>Aturan komentar</span><span>' + (S.rulesOpen ? 'Tutup' : 'Lihat') + '</span></button>' +
+          (S.rulesOpen ? '<ol class="rules-list"><li>Hormati sesama pembaca. Dilarang rasis, SARA, atau provokasi.</li><li>Jangan kirim konten terlarang.</li><li>Dilarang spoiler ending atau chapter jauh di depan.</li><li>Jangan spam demi menaikkan Aura.</li></ol><div class="rules-warn">Pelanggaran berat bisa membuat akun dibatasi.</div>' : '') + '</div>';
 
-        h += '<div class="room-feed">' + listC.map(function (m) {
+        h += listC.length ? ('<div class="room-feed">' + listC.map(function (m) {
           var voted = !!votes[m.id];
-          return '<div class="msg-card"><div class="msg-top"><span class="msg-user">' + esc(m.u) + '<span class="u-badges"><span class="mbadge ' + (m.b || 'com') + '">' + esc(m.bl || 'E') + '</span></span></span><span class="msg-time">' + esc(m.t) + '</span></div>' +
+          return '<div class="msg-card"><div class="msg-top"><span class="msg-user">' + esc(m.u) + '</span><span class="msg-time">' + esc(m.t) + '</span></div>' +
             '<div class="msg-body">' + esc(m.m) + '</div>' +
-            '<div class="vote-bar"><span class="mute">Balas</span><button class="vote-btn ' + (voted ? 'on' : '') + '" data-act="upvote" data-ckey="' + esc(ckey) + '" data-mid="' + esc(m.id) + '">' + cic('up') + '<span>' + (m.up || 0) + '</span></button></div></div>';
-        }).join('') + '</div>';
+            '<div class="vote-bar"><button class="vote-btn ' + (voted ? 'on' : '') + '" data-act="upvote" data-ckey="' + esc(ckey) + '" data-mid="' + esc(m.id) + '">' + cic('up') + '<span>' + (m.up || 0) + '</span></button></div></div>';
+        }).join('') + '</div>') : '<div class="empty">Belum ada komentar. Jadi yang pertama.</div>';
 
         if (S.user) {
           h += '<form class="chat-form" id="sform" data-skey="' + esc(ckey) + '"><input id="smsg" placeholder="Tulis komentar..." autocomplete="off"><button type="submit" class="btn-sketch">' + cic('send') + '<span>Kirim</span></button></form>';
@@ -3021,19 +3006,15 @@ function pageAuraBadge() {
         }
       } else if (S.dtab === 'review') {
         var rkey = 'fm_s_review_' + s.id;
-        var listR = store.get(rkey, [
-          { u: 'Durri sanchezz', b: 'rare', bl: 'III', score: '10/10', art: '9/10', story: '10/10', t: '10 jam lalu', m: 'Perkembangan karakter utama dari awal sampai chapter terbaru terasa sangat memuaskan.' },
-          { u: 'Rayzn', b: 'leg', bl: 'MAX', score: '9/10', art: '8/10', story: '9/10', t: '6 hari lalu', m: 'Konsep kekuatan dan alur ceritanya solid, wajib masuk daftar baca.' }
-        ]);
-        h += '<div class="sec"><span class="mute">' + listR.length + ' review</span><span class="pill">Ulasan Pembaca</span></div>';
-        h += listR.map(function (rv) {
-          return '<div class="rev-card"><div class="msg-top"><span class="msg-user">' + esc(rv.u) + '<span class="u-badges"><span class="mbadge ' + (rv.b || 'epic') + '">' + esc(rv.bl || 'S') + '</span></span></span><span class="msg-time">' + esc(rv.t) + '</span></div>' +
+        var listR = store.get(rkey, []);
+        if (!Array.isArray(listR)) listR = [];
+        h += '<div class="sec"><span class="mute">' + listR.length + ' review</span><span class="pill">Ulasan pembaca</span></div>';
+        h += listR.length ? listR.map(function (rv) {
+          return '<div class="rev-card"><div class="msg-top"><span class="msg-user">' + esc(rv.u) + '</span><span class="msg-time">' + esc(rv.t) + '</span></div>' +
             '<div class="rev-stars">&#9733;&#9733;&#9733;&#9733;&#9733; <span style="color:var(--ink);font-family:var(--head);font-size:17px">' + esc(rv.score || '9/10') + '</span></div>' +
-            '<div style="font-family:var(--head);font-size:20px;font-weight:700">' + esc(s.title) + '</div>' +
-            '<div style="margin:4px 0"><span class="rev-tag">Review</span></div>' +
             (rv.art ? '<div class="rev-metrics"><span>Art: ' + esc(rv.art) + '</span><span>Story: ' + esc(rv.story) + '</span></div>' : '') +
             '<div class="msg-body">' + esc(rv.m) + '</div></div>';
-        }).join('');
+        }).join('') : '<div class="empty">Belum ada review. Tulis ulasan pertamamu.</div>';
         if (S.user) {
           h += '<form class="prof-card" id="rform" data-rkey="' + esc(rkey) + '"><div class="set-t" style="margin-bottom:8px">Tulis Review Kamu</div>' +
             '<div class="row2"><input class="otp-inp" id="rArt" placeholder="Art (misal: 9/10)" style="margin-bottom:0"><input class="otp-inp" id="rStory" placeholder="Story (misal: 10/10)" style="margin-bottom:0"></div>' +
@@ -3083,7 +3064,7 @@ function pageAuraBadge() {
         window._rd = { s: s, list: list, cur: c.id, older: older && url(older), newer: newer && url(newer) };
         var isNarrow = S.narrow || S.prefs.pageWidth === 'fit';
         return '<div class="rbar"><button class="ib" data-act="back-series" data-v="' + esc(s.id) + '" aria-label="Kembali">' + ic('back') + '</button><div class="tl"><b>' + esc(s.title) + '</b><span>' + esc(c.title) + '</span></div></div>' +
-          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? ((window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, pg.length, false, c) : '') + (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr).map(function(u){ return /pstatic\.net|webtoons\.com/i.test(String(u)) ? (FZ_IMG_PROXY + '/img?url=' + encodeURIComponent(u)) : u; }); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img referrerpolicy="no-referrer" onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="eager" decoding="async" alt="">'; }); })(pg).join('')) : ('<div class="empty" style="margin:20px">Halaman chapter ini belum ada.</div>' + (window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, 0, true, c) : ''))) + '</div>' +
+          '<div class="pages ' + (isNarrow ? 'narrow' : '') + '" id="pages">' + (pg.length ? ((window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, pg.length, false, c) : '') + (function(arr){ var clean = window.__FAHMZY_CLEAN_PAGES__(arr).map(function(u){ return /pstatic\.net|webtoons\.com/i.test(String(u)) ? (FZ_IMG_PROXY + '/img?url=' + encodeURIComponent(u)) : u; }); return clean.map(function (u, idx) { var isEdge = (idx === 0 || idx === clean.length - 1) ? 1 : 0; return '<img referrerpolicy="no-referrer" onload="window.__FAHMZY_IMG_LOAD__&&window.__FAHMZY_IMG_LOAD__(this,' + isEdge + ')" onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(img(u, s, c)) + '" loading="eager" decoding="async" alt="">'; }); })(pg).join('')) : ('<div class="empty" style="margin:20px">Chapter ini belum bisa ditampilkan.</div>' + (window.__fzOfficialNoticeHtml ? window.__fzOfficialNoticeHtml(s, 0, true, c) : ''))) + '</div>' +
           '<div class="tbar"><button data-act="rprev"' + (older ? '' : ' disabled') + '>' + ic('prev') + '<span>Lalu</span></button><button data-act="rlist">' + ic('list') + '<span>Chapter</span></button>' +
           '<button data-act="rauto" class="' + (auto ? 'on' : '') + '" id="autob">' + ic(auto ? 'pause' : 'play') + '<span>Auto</span></button><button data-act="rmode" class="' + (isNarrow ? 'on' : '') + '">' + ic('sliders') + '<span>Mode</span></button>' +
           '<button data-act="rnext"' + (newer ? '' : ' disabled') + '>' + ic('next') + '<span>Lanjut</span></button></div>';
@@ -3350,8 +3331,8 @@ function pageAuraBadge() {
   window.__fzRender = function () { render(); };
   window.__fzNav = function () { return { nav: S.nav, q: S.q }; };
   window.__fzOnChatSent = function () { addAura(5); };
-  window.__fzSetUser = function (u) { S.user = u; store.set('fm_user', u); S.showAuth = false; S.authMsg = ''; render(); };
-  window.__fzAuthError = function (m) { S.authErr = true; S.authMsg = m; render(); };
+  window.__fzSetUser = function (u) { persistUser(u); S.showAuth = false; S.authMsg = ''; S.authBusy = false; render(); };
+  window.__fzAuthError = function (m) { S.authBusy = false; S.authErr = true; S.authMsg = m; render(); };
   function render() {
     var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/', m;
     stopAuto();
@@ -3412,7 +3393,7 @@ function pageAuraBadge() {
     if (act === 'close-sheet') { sheet.hidden = true; return; }
     if (act === 'go-otp' || act === 'show-auth') { S.nav = 'profil'; S.showAuth = true; return location.pathname === '/' ? render() : go('/'); }
     if (act === 'hide-auth') { S.showAuth = false; return render(); }
-    if (act === 'amode') { S.authMode = v; S.authMsg = ''; S.authErr = false; S.otpSent = false; S.regPass = ''; S.loginPass = ''; S.otpInput = ''; return render(); }
+    if (act === 'amode') { if (S.authBusy) return; S.authMode = v; S.authMsg = ''; S.authErr = false; S.otpSent = false; S.regPass = ''; S.loginPass = ''; S.otpInput = ''; return render(); }
 
     if (act === 'fp-send' || act === 'fp-verify') {
       var fe = document.getElementById('regEmail'), fc = document.getElementById('otpCode'), fpw = document.getElementById('regPass');
@@ -3420,19 +3401,23 @@ function pageAuraBadge() {
       if (fc) S.otpInput = fc.value.trim();
       if (fpw) S.regPass = fpw.value;
       var sending = act === 'fp-send';
+      if (S.authBusy) return;
+      if (!S.regEmail) { S.authErr = true; S.authMsg = 'Masukkan email akun dulu.'; return render(); }
+      if (!sending && (!S.otpInput || S.regPass.length < 6)) { S.authErr = true; S.authMsg = 'Isi kode OTP dan password baru minimal 6 karakter.'; return render(); }
       var payload = sending
         ? { purpose: 'reset', email: S.regEmail, cf_turnstile_response: window.__FZ_CF_TOKEN__ || '' }
         : { purpose: 'reset', email: S.regEmail, code: S.otpInput, password: S.regPass };
-      S.authErr = false; S.authMsg = sending ? 'Mengirim OTP...' : 'Menyimpan password...'; render();
+      S.authBusy = true; S.authErr = false; S.authMsg = sending ? 'Mengirim kode OTP...' : 'Menyimpan password...'; render();
       fetch(sending ? '/auth/otp-send' : '/auth/otp-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        .then(function (r) { return r.json(); })
+        .then(readAuthJson)
         .then(function (d) {
-          if (!d || !d.ok) { S.authErr = true; S.authMsg = (d && d.error) || 'Gagal'; return render(); }
+          S.authBusy = false;
+          if (!d || !d.ok) { S.authErr = true; S.authMsg = (d && d.error) || 'Gagal memproses permintaan.'; return render(); }
           S.authErr = false;
-          if (sending) { S.otpSent = true; S.authMsg = d.msg; return render(); }
+          if (sending) { S.otpSent = true; S.authMsg = d.msg || 'Kode OTP terkirim. Cek kotak masuk atau folder spam.'; return render(); }
           S.otpSent = false; S.authMode = 'login'; S.regPass = ''; S.otpInput = ''; S.showAuth = false; S.authMsg = '';
-          S.user = d.user; store.set('fm_user', d.user); render();
-        }).catch(function () { S.authErr = true; S.authMsg = 'Gagal terhubung'; render(); });
+          persistUser(d.user); render();
+        }).catch(function () { S.authBusy = false; S.authErr = true; S.authMsg = 'Tidak bisa terhubung. Cek koneksi internet lalu coba lagi.'; render(); });
       return;
     }
     if (act === 'go-settings') { S.nav = 'settings'; S.setSub = ''; return location.pathname === '/' ? render() : go('/'); }
@@ -3538,51 +3523,65 @@ function pageAuraBadge() {
     }
 
     if (act === 'do-login') {
+      if (S.authBusy) return;
       var idEl = document.getElementById('loginIdent'), pwEl = document.getElementById('loginPass');
       if (idEl) S.loginIdent = idEl.value.trim();
-      if (pwEl) S.loginPass = pwEl.value.trim();
-      S.authErr = false; S.authMsg = 'Memeriksa akun di database...'; render();
+      if (pwEl) S.loginPass = pwEl.value;
+      if (!S.loginIdent || !S.loginPass) { S.authErr = true; S.authMsg = 'Isi email dan password dulu.'; return render(); }
+      S.authBusy = true; S.authErr = false; S.authMsg = 'Memeriksa akun...'; render();
       fetch('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ident: S.loginIdent, password: S.loginPass }) })
-        .then(function (r) { return r.json(); })
+        .then(readAuthJson)
         .then(function (d) {
-          if (d && d.ok && d.user) { S.user = d.user; store.set('fm_user', d.user); S.showAuth = false; S.authMsg = ''; S.obStep = d.user.onboarding_done ? 0 : 1; }
-          else { S.authErr = true; S.authMsg = (d && d.error) || 'Gagal masuk'; }
+          S.authBusy = false;
+          if (d && d.ok && d.user) {
+            persistUser(d.user); S.showAuth = false; S.authMsg = ''; S.loginPass = '';
+            S.obStep = d.user.onboarding_done ? 0 : 1;
+          } else { S.authErr = true; S.authMsg = (d && d.error) || 'Email atau password salah.'; }
           render();
-        }).catch(function () { S.authErr = true; S.authMsg = 'Server tidak merespons'; render(); });
+        }).catch(function () { S.authBusy = false; S.authErr = true; S.authMsg = 'Tidak bisa terhubung. Cek koneksi internet lalu coba lagi.'; render(); });
       return;
     }
 
     if (act === 'otp-send') {
+      if (S.authBusy) return;
       var uEl = document.getElementById('regUser'), pEl = document.getElementById('regPass'), eEl = document.getElementById('regEmail');
       if (uEl) S.regUser = uEl.value.trim();
-      if (pEl) S.regPass = pEl.value.trim();
+      if (pEl) S.regPass = pEl.value;
       if (eEl) S.regEmail = eEl.value.trim();
-      S.authErr = false; S.authMsg = 'Mengirim OTP ke ' + S.regEmail + '...'; render();
+      if (!S.regEmail) { S.authErr = true; S.authMsg = 'Masukkan alamat email dulu.'; return render(); }
+      if (!S.regUser || S.regUser.length < 3) { S.authErr = true; S.authMsg = 'Username minimal 3 karakter.'; return render(); }
+      if (!S.regPass || S.regPass.length < 6) { S.authErr = true; S.authMsg = 'Password minimal 6 karakter.'; return render(); }
+      S.authBusy = true; S.authErr = false; S.authMsg = 'Mengirim kode OTP ke ' + S.regEmail + '...'; render();
       var cfTok = (window.__FZ_CF_TOKEN__ || (document.querySelector('[name="cf-turnstile-response"]') && document.querySelector('[name="cf-turnstile-response"]').value) || '');
       fetch('/auth/otp-send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: S.regUser, password: S.regPass, email: S.regEmail, cf_turnstile_response: cfTok }) })
-        .then(function (r) { return r.json(); })
+        .then(readAuthJson)
         .then(function (d) {
-          if (d && d.ok) { S.otpSent = true; S.authErr = false; S.authMsg = d.msg || 'Kode OTP terkirim ke Gmail!'; }
-          else { S.authErr = true; S.authMsg = (d && d.error) || 'Gagal kirim OTP'; }
+          S.authBusy = false;
+          if (d && d.ok) { S.otpSent = true; S.authErr = false; S.authMsg = d.msg || 'Kode OTP terkirim. Cek kotak masuk atau folder spam.'; }
+          else { S.authErr = true; S.authMsg = (d && d.error) || 'Kode OTP gagal dikirim. Coba lagi.'; }
           render();
-        }).catch(function (err) { console.warn('otp-send error:', err); S.authErr = true; S.authMsg = 'Gagal terhubung ke server: ' + ((err && err.message) || 'koneksi terputus'); render(); });
+        }).catch(function () { S.authBusy = false; S.authErr = true; S.authMsg = 'Tidak bisa terhubung. Cek koneksi internet lalu coba lagi.'; render(); });
       return;
     }
 
     if (act === 'otp-verify') {
+      if (S.authBusy) return;
       var cEl = document.getElementById('otpCode');
       var codeVal = cEl ? cEl.value.trim() : '';
-      S.authErr = false; S.authMsg = 'Memverifikasi OTP & menyimpan ke database...'; render();
-      fetch('/auth/otp-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: S.regEmail, code: codeVal }) })
-        .then(function (r) { return r.json(); })
+      if (cEl) S.otpInput = codeVal;
+      if (!/^\d{6}$/.test(codeVal)) { S.authErr = true; S.authMsg = 'Masukkan 6 digit kode OTP.'; return render(); }
+      S.authBusy = true; S.authErr = false; S.authMsg = 'Memverifikasi kode OTP...'; render();
+      fetch('/auth/otp-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: S.regEmail, code: codeVal, password: S.regPass, username: S.regUser }) })
+        .then(readAuthJson)
         .then(function (d) {
+          S.authBusy = false;
           if (d && d.ok && d.user) {
-            S.user = d.user; store.set('fm_user', d.user);
-            S.otpSent = false; S.showAuth = false; S.authMsg = '';
+            persistUser(d.user);
+            S.otpSent = false; S.showAuth = false; S.authMsg = ''; S.regPass = '';
             S.obStep = 1; S.obName = d.user.name; S.obUser = d.user.username; S.obGenres = d.user.genres || [];
-          } else { S.authErr = true; S.authMsg = (d && d.error) || 'Kode OTP salah'; }
+          } else { S.authErr = true; S.authMsg = (d && d.error) || 'Kode OTP salah. Coba lagi.'; }
           render();
-        }).catch(function () { S.authErr = true; S.authMsg = 'Gagal verifikasi OTP'; render(); });
+        }).catch(function () { S.authBusy = false; S.authErr = true; S.authMsg = 'Verifikasi gagal. Cek koneksi lalu coba lagi.'; render(); });
       return;
     }
 
@@ -3607,7 +3606,7 @@ function pageAuraBadge() {
       return;
     }
     if (act === 'otp-logout') {
-      S.user = null; S.obStep = 0; store.set('fm_user', null);
+      persistUser(null); S.obStep = 0; S.showAuth = false; S.authBusy = false; S.authMsg = '';
       fetch('/auth/logout', { method: 'POST' }).catch(function () {});
       return render();
     }
@@ -6132,7 +6131,7 @@ function pageAuraBadge() {
     } catch (_) {}
 
     if (document.getElementById("pages") && document.getElementById("pages").querySelector(".empty")) {
-      { document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Server sumber (Shinigami) sedang gangguan. Coba lagi beberapa menit lagi." : "Halaman chapter ini belum tersedia (data lokal kosong dan sumber tidak mengembalikan gambar).";
+      { document.getElementById("pages").querySelector(".empty").textContent = window.__fzShiniDown ? "Chapter ini lagi gangguan. Coba lagi beberapa menit lagi." : "Chapter ini belum bisa ditampilkan. Coba lagi nanti, atau buka chapter lain.";
         var _fzPb = document.getElementById('pages');
         if (_fzPb && window.__fzOfficialNoticeHtml && !_fzPb.querySelector('.fz-official-note')) {
           var _fzOff = window.__fzOfficialNoticeHtml(typeof curS !== 'undefined' ? curS : null, 0, true, typeof curC !== 'undefined' ? curC : null);
@@ -6340,10 +6339,14 @@ function pageAuraBadge() {
         if (cid && window.google && window.google.accounts && window.google.accounts.id) {
           window.google.accounts.id.initialize({
             client_id: cid,
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            context: "signin",
+            ux_mode: "popup",
             callback: function (resp) {
               var info = decodeJwtPayload(resp && resp.credential);
               if (!info || !info.email) {
-                window.__fzAuthError("Gagal membaca kredensial Google.");
+                window.__fzAuthError("Login Google gagal dibaca. Coba lagi.");
                 return;
               }
               fetch("/auth/google", {
@@ -6361,22 +6364,34 @@ function pageAuraBadge() {
                 } else {
                   window.__fzAuthError((d && d.error) || "Login Google ditolak.");
                 }
+              }).catch(function () {
+                window.__fzAuthError("Login Google gagal. Cek koneksi lalu coba lagi.");
               });
             }
           });
           if (gWrap) {
-            gWrap.innerHTML = "";
-            window.google.accounts.id.renderButton(gWrap, {
+            gWrap.innerHTML = '<div class="fz-google-stack">' +
+              '<button type="button" class="fz-google-btn" tabindex="-1" aria-hidden="true">' +
+              '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' +
+              '<span>Lanjutkan dengan Google</span></button>' +
+              '<div class="fz-google-hit" id="fzGoogleHit"></div></div>';
+            window.google.accounts.id.renderButton(document.getElementById("fzGoogleHit"), {
               theme: "outline",
               size: "large",
               shape: "pill",
               text: "continue_with",
-              width: 280
+              locale: "id",
+              width: Math.min(320, Math.max(240, (gWrap.clientWidth || 280)))
             });
+          } else {
+            gBtn.onclick = function () {
+              try { window.google.accounts.id.prompt(); }
+              catch (e) { window.__fzAuthError("Pemilih akun Google belum siap. Coba lagi sebentar."); }
+            };
           }
         } else {
           gBtn.onclick = function () {
-            window.__fzAuthError("Isi googleClientId (OAuth Web Client ID dari Google Cloud Console) di FAHMZY_AUTH_CONFIG agar pemilih akun Google aktif.");
+            window.__fzAuthError("Login Google belum siap. Pakai email dulu, atau coba lagi nanti.");
           };
         }
       }
@@ -6441,8 +6456,8 @@ window.__fzOfficialNoticeHtml = function (s, count, isEmpty, c) {
       .replace(/>/g, "&gt;");
     var label = isWt ? "Baca di WEBTOON Resmi" : "Buka Sumber Resmi";
     var note = isEmpty
-      ? "Halaman chapter ini belum tersedia di arsip lokal."
-      : "Chapter ini hanya menyimpan " + count + " gambar di arsip lokal (bisa long-strip utuh atau belum lengkap).";
+      ? "Chapter ini belum bisa ditampilkan."
+      : "Chapter ini baru menampilkan " + count + " halaman.";
     return '<div class="fz-official-note" style="margin:12px auto;padding:12px 14px;max-width:560px;border:1px solid rgba(45,212,191,.35);border-radius:12px;background:rgba(15,23,32,.85);color:#e2e8f0;text-align:center;font-size:13px;line-height:1.45;">'
       + '<div style="margin-bottom:8px;">' + note + '</div>'
       + '<a href="' + safeOff + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;border-radius:999px;background:#14b8a6;color:#062825;font-weight:700;text-decoration:none;">' + label + '</a>'

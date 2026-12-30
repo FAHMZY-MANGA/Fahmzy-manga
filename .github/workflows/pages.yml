@@ -18,6 +18,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Deploy web folder to gh-pages
+        id: deploy
+        continue-on-error: true
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./web
+          force_orphan: true
+      - name: Retry gh-pages deploy if the first push raced
+        if: steps.deploy.outcome == 'failure'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
