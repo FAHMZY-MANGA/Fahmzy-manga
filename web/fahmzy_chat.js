@@ -105,6 +105,7 @@
   }
   function startReply(m) {
     if (!m || !cur) return;
+    if (!cur.user) { toast('Masuk dulu untuk membalas.'); return; }
     cur.draft = ($('fzcInp') || {}).value || cur.draft || '';
     cur.reply = { id: m.id, name: m.display_name || 'Pembaca', snip: replySnip(m) };
     cur.menu = null;
@@ -650,14 +651,15 @@
       var my = e.touches[0].clientY - startY;
       if (Math.abs(my) > Math.abs(mx) && Math.abs(mx) < 12) return;
       dx = Math.min(0, mx);
-      var bub = row.querySelector('.fzc-bub');
-      if (bub) bub.style.transform = 'translateX(' + Math.max(-72, dx) + 'px)';
+      row.style.transform = 'translateX(' + Math.max(-72, dx) + 'px)';
       row.classList.toggle('swiping', dx < -12);
     }, { passive: true });
     document.addEventListener('touchend', function () {
       if (!row) return;
-      var bub = row.querySelector('.fzc-bub');
-      if (bub) { bub.style.transition = 'transform .18s ease'; bub.style.transform = ''; setTimeout(function () { if (bub) bub.style.transition = ''; }, 200); }
+      var moved = row;
+      moved.style.transition = 'transform .18s ease';
+      moved.style.transform = '';
+      setTimeout(function () { moved.style.transition = ''; }, 200);
       var id = row.getAttribute('data-id');
       row.classList.remove('swiping');
       row = null;

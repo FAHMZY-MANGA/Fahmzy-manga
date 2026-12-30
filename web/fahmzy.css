@@ -1837,10 +1837,11 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
 .fzc-rep span{min-width:0;display:flex;flex-direction:column}
 .fzc-rep small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.75}
 .fzc-msg{position:relative}
-.fzc-swipe{position:absolute;right:0;top:50%;transform:translateY(-50%);opacity:0;color:var(--ac);width:22px;height:22px}
+.fzc-swipe{position:absolute;right:-28px;top:50%;transform:translateY(-50%);opacity:0;color:var(--ac);width:22px;height:22px;pointer-events:none}
 .fzc-msg.swiping .fzc-swipe{opacity:1}
 .fzc-swipe svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
-.fzc-bub{transition:transform .18s ease}
+.fzc-msg{transition:transform .18s ease}
+.fzc-av img.fzc-face{z-index:1}
 .fzc-who,.fzc-name{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left}
 .fzc-name{font-weight:700}
 .fzc-tools{display:flex;align-items:center;gap:4px;margin-top:4px}
@@ -1874,7 +1875,7 @@ body:has(.fzc-page) .fz-bottomnav,body:has(.fzc-page) nav.bnav,body:has(.fzc-pag
 .fzc-men{color:var(--ac);font-weight:700}
 .fzc-img img{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-top:5px}
 .fzc-act{display:none}
-.fzc-more{margin-left:2px;width:22px;height:22px;border:0;background:none;color:var(--mute);padding:0;display:grid;place-items:center;flex:0 0 22px}
+.fzc-more{margin-left:2px;width:36px;height:36px;border:0;background:none;color:var(--mute);padding:0;display:grid;place-items:center;flex:0 0 36px;position:relative;z-index:3}
 .fzc-more svg{width:16px;height:16px}
 .fzc-msgmenu{position:fixed;inset:0;z-index:92;background:rgba(6,8,12,.62);display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .fzc-msgmenu-card{width:min(440px,100%);background:var(--card);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:4px}
