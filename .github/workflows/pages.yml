@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Generate route pages and sitemap
+        run: python3 tools/generate_seo_pages.py
       - name: Deploy web folder to gh-pages
         id: deploy
         continue-on-error: true

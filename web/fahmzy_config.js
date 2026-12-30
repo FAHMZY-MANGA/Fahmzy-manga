@@ -1,4 +1,8 @@
 /* Konfigurasi autentikasi & cloud database FAHMZY MANGA */
+/* Satu tempat untuk kode Google Search Console. Tempel nilainya di googleSiteVerification. */
+window.FAHMZY_SEO = {
+  googleSiteVerification: ""
+};
 window.FAHMZY_AUTH_CONFIG = {
   adminEmail: "fahmiakbar097@gmail.com",
   turnstileSiteKey: "",
