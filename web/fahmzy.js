@@ -3345,6 +3345,9 @@ function pageAuraBadge() {
   window.__fzAuthError = function (m) { S.authBusy = false; S.authErr = true; S.authMsg = m; render(); };
   function render() {
     var p = (location.pathname || '/').replace(/^\/Fahmzy-manga(?=\/|$)/i, '') || '/', m;
+    // Direct visits and reloads of /pustaka restore the path after the GitHub Pages 404 fallback.
+    // Nav state starts at home, so the path has to select the Pustaka tab before the page is chosen.
+    if (p === '/pustaka' || p === '/pustaka/') S.nav = 'pustaka';
     stopAuto();
     var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
     var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } sheet.hidden = true; updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} };
@@ -4662,7 +4665,9 @@ function pageAuraBadge() {
     } catch (e) {}
 
     var path = (location.pathname || '/').replace(/\/Fahmzy-manga/i, '') || '/';
-    if (path !== '/' && path !== '' && path !== '/index.html') return false;
+    // /pustaka is a real route, but a home render can still be on screen for a moment.
+    // Series and chapter paths stay excluded so their grids are not turned into home shelves.
+    if (path !== '/' && path !== '' && path !== '/index.html' && path !== '/pustaka' && path !== '/pustaka/') return false;
 
     var root = document.getElementById('app');
     if (!root) return false;
