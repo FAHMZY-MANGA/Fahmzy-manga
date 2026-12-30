@@ -2770,7 +2770,8 @@ function pageAuraBadge() {
           '<input type="file" id="bnPick" accept="image/jpeg,image/png,image/webp" hidden>' +
 
           akunField('name', 'Nama', S.user.name, 'Nama ini yang tampil di profil kamu.') +
-          akunField('user', 'Username', '@' + (S.user.username || ''), 'Huruf, angka, dan garis bawah. 3 sampai 18 karakter.');
+          akunField('user', 'Username', '@' + (S.user.username || ''), 'Huruf, angka, dan garis bawah. 3 sampai 18 karakter.') +
+          bioField();
         if (S.acctMsg) h += '<div class="fz-fr-note">' + esc(S.acctMsg) + '</div>';
       }
     } else if (sub === 'baca') {
@@ -2859,13 +2860,13 @@ function pageAuraBadge() {
       var ava = curAvatarUrl(), fr = curFrameCls();
       var aura = userAura();
       var pct = Math.min(100, Math.round((aura / 500) * 100));
-      h += '<div class="prof-card">' +
-        (S.user.banner ? '<div class="prof-banner"><img onerror="window.__FAHMZY_IMG_ERR__&&window.__FAHMZY_IMG_ERR__(this)" src="' + esc(S.user.banner) + '" style="transform:scale(' + (S.user.bannerZoom || 1) + ');object-position:50% ' + (S.user.bannerY != null ? S.user.bannerY : 50) + '%" alt=""></div>' : '') +
-        '<div class="prof-hero" style="overflow:visible"><div data-act="open-avam" data-v="frame" style="cursor:pointer;overflow:visible;display:inline-flex;align-items:center;justify-content:center;padding:4px">' + renderAvaWithFrame(ava, fr, 60) + '</div>' +
+      h += '<div class="prof-card prof-card-user">' +
+        '<div class="prof-banner">' + (S.user.banner ? '<img src="' + esc(S.user.banner) + '" style="object-position:50% ' + (S.user.bannerY != null ? S.user.bannerY : 50) + '%" alt="">' : '') + '</div>' +
+        '<div class="prof-hero"><div class="prof-ava-hit" data-act="open-avam" data-v="frame">' + renderAvaWithFrame(ava, fr, 60) + '</div>' +
         '<div style="min-width:0;flex:1"><div class="prof-name">' + esc(S.user.name) + userMiniBadges() + '</div>' +
         '<div class="prof-handle">@' + esc(S.user.username) + '</div>' +
         '<div class="prof-join">' + esc(S.user.email) + ' &bull; Terverifikasi OTP</div>' +
-        '<div class="fz-bio-form"><input id="fzBioInp" maxlength="180" placeholder="Bio singkat" value="' + esc((function () { try { return localStorage.getItem('fz_bio') || S.user.bio || ''; } catch (e) { return ''; } })()) + '"><button type="button" data-act="save-bio">Simpan bio</button></div></div></div>' +
+        (curBio() ? '<div class="fz-bio-read">' + esc(curBio()) + '</div>' : '') + '</div></div>' +
         '<div class="row2" style="margin-bottom:0">' +
         '<button class="btn-sketch dark" data-act="open-avam" data-v="frame">Ubah Avatar &amp; Bingkai</button>' +
         '<button class="btn-sketch dark" data-act="go-settings">Pengaturan</button></div>' +
@@ -2875,8 +2876,6 @@ function pageAuraBadge() {
         '<div class="s4-box"><b>' + bm.length + '</b><span>Bookmark</span></div>' +
         '<div class="s4-box"><b>0</b><span>Review</span></div>' +
         '<div class="s4-box"><b>0</b><span>Komentar</span></div></div>';
-
-      h += '<button type="button" class="fz-akun-card" data-act="acct-chat" style="width:100%;text-align:left"><div><div class="set-t">Teman di Komunitas</div><div class="set-s">Kode teman, permintaan, dan chat pribadi ada di tab Komunitas.</div></div><span class="fz-akun-btn">Buka</span></button>';
 
       h += '<div class="aura-box" data-act="go-badge" style="cursor:pointer"><div class="aura-top"><b style="font-family:var(--head);font-size:21px;color:var(--ac)">' + aura + ' Aura</b><span class="mute">Lihat 41 Badge &rsaquo;</span></div>' +
         '<div class="aura-bar"><div class="aura-fill" style="width:' + pct + '%"></div></div>' +
@@ -3307,6 +3306,57 @@ function pageAuraBadge() {
     if (glow && activeImg && activeImg.src) glow.style.backgroundImage = 'url("' + activeImg.src + '")';
     var dots = document.querySelectorAll('#stageDots .st-dot');
     for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('on', j === c);
+  }
+
+  function curBio() {
+    try { return String(localStorage.getItem('fz_bio') || (S.user && S.user.bio) || '').slice(0, 180); } catch (e) { return String((S.user && S.user.bio) || '').slice(0, 180); }
+  }
+
+  function bioField() {
+    var bio = curBio();
+    if (S.acctEdit === 'bio') {
+      return '<div class="fz-akun-card fz-akun-edit"><div class="set-t">Bio</div>' +
+        '<textarea class="otp-inp fz-bio-inp" id="setBio" maxlength="180" rows="3" placeholder="Bio singkat">' + esc(bio) + '</textarea>' +
+        '<div class="fz-bio-count" id="fzBioCount">' + bio.length + '/180</div>' +
+        '<div class="fz-akun-edit-acts"><button type="button" class="btn-sketch" data-act="save-bio">Simpan</button>' +
+        '<button type="button" class="btn" data-act="cancel-akun-field">Batal</button></div></div>';
+    }
+    return '<div class="fz-akun-card"><div><div class="set-t">Bio</div><div class="set-s">' + esc(bio || 'Belum ada bio.') + '</div></div>' +
+      '<button type="button" class="fz-akun-btn" data-act="edit-akun-field" data-v="bio">Ubah</button></div>';
+  }
+
+  async function saveBioProfile(bio) {
+    bio = String(bio || '').slice(0, 180);
+    try { localStorage.setItem('fz_bio', bio); } catch (e) {}
+    if (S.user) {
+      S.user.bio = bio;
+      store.set('fm_user', S.user);
+    }
+    try {
+      var cfg = window.FAHMZY_AUTH_CONFIG || {};
+      var sb = cfg.supabase || {};
+      var base = String(sb.url || '').replace(/\/+$/, '');
+      var key = sb.anonKey || '';
+      var mine = window.FZCrypto && window.FZCrypto.deriveUserKey && S.user ? await window.FZCrypto.deriveUserKey(S.user) : '';
+      if (!base || !key || !mine) return;
+      var f = window.__FZ_RAW_FETCH__ || window.fetch;
+      var headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+      var patch = await f(base + '/rest/v1/fahmzy_profiles?user_key=eq.' + encodeURIComponent(mine), {
+        method: 'PATCH', headers: headers, body: JSON.stringify({ bio: bio, updated_at: new Date().toISOString() })
+      });
+      if (patch && patch.ok) return;
+      await f(base + '/rest/v1/fahmzy_profiles?on_conflict=user_key', {
+        method: 'POST',
+        headers: Object.assign({}, headers, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify({
+          user_key: mine,
+          display_name: String((S.user && (S.user.name || S.user.username)) || 'Pembaca').slice(0, 40),
+          username: String((S.user && (S.user.username || S.user.name)) || 'pembaca').slice(0, 30),
+          bio: bio,
+          updated_at: new Date().toISOString()
+        })
+      });
+    } catch (e) {}
   }
 
   function akunField(kind, label, value, hint) {
@@ -3973,8 +4023,11 @@ function pageAuraBadge() {
 
     if (act === 'ctab') { S.ctab = v; S.croom = ''; return render(); }
     if (act === 'save-bio') {
-      var bioInp = document.getElementById('fzBioInp');
-      try { localStorage.setItem('fz_bio', String((bioInp && bioInp.value) || '').slice(0, 180)); } catch (e) {}
+      var bioInp = document.getElementById('setBio');
+      var nextBio = String((bioInp && bioInp.value) || '').slice(0, 180);
+      S.acctEdit = '';
+      S.acctMsg = 'Bio tersimpan.';
+      saveBioProfile(nextBio);
       return render();
     }
     if (act === 'croom') { S.croom = v; return render(); }
@@ -4081,6 +4134,11 @@ function pageAuraBadge() {
     if (e.target.id === 'q') { S.q = e.target.value; fzSmartKeepInputRender('q'); return; }
     if (e.target.id === 'cq') { S.cq = e.target.value; fzSmartKeepInputRender('cq'); return; }
     if (e.target.id === 'faqQ') { S.faqQ = e.target.value; fzSmartKeepInputRender('faqQ'); return; }
+    if (e.target.id === 'setBio') {
+      var bioCount = document.getElementById('fzBioCount');
+      if (bioCount) bioCount.textContent = String(e.target.value || '').length + '/180';
+      return;
+    }
     if (e.target.id === 'loginIdent') S.loginIdent = e.target.value;
     if (e.target.id === 'loginPass') S.loginPass = e.target.value;
     if (e.target.id === 'regUser') S.regUser = e.target.value;
