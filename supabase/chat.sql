@@ -87,6 +87,7 @@ end $$;
 drop trigger if exists fahmzy_chat_guard_t on public.fahmzy_chat_messages;
 create trigger fahmzy_chat_guard_t before insert on public.fahmzy_chat_messages
   for each row execute function public.fahmzy_chat_guard();
+revoke all on function public.fahmzy_chat_guard() from public, anon, authenticated;
 
 -- ---------- Fungsi admin
 create or replace function public.fahmzy_admin_set(p_email text, p_pass text) returns void
@@ -100,7 +101,7 @@ begin
   -- email admin tidak boleh dipakai sebagai akun biasa
   if to_regclass('public.fahmzy_users') is not null then
     execute format('delete from public.fahmzy_users where lower(email) = %L', lower(p_email));
-    execute 'create or replace function public.fahmzy_block_admin_email() returns trigger language plpgsql security definer as $f$
+    execute 'create or replace function public.fahmzy_block_admin_email() returns trigger language plpgsql security definer set search_path = public as $f$
       begin
         if exists (select 1 from public.fahmzy_admin a where a.email = lower(new.email)) then
           raise exception ''Email ini khusus admin.'';
@@ -177,9 +178,9 @@ revoke all on function public.fahmzy_admin_check(text) from public;
 revoke all on function public.fahmzy_admin_logout(text) from public;
 revoke all on function public.fahmzy_admin_post(text, text, text, text, bigint, text, text) from public;
 revoke all on function public.fahmzy_admin_delete(text, bigint) from public;
-grant execute on function public.fahmzy_admin_login(text, text) to anon, authenticated;
+revoke all on function public.fahmzy_admin_login(text, text) from anon, authenticated;
 grant execute on function public.fahmzy_admin_check(text) to anon, authenticated;
-grant execute on function public.fahmzy_admin_logout(text) to anon, authenticated;
+revoke all on function public.fahmzy_admin_logout(text) from anon, authenticated;
 grant execute on function public.fahmzy_admin_post(text, text, text, text, bigint, text, text) to anon, authenticated;
 grant execute on function public.fahmzy_admin_delete(text, bigint) to anon, authenticated;
 

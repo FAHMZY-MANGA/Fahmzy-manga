@@ -6,6 +6,7 @@ create or replace function public.fahmzy_judol_hit(p_text text)
 returns boolean
 language plpgsql
 immutable
+set search_path = public
 as $$
 declare
   t text;
