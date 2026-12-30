@@ -2831,11 +2831,7 @@ function pageAuraBadge() {
     }
 
     if (S.ctab === 'forum') {
-      h += '<div class="sec"><span class="pill">Forum</span><span class="mute">' + FORUM_CATS.length + ' kategori</span></div>';
-      h += '<div class="forum-grid">' + FORUM_CATS.map(function (fc) {
-        return '<button class="f-card" data-act="croom" data-v="' + esc(fc.id) + '"><div class="f-art">' + cic(fc.ico) + '</div>' +
-          '<div><div class="f-title">' + esc(fc.title) + '</div><div class="f-cnt">' + esc(fc.cnt) + '</div></div></button>';
-      }).join('') + '</div>';
+      h += '<div id="fzForumMount"></div>';
       return h + '</div>' + bottomNav();
     }
 
@@ -3904,7 +3900,7 @@ function pageAuraBadge() {
     stopAuto();
     var key = p + '|' + S.nav, same = key === lastViewKey; lastViewKey = key;
     var keepSheet = !!(same && sheet && !sheet.hidden);
-    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } if (!keepSheet) closeSheet(); updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} syncSearchOverlay(); if (p.indexOf('/chapter/') === 0 && window.FZAccess) { var cm = p.match(/^\/chapter\/([^/]+)\/([^/]+)/); if (cm) window.FZAccess.chapter(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])).then(function (r) { if (r && r.throttled) { var box = document.getElementById('pages'); if (box) box.innerHTML = '<div class="empty" style="margin:20px">Terlalu banyak chapter dibuka. Tunggu beberapa menit lalu coba lagi.</div>'; } }).catch(function () {}); } if (p === '/admin-akses' || p === '/admin-akses/') loadAdminLogs(); };
+    var done = function (html) { var y = window.scrollY; app.classList.toggle('fz-still', same); app.innerHTML = html; if (!same) { app.classList.remove('fz-route'); void app.offsetWidth; app.classList.add('fz-route'); } if (!keepSheet) closeSheet(); updateStagePhysics(0, false); if (window.FZChat) { try { window.FZChat.sync({ nav: S.nav, room: S.croom, user: S.user }); } catch (e) {} } if (window.FZFriends) { try { window.FZFriends.mount(); } catch (e) {} } if (window.FZForum) { try { window.FZForum.sync(); } catch (e) {} } if (p.indexOf('/chapter/') !== 0) window.scrollTo(0, same ? y : 0); try { if (typeof syncHomeSections === 'function') syncHomeSections(); if (typeof window.fzRenderHomeSections === 'function') window.fzRenderHomeSections(); } catch (e) {} syncSearchOverlay(); if (p.indexOf('/chapter/') === 0 && window.FZAccess) { var cm = p.match(/^\/chapter\/([^/]+)\/([^/]+)/); if (cm) window.FZAccess.chapter(decodeURIComponent(cm[1]), decodeURIComponent(cm[2])).then(function (r) { if (r && r.throttled) { var box = document.getElementById('pages'); if (box) box.innerHTML = '<div class="empty" style="margin:20px">Terlalu banyak chapter dibuka. Tunggu beberapa menit lalu coba lagi.</div>'; } }).catch(function () {}); } if (p === '/admin-akses' || p === '/admin-akses/') loadAdminLogs(); };
     load().then(function () {
       if ((m = p.match(/^\/chapter\/([^/]+)\/([^/]+)/))) return pageChapter(decodeURIComponent(m[1]), decodeURIComponent(m[2])).then(done);
       if ((m = p.match(/^\/series\/([^/]+)/))) return pageSeries(decodeURIComponent(m[1])).then(done);
