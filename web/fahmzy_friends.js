@@ -90,6 +90,7 @@
     } else {
       h += '<div class="fz-fr-note">Daftar bacaan hanya bisa dilihat oleh teman.</div>';
     }
+      h += '<button type="button" class="fz-fr-chat" data-fzf="share" data-user="' + esc(p.username || '') + '" data-name="' + esc(p.display_name || p.name || 'Teman') + '">Bagikan</button>';
     h += '<button type="button" class="fz-fr-chat" data-fzf="chat" data-key="' + esc(p.user_key || '') + '" data-name="' + esc(p.display_name || p.name || 'Teman') + '">Chat</button></div>';
     box.innerHTML = h;
     document.body.appendChild(box);
@@ -126,7 +127,7 @@
     }
     h += '<div class="fz-fr-lbl">Chat pribadi</div>';
     h += state.friends.length ? state.friends.map(function (f) {
-      return '<div class="fz-fr-row"><button type="button" class="fz-fr-who" data-fzf="profile" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">' + esc(f.name) + '</button><button type="button" data-fzf="chat" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">Chat</button></div>';
+      return '<div class="fz-fr-row"><button type="button" class="fz-fr-who" data-fzf="profile" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">' + esc(f.name) + '</button><span class="fz-fr-acts"><button type="button" data-fzf="share" data-user="' + esc(f.username || '') + '" data-name="' + esc(f.name) + '">Bagikan</button><button type="button" data-fzf="chat" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">Chat</button></span></div>';
     }).join('') : '<div class="fz-fr-note">Belum ada teman. Kirim permintaan dengan kode teman mereka.</div>';
     box.innerHTML = h;
   }
@@ -191,9 +192,18 @@
         if (r.status === 'pending' && r.to_key === me) state.incoming.push(r);
         else if (r.status === 'pending' && r.from_key === me) state.outgoing.push(r);
         else if (r.status === 'accepted') {
-          state.friends.push({ key: r.from_key === me ? r.to_key : r.from_key, name: r.from_key === me ? r.to_name : r.from_name });
+          state.friends.push({ key: r.from_key === me ? r.to_key : r.from_key, name: r.from_key === me ? r.to_name : r.from_name, username: '' });
         }
       });
+      if (state.friends.length) {
+        try {
+          var keys = state.friends.map(function (f) { return '"' + String(f.key).replace(/"/g, '') + '"'; }).join(',');
+          var profs = await rest('fahmzy_public_profiles?user_key=in.(' + keys + ')&select=user_key,username');
+          (profs || []).forEach(function (p) {
+            state.friends.forEach(function (f) { if (f.key === p.user_key) f.username = p.username || ''; });
+          });
+        } catch (e2) {}
+      }
       state.loading = false;
     } catch (e) {
       state.loading = false;
@@ -283,9 +293,15 @@
       else { state.notice = code; paint(); }
     }
     else if (a === 'share') {
-      var shareCode = state.myCode || '';
-      if (navigator.share) navigator.share({ title: 'Kode teman FAHMZY', text: shareCode }).catch(function () {});
-      else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareCode).then(function () { state.notice = 'Kode teman disalin.'; paint(); });
+      var shareUser = b.getAttribute('data-user') || '';
+      if (!shareUser && state.profile) shareUser = state.profile.username || '';
+      if (!shareUser && user()) shareUser = user().username || '';
+      if (window.FZShare) window.FZShare.open({ username: shareUser, name: b.getAttribute('data-name') || '' });
+      else {
+        var shareCode = state.myCode || '';
+        if (navigator.share) navigator.share({ title: 'Kode teman FAHMZY', text: shareCode }).catch(function () {});
+        else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareCode).then(function () { state.notice = 'Kode teman disalin.'; paint(); });
+      }
     }
     else if (a === 'reload') refresh();
     else if (a === 'accept') setStatus(b.getAttribute('data-id'), 'accepted');
