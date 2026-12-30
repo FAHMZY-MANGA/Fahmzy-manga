@@ -8,11 +8,15 @@
   var BASE = String(SB.url || '').replace(/\/+$/, '');
   var KEY = SB.anonKey || '';
   var READONLY = { pengumuman: 1, 'info-komik': 1, rules: 1, bantuan: 1 };
-  var COLS = 'id,user_key,owner_id,username,display_name,avatar,body,image_url,reply_to,reply_name,reply_snip,is_admin,created_at';
+  var COLS = 'id,user_key,owner_id,username,display_name,avatar,body,image_url,reply_to,reply_name,reply_snip,is_admin,spoiler,comic_id,comic_title,comic_cover,comic_chapter,created_at';
   var profiles = {};
   var ICO = {
     image: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M21 16l-5.2-5.2a1.5 1.5 0 0 0-2.1 0L7 17"/></svg>',
     send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
+    at: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.2 6.9"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6A2 2 0 0 0 12 14a2 2 0 0 0 1.4-.6"/><path d="M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.3-2.3 3.5"/><path d="M6.1 6.1C4.2 7.5 2.9 9.4 2.5 12c1 2.5 4.5 7 9.5 7 1.4 0 2.7-.3 3.9-.9"/></svg>',
+    book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5V21"/></svg>',
+    reply: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5v4"/><path d="M5 11c2.2-4 6-6 11-6 0 7-3.5 11-11 12"/></svg>',
     lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
   };
 
@@ -83,7 +87,31 @@
   }
   function isStickerOnly(b) { return /^(\p{Extended_Pictographic}️?){1,3}$/u.test(String(b || '').trim()); }
   function plain(b) { return window.FZSanitize && window.FZSanitize.text ? window.FZSanitize.text(b) : String(b || ''); }
-  function fmtBody(b) { return esc(plain(b)).replace(/\n/g, '<br>'); }
+  function fmtBody(b) {
+    return esc(plain(b)).replace(/\n/g, '<br>').replace(/@([A-Za-z0-9_]{3,18})/g, '<button type="button" class="fzc-men" data-fzc="mention" data-user="$1">@$1</button>');
+  }
+  function comicCard(m, removable) {
+    if (!m || !m.comic_id) return '';
+    var cover = m.comic_cover && /^https:\/\//.test(m.comic_cover) ? '<img src="' + esc(m.comic_cover) + '" alt="">' : '<span></span>';
+    var inner = cover + '<span><b>' + esc(m.comic_title || 'Komik') + '</b><small>' + esc(m.comic_chapter ? ('Chapter ' + m.comic_chapter) : 'Buka seri') + '</small></span>';
+    if (removable) return '<div class="fzc-comic">' + inner + '<button type="button" data-fzc="drop-comic" aria-label="Hapus komik">&times;</button></div>';
+    return '<a class="fzc-comic" href="/series/' + encodeURIComponent(m.comic_id) + '" data-go="/series/' + encodeURIComponent(m.comic_id) + '">' + inner + '</a>';
+  }
+  function catalog() {
+    var list = window.ALL_SERIES || window.__FAHMZY_CATALOG_ITEMS || window.comicsData || [];
+    return Array.isArray(list) ? list : [];
+  }
+  function comicFrom(s) {
+    if (!s) return null;
+    var id = String(s.id || s.manga_id || s.folder || '');
+    if (!id) return null;
+    return {
+      comic_id: id.slice(0, 80),
+      comic_title: String(s.title || s.folder || 'Komik').slice(0, 120),
+      comic_cover: /^https:\/\//.test(String(s.cover || '')) ? String(s.cover).slice(0, 400) : null,
+      comic_chapter: String(s.latest_chapter || s.total_chapters || '').slice(0, 40)
+    };
+  }
   function frameImage(frameId) {
     if (!frameId || frameId === 'fr-none' || frameId === 'none') return '';
     var list = window.FZ_FRAMES || [];
@@ -131,12 +159,19 @@
     var safeId = esc(m.id);
     var safeImg = (window.FZCrypto && window.FZCrypto.safeImageUrl) ? window.FZCrypto.safeImageUrl(m.image_url, BASE) : (m.image_url && /^https:\/\//.test(m.image_url) ? m.image_url : null);
     var lockTag = m._enc ? ' <span class="fzc-lock" title="' + (m._locked ? 'Pesan terkunci' : 'Pesan terenkripsi') + '">' + ICO.lock + '</span>' : '';
-    var h = '<div class="fzc-msg' + (mine ? ' mine' : '') + (m.is_admin ? ' isadm' : '') + (m._tmp ? ' tmp' : '') + '" data-id="' + safeId + '">' + avatarHtml(m) + '<div class="fzc-bub">';
-    h += '<div class="fzc-top"><b class="fzc-name">' + esc(m.display_name) + '</b>' +
+    var h = '<div class="fzc-msg' + (mine ? ' mine' : '') + (m.is_admin ? ' isadm' : '') + (m._tmp ? ' tmp' : '') + '" data-id="' + safeId + '"><span class="fzc-swipe" aria-hidden="true">' + ICO.reply + '</span><button type="button" class="fzc-who" data-fzc="who" data-id="' + safeId + '">' + avatarHtml(m) + '</button><div class="fzc-bub">';
+    h += '<div class="fzc-top"><button type="button" class="fzc-name" data-fzc="who" data-id="' + safeId + '">' + esc(m.display_name) + '</button>' +
       (m.is_admin ? '<span class="fzc-adm">ADMIN</span>' : '') +
       '<span class="fzc-time">' + esc(timeStr(m.created_at)) + lockTag + '</span></div>';
-    if (m.reply_to) h += '<div class="fzc-rep"><b>' + esc(m.reply_name || '') + '</b> ' + esc(m.reply_snip || '') + '</div>';
-    if (m.body) h += '<div class="fzc-body' + (isStickerOnly(m.body) ? ' stk' : '') + '">' + fmtBody(m.body) + '</div>';
+    if (m.reply_to) {
+      var orig = (cache[cur && cur.room] || []).find(function (x) { return String(x.id) === String(m.reply_to); });
+      h += '<button type="button" class="fzc-rep" data-fzc="jump" data-id="' + esc(m.reply_to) + '">' +
+        (orig ? avatarHtml(orig) : '<span class="fzc-av">' + esc(String(m.reply_name || '?').charAt(0).toUpperCase()) + '</span>') +
+        '<span><b>' + esc(m.reply_name || '') + '</b><small>' + esc(m.reply_snip || '') + '</small></span></button>';
+    }
+    if (m.body && m.spoiler && !m._open) h += '<button type="button" class="fzc-spoiler" data-fzc="reveal" data-id="' + safeId + '">Spoiler. Ketuk untuk melihat.</button>';
+    else if (m.body) h += '<div class="fzc-body' + (isStickerOnly(m.body) ? ' stk' : '') + '">' + fmtBody(m.body) + '</div>';
+    h += comicCard(m, false);
     if (safeImg) h += '<a class="fzc-img" href="' + esc(safeImg) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(safeImg) + '" alt="gambar" loading="lazy" referrerpolicy="no-referrer"></a>';
     h += '<div class="fzc-act">';
     if (!m._tmp) h += '<button type="button" data-fzc="reply" data-id="' + safeId + '">Balas</button>';
@@ -148,7 +183,7 @@
     var feed = $('fzcFeed');
     if (!feed || !cur) return;
     var list = cache[cur.room] || [];
-    var sig = list.map(function (m) { return m.id; }).join(',') + '|' + (cur.error || '') + '|' + (cur.deviceNote || '') + '|' + (cur.me ? cur.me.key : '') + '|' + cur.adm + '|' + (cur.loaded ? '1' : '0');
+    var sig = list.map(function (m) { return m.id + (m._open ? 'o' : ''); }).join(',') + '|' + (cur.error || '') + '|' + (cur.deviceNote || '') + '|' + (cur.me ? cur.me.key : '') + '|' + cur.adm + '|' + (cur.loaded ? '1' : '0');
     if (!force && sig === cur.sig) return;
     cur.sig = sig;
     var nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 140;
@@ -178,15 +213,102 @@
     var h = '';
     if (cur.reply) h += '<div class="fzc-replybar"><span><b>Membalas ' + esc(cur.reply.name) + '</b> ' + esc(cur.reply.snip) + '</span><button type="button" data-fzc="cancel-reply" aria-label="Batal">&times;</button></div>';
     if (cur.image) h += '<div class="fzc-prev"><img src="' + esc(cur.image.url) + '" alt=""><button type="button" data-fzc="drop-img" aria-label="Hapus gambar">&times;</button></div>';
+    if (cur.comic) h += comicCard(cur.comic, true);
+    if (cur.panel === 'mention') h += '<div class="fzc-sheet" id="fzcMention"><div class="fzc-sheet-h">SEBUT PENGGUNA</div><div id="fzcMentionList">Memuat...</div></div>';
+    if (cur.panel === 'book') h += bookSheetHtml();
+    if (cur.panel === 'image') h += '<div class="fzc-sheet half"><div class="fzc-sheet-h">KIRIM GAMBAR</div><button type="button" class="fzc-sheet-btn" data-fzc="pick-file">Pilih foto</button></div>';
     h += '<form class="fzc-form" id="fzcForm" autocomplete="off">' +
-      '<button type="button" class="fzc-ib" data-fzc="pick" aria-label="Kirim gambar">' + ICO.image + '</button>' +
-      '<input id="fzcInp" maxlength="1000" placeholder="Tulis pesan..." enterkeyhint="send">' +
+      '<input id="fzcInp" maxlength="1000" placeholder="' + (cur.spoiler ? 'Pesan spoiler...' : 'Tulis pesan...') + '" enterkeyhint="send">' +
       '<input type="file" id="fzcFile" accept="image/*" hidden>' +
       '<button type="submit" class="fzc-send" aria-label="Kirim"' + (cur.busy ? ' disabled' : '') + '>' + ICO.send + '</button></form>';
+    h += '<div class="fzc-tools">' +
+      '<button type="button" class="fzc-ib" data-fzc="pick" aria-label="Kirim gambar">' + ICO.image + '</button>' +
+      '<button type="button" class="fzc-ib" data-fzc="mention-open" aria-label="Sebut pengguna">' + ICO.at + '</button>' +
+      '<button type="button" class="fzc-ib' + (cur.spoiler ? ' on' : '') + '" data-fzc="spoiler" aria-label="Spoiler" aria-pressed="' + (cur.spoiler ? 'true' : 'false') + '">' + ICO.eye + '</button>' +
+      '<button type="button" class="fzc-book" data-fzc="book">BOOK</button></div>';
     box.innerHTML = h;
     var inp = $('fzcInp');
     if (inp) inp.value = keepTxt;
     cur.draft = '';
+    if (cur.panel === 'mention') fillMentions(cur.mentionQ || '');
+    if (cur.panel === 'book') fillBooks(cur.bookQ || '');
+  }
+
+  function bookSheetHtml() {
+    return '<div class="fzc-sheet" id="fzcBook"><div class="fzc-sheet-h">CARI KOMIK</div><input id="fzcBookQ" placeholder="Cari komik" value="' + esc(cur.bookQ || '') + '"><div class="fzc-sheet-h sub">POPULER</div><div id="fzcBookList"></div></div>';
+  }
+  function mentionRow(p) {
+    return '<button type="button" class="fzc-person" data-fzc="mention-pick" data-user="' + esc(p.username || '') + '">' +
+      avatarHtml(p) + '<span><b>' + esc(p.display_name || p.username || 'Pembaca') + '</b><small>@' + esc(p.username || '') + '</small></span>' +
+      (p.is_admin ? '<i class="fzc-adm">ADMIN</i>' : '') + '</button>';
+  }
+  async function fillMentions(q) {
+    var box = $('fzcMentionList');
+    if (!box) return;
+    try {
+      var rows = await rest('rpc/fahmzy_mention_search', { method: 'POST', body: JSON.stringify({ p_q: q || '' }) });
+      var admins = [], others = [];
+      (rows || []).forEach(function (p) { (p.is_admin ? admins : others).push(p); });
+      var html = '';
+      if (admins.length) html += '<div class="fzc-sheet-h sub">Admin dan moderator</div>' + admins.map(mentionRow).join('');
+      if (others.length) html += '<div class="fzc-sheet-h sub">Pengguna</div>' + others.map(mentionRow).join('');
+      box.innerHTML = html || '<div class="fzc-empty">Tidak ada pengguna.</div>';
+    } catch (e) {
+      box.innerHTML = '<div class="fzc-empty">Daftar pengguna belum bisa dimuat.</div>';
+    }
+  }
+  function fillBooks(q) {
+    var box = $('fzcBookList');
+    if (!box) return;
+    var query = String(q || '').trim().toLowerCase();
+    var list = catalog().slice().sort(function (a, b) {
+      return (Number(b.views || b.rank || 0) || 0) - (Number(a.views || a.rank || 0) || 0);
+    });
+    if (query) list = list.filter(function (s) { return String(s.title || '').toLowerCase().indexOf(query) >= 0; });
+    box.innerHTML = list.slice(0, 12).map(function (s) {
+      var c = comicFrom(s);
+      if (!c) return '';
+      return '<button type="button" class="fzc-comic pick" data-fzc="book-pick" data-id="' + esc(c.comic_id) + '">' +
+        (c.comic_cover ? '<img src="' + esc(c.comic_cover) + '" alt="">' : '<span></span>') +
+        '<span><b>' + esc(c.comic_title) + '</b><small>' + esc(c.comic_chapter ? ('Chapter ' + c.comic_chapter) : '') + '</small></span></button>';
+    }).join('') || '<div class="fzc-empty">Komik tidak ditemukan.</div>';
+  }
+  function insertMention(username) {
+    var inp = $('fzcInp');
+    if (!inp || !username) return;
+    var val = inp.value || '';
+    var at = val.lastIndexOf('@');
+    inp.value = (at >= 0 ? val.slice(0, at) : val + (val && !/\s$/.test(val) ? ' ' : '')) + '@' + username + ' ';
+    cur.panel = '';
+    cur.draft = inp.value;
+    paintComposer();
+    var again = $('fzcInp');
+    if (again) { again.focus(); again.value = cur.draft; }
+  }
+  async function openWho(id) {
+    var m = (cache[cur.room] || []).find(function (x) { return String(x.id) === String(id); });
+    if (!m) return;
+    var old = document.getElementById('fzChatProfile');
+    if (old) old.remove();
+    var sheet = document.createElement('div');
+    sheet.id = 'fzChatProfile';
+    sheet.className = 'fzc-profile';
+    var uname = m.username || '';
+    sheet.innerHTML = '<div class="fzc-profile-card">' + avatarHtml(m) +
+      '<b>' + esc(m.display_name || 'Pembaca') + '</b>' +
+      (m.is_admin ? '<i class="fzc-adm">ADMIN</i>' : '') +
+      '<div class="fzc-note">@' + esc(uname || 'pembaca') + '</div>' +
+      '<p>' + esc(m.bio || 'Belum ada bio.') + '</p>' +
+      '<button type="button" data-fzc="close-who">Tutup</button>' +
+      '<a class="fzc-sheet-btn" href="/profil" data-go="/profil">Lihat profil</a></div>';
+    document.body.appendChild(sheet);
+    try {
+      var rows = await rest('fahmzy_public_profiles?username=eq.' + encodeURIComponent(uname) + '&select=display_name,username,avatar,frame,bio&limit=1');
+      if (rows && rows[0] && document.getElementById('fzChatProfile')) {
+        var p = rows[0];
+        sheet.querySelector('p').textContent = p.bio || 'Belum ada bio.';
+      }
+    } catch (e) {}
   }
 
   /* ---------- data ---------- */
@@ -267,13 +389,15 @@
     if (!cur || !cur.user || cur.busy) return;
     text = (window.FZSanitize && window.FZSanitize.text ? window.FZSanitize.text(text) : String(text || '')).trim();
     text = (window.FZCrypto && window.FZCrypto.sanitizeText ? window.FZCrypto.sanitizeText(text) : text).trim();
-    if (!text && !cur.image) return;
+    if (!text && !cur.image && !cur.comic) return;
+    if (!text && cur.comic) text = cur.comic.comic_title || 'Komik';
     var st = cur; st.busy = true; paintComposer();
     var imgUrl = null, reply = st.reply;
       var snip = text || 'Gambar';
     try {
       if (st.image) imgUrl = await upload(st.image.blob);
-      var tmp = { id: 'tmp' + Date.now(), _tmp: true, user_key: st.me.key, owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, username: st.user.username || '', display_name: st.user.name || st.user.username || 'User', avatar: /^https:\/\//.test(String(st.user.avatar || '')) ? st.user.avatar : null, frame: st.user.frame || '', body: text, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: reply ? reply.snip : null, is_admin: st.adm, created_at: new Date().toISOString() };
+      var comic = st.comic;
+      var tmp = { id: 'tmp' + Date.now(), _tmp: true, user_key: st.me.key, owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, username: st.user.username || '', display_name: st.user.name || st.user.username || 'User', avatar: /^https:\/\//.test(String(st.user.avatar || '')) ? st.user.avatar : null, frame: st.user.frame || '', body: text, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: reply ? reply.snip : null, spoiler: !!st.spoiler, comic_id: comic ? comic.comic_id : null, comic_title: comic ? comic.comic_title : null, comic_cover: comic ? comic.comic_cover : null, comic_chapter: comic ? comic.comic_chapter : null, is_admin: st.adm, created_at: new Date().toISOString() };
       (cache[st.room] = cache[st.room] || []).push(tmp);
       st.stick = true; paintFeed(true);
       var isDmRoom = String(st.room || '').indexOf('dm_') === 0;
@@ -289,10 +413,10 @@
         await rest('rpc/fahmzy_admin_post', { method: 'POST', body: JSON.stringify({ p_token: adminToken(), p_room: st.room === 'f_pengumuman' ? 'pengumuman' : st.room, p_body: wireBody, p_image: imgUrl, p_reply_to: reply ? reply.id : null, p_reply_name: reply ? reply.name : null, p_reply_snip: wireSnip }) });
       } else {
         var av = String(st.user.avatar || '');
-        await rest('fahmzy_chat_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ room: st.room, user_key: st.me.key, owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, username: String(st.user.username || st.user.name || 'user').slice(0, 30), display_name: String(st.user.name || st.user.username || 'User').slice(0, 40), avatar: /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//.test(av) && av.length <= 300 ? av : null, body: wireBody, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: wireSnip }) });
+        await rest('fahmzy_chat_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ room: st.room, user_key: st.me.key, owner_id: window.FZAuth && window.FZAuth.uid ? window.FZAuth.uid() : null, username: String(st.user.username || st.user.name || 'user').slice(0, 30), display_name: String(st.user.name || st.user.username || 'User').slice(0, 40), avatar: /^https:\/\/[a-z0-9.-]*googleusercontent\.com\//.test(av) && av.length <= 300 ? av : null, body: wireBody, image_url: imgUrl, reply_to: reply ? reply.id : null, reply_name: reply ? reply.name : null, reply_snip: wireSnip, spoiler: !!st.spoiler, comic_id: comic ? comic.comic_id : null, comic_title: comic ? comic.comic_title : null, comic_cover: comic ? comic.comic_cover : null, comic_chapter: comic ? comic.comic_chapter : null }) });
       }
       if (typeof window.__fzOnChatSent === 'function') window.__fzOnChatSent();
-      st.reply = null; st.image = null; st.panel = '';
+      st.reply = null; st.image = null; st.comic = null; st.spoiler = false; st.panel = '';
       st.busy = false; st.draft = '';
       var inp = $('fzcInp'); if (inp) inp.value = '';
       paintComposer();
@@ -355,8 +479,39 @@
     if (!b || !cur) return;
     var a = b.getAttribute('data-fzc');
     if (a === 'retry') { cur.error = ''; cur.loaded = false; paintFeed(true); load(); }
-    else if (a === 'pick') { var f = $('fzcFile'); if (f) f.click(); }
+    else if (a === 'pick') { cur.draft = ($('fzcInp') || {}).value || ''; cur.panel = cur.panel === 'image' ? '' : 'image'; paintComposer(); }
+    else if (a === 'pick-file') { var f = $('fzcFile'); if (f) f.click(); }
     else if (a === 'drop-img') { cur.draft = ($('fzcInp') || {}).value || ''; cur.image = null; paintComposer(); }
+    else if (a === 'drop-comic') { cur.draft = ($('fzcInp') || {}).value || ''; cur.comic = null; paintComposer(); }
+    else if (a === 'spoiler') { cur.draft = ($('fzcInp') || {}).value || ''; cur.spoiler = !cur.spoiler; paintComposer(); }
+    else if (a === 'mention-open') { cur.draft = ($('fzcInp') || {}).value || ''; cur.panel = 'mention'; cur.mentionQ = ''; paintComposer(); }
+    else if (a === 'mention-pick') { insertMention(b.getAttribute('data-user')); }
+    else if (a === 'book') { cur.draft = ($('fzcInp') || {}).value || ''; cur.panel = cur.panel === 'book' ? '' : 'book'; paintComposer(); }
+    else if (a === 'book-pick') {
+      var hit = catalog().filter(function (s) { return String(s.id || s.manga_id || s.folder) === b.getAttribute('data-id'); })[0];
+      cur.comic = comicFrom(hit);
+      cur.panel = '';
+      cur.draft = ($('fzcInp') || {}).value || '';
+      paintComposer();
+    }
+    else if (a === 'who') {
+      var who = (cache[cur.room] || []).find(function (x) { return String(x.id) === String(b.getAttribute('data-id')); });
+      if (who) openWhoProfile(who);
+    }
+    else if (a === 'close-who') { var sh = document.getElementById('fzChatProfile'); if (sh) sh.remove(); }
+    else if (a === 'mention') {
+      var un = b.getAttribute('data-user');
+      rest('fahmzy_public_profiles?username=eq.' + encodeURIComponent(un) + '&select=username&limit=1').then(function () { openWhoByName(un); }).catch(function () { openWhoByName(un); });
+    }
+    else if (a === 'jump') {
+      var target = document.querySelector('.fzc-msg[data-id="' + b.getAttribute('data-id') + '"]');
+      if (target) target.scrollIntoView({ block: 'center' });
+    }
+    else if (a === 'reveal') {
+      var rid = b.getAttribute('data-id');
+      (cache[cur.room] || []).forEach(function (m) { if (String(m.id) === rid) m._open = true; });
+      paintFeed(true);
+    }
     else if (a === 'cancel-reply') { cur.draft = ($('fzcInp') || {}).value || ''; cur.reply = null; paintComposer(); }
     else if (a === 'reply') {
       var id = b.getAttribute('data-id'), m = (cache[cur.room] || []).find(function (x) { return String(x.id) === id; });
@@ -382,6 +537,98 @@
   document.addEventListener('submit', function (e) {
     if (e.target && e.target.id === 'fzcForm') { e.preventDefault(); send(($('fzcInp') || {}).value); }
   });
+  document.addEventListener('input', function (e) {
+    if (!cur || !e.target) return;
+    if (e.target.id === 'fzcInp') {
+      var val = e.target.value || '';
+      var at = val.lastIndexOf('@');
+      if (at >= 0 && (at === 0 || /\s/.test(val.charAt(at - 1))) && val.slice(at + 1).indexOf(' ') < 0) {
+        cur.mentionQ = val.slice(at + 1);
+        if (cur.panel !== 'mention') { cur.draft = val; cur.panel = 'mention'; paintComposer(); }
+        else fillMentions(cur.mentionQ);
+      } else if (cur.panel === 'mention') {
+        cur.panel = '';
+        cur.draft = val;
+        paintComposer();
+      }
+    }
+    if (e.target.id === 'fzcBookQ') { cur.bookQ = e.target.value; fillBooks(cur.bookQ); }
+  });
+  function openWhoByName(username) {
+    var m = (cache[cur.room] || []).filter(function (x) { return String(x.username || '').toLowerCase() === String(username || '').toLowerCase(); })[0];
+    if (m) { openWho(m.id); return; }
+    rest('fahmzy_public_profiles?username=eq.' + encodeURIComponent(username) + '&select=user_key,display_name,username,avatar,frame,bio&limit=1').then(function (rows) {
+      var p = rows && rows[0];
+      if (!p) return;
+      openWhoProfile({ display_name: p.display_name, username: p.username, avatar: p.avatar, frame: p.frame, bio: p.bio, user_key: p.user_key });
+    }).catch(function () {});
+  }
+  function openWhoProfile(m) {
+    var old = document.getElementById('fzChatProfile');
+    if (old) old.remove();
+    var sheet = document.createElement('div');
+    sheet.id = 'fzChatProfile';
+    sheet.className = 'fzc-profile';
+    sheet.innerHTML = '<div class="fzc-profile-card">' + avatarHtml(m) +
+      '<b>' + esc(m.display_name || 'Pembaca') + '</b>' +
+      (m.is_admin ? '<i class="fzc-adm">ADMIN</i>' : '') +
+      '<div>@' + esc(m.username || 'pembaca') + '</div>' +
+      '<p>' + esc(m.bio || 'Belum ada bio.') + '</p>' +
+      '<button type="button" data-fzc="close-who">Tutup</button>' +
+      '<button type="button" class="fzc-sheet-btn" data-fzc="close-who">Lihat profil</button></div>';
+    document.body.appendChild(sheet);
+  }
+  (function bindSwipe() {
+    var startX = 0, startY = 0, row = null, dx = 0;
+    document.addEventListener('touchstart', function (e) {
+      var msg = e.target.closest && e.target.closest('.fzc-msg');
+      if (!msg || !cur) return;
+      row = msg;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      dx = 0;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!row) return;
+      var mx = e.touches[0].clientX - startX;
+      var my = e.touches[0].clientY - startY;
+      if (Math.abs(my) > Math.abs(mx) && Math.abs(mx) < 12) return;
+      dx = Math.min(0, mx);
+      var bub = row.querySelector('.fzc-bub');
+      if (bub) bub.style.transform = 'translateX(' + Math.max(-72, dx) + 'px)';
+      row.classList.toggle('swiping', dx < -12);
+    }, { passive: true });
+    document.addEventListener('touchend', function () {
+      if (!row) return;
+      var bub = row.querySelector('.fzc-bub');
+      if (bub) { bub.style.transition = 'transform .18s ease'; bub.style.transform = ''; setTimeout(function () { if (bub) bub.style.transition = ''; }, 200); }
+      var id = row.getAttribute('data-id');
+      row.classList.remove('swiping');
+      row = null;
+      if (dx < -56 && cur) {
+        var m = (cache[cur.room] || []).find(function (x) { return String(x.id) === String(id); });
+        if (m) {
+          cur.reply = { id: m.id, name: m.display_name, snip: (m.body || 'Gambar').slice(0, 80) };
+          paintComposer();
+        }
+      }
+      dx = 0;
+    });
+    var press = 0;
+    document.addEventListener('pointerdown', function (e) {
+      var msg = e.target.closest && e.target.closest('.fzc-msg');
+      if (!msg || !cur) return;
+      clearTimeout(press);
+      press = setTimeout(function () {
+        var m = (cache[cur.room] || []).find(function (x) { return String(x.id) === msg.getAttribute('data-id'); });
+        if (!m) return;
+        cur.reply = { id: m.id, name: m.display_name, snip: (m.body || 'Gambar').slice(0, 80) };
+        paintComposer();
+      }, 480);
+    });
+    document.addEventListener('pointerup', function () { clearTimeout(press); });
+    document.addEventListener('pointermove', function () { clearTimeout(press); });
+  })();
   document.addEventListener('change', async function (e) {
     if (!e.target || e.target.id !== 'fzcFile' || !cur) return;
     var f = e.target.files && e.target.files[0];
