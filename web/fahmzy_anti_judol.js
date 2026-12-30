@@ -63,7 +63,10 @@
         }
         const host = (() => { try { return new URL(href, location.origin).hostname; } catch { return ""; } })();
         if (host && !ALLOWED_HOSTS.has(host)) {
-          node.setAttribute("rel", "nofollow noopener noreferrer ugc");
+          var rel = node.getAttribute("rel") || "";
+          if (rel.split(/\s+/).indexOf("me") === -1) {
+            node.setAttribute("rel", "nofollow noopener noreferrer ugc");
+          }
         }
       }
       for (const child of Array.from(node.childNodes)) {

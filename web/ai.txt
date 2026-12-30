@@ -1,0 +1,5 @@
+# FAHMZY Manga
+# AI training, scraping, and dataset use are not allowed without written permission.
+
+User-agent: *
+Disallow: /

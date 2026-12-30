@@ -1,4 +1,5 @@
 
+/* Copyright (c) 2026 FAHMZY Manga. All rights reserved. */
 /* FAHMZY_SHARDED_CACHE_PATCH_V1 */
 (function () {
   if (window.__FAHMZY_SHARDED_PATCHED__) return;
@@ -1235,6 +1236,20 @@ function fzRenderFrameOverlay(container, frameObj) {
     }).join('') + '</div>';
   }
 
+  function pageNotFound() {
+    return topBar() + '<div class="wrap page-anim fz-404-main">' +
+      '<svg width="148" height="108" viewBox="0 0 148 108" fill="none" aria-hidden="true">' +
+      '<path d="M18 22c16-8 34-8 50 0v68c-16-8-34-8-50 0V22z" stroke="#f2efe8" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M80 22c16-8 34-8 50 0v68c-16-8-34-8-50 0V22z" stroke="#64d8cb" stroke-width="2.2" stroke-dasharray="5 5" stroke-linejoin="round"/>' +
+      '<path d="M74 18v74" stroke="#f2efe8" stroke-width="2"/>' +
+      '<text x="105" y="64" text-anchor="middle" fill="#64d8cb" font-family="Caveat, cursive" font-size="36">?</text></svg>' +
+      '<div class="fz-404-line"></div>' +
+      '<h1>Halaman tidak ditemukan</h1>' +
+      '<p>Halaman yang kamu cari nggak ada atau udah dipindahin.</p>' +
+      '<a class="fz-404-btn" href="/" data-go="/">Kembali ke Beranda</a></div>' +
+      footerBlock() + '</div>' + bottomNav();
+  }
+
   function footerBlock() {
     return '<div class="prof-footer">' +
       '<div class="pf-brand"><img src="' + esc(S.profile || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciIGN4PSIzNSUiIGN5PSIyNSUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzIzMzIzYSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTYxZCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiBmaWxsPSJ1cmwoI2cpIi8+PHRleHQgeD0iNTAlIiB5PSI1NiUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU0IiBmaWxsPSIjNGZkMWM1Ij5GPC90ZXh0Pjwvc3ZnPg==') + '" alt="">' +
@@ -1248,7 +1263,10 @@ function fzRenderFrameOverlay(container, frameObj) {
       '<button class="pf-link" data-act="go-badge">Aura &amp; Badge</button>' +
       '<button class="pf-link" data-act="go-panduan">Panduan</button>' +
       '<a class="pf-link" href="/privasi" data-go="/privasi">Kebijakan Privasi</a></div></div>' +
-      '<div class="pf-copy">&copy; 2026 FAHMZY MANGA. Semua hak dilindungi.</div></div>';
+      '<a class="pf-social" href="https://www.tiktok.com/@fahmzy2" rel="me noopener" target="_blank" aria-label="FAHMZY Manga di TikTok">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4c.4 2.4 1.8 4.2 4.2 4.6v2.5c-1.5 0-2.9-.5-4.2-1.3v6.1c0 3.2-2.5 5.6-5.6 5.6S2.8 19.1 2.8 16s2.5-5.6 5.6-5.6c.3 0 .7 0 1 .1v2.7c-.3-.1-.7-.2-1-.2-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9 2.9-1.3 2.9-2.9V4H14z"/></svg>' +
+      '<span>TikTok</span></a>' +
+      '<div class="pf-copy">&copy; 2026 FAHMZY Manga. Semua hak dilindungi. Dilarang menyalin kode, desain, atau aset tanpa izin tertulis.</div></div>';
   }
 
   function cover(s) { return s.cover ? '<img src="' + esc(window.__fzThumb(img(s.cover, s), 320)) + '" loading="lazy" decoding="async" alt="">' : ''; }
@@ -1604,7 +1622,7 @@ window.fzApply = function (list, f, sort) {
       } else {
         h += l.length ? '<div class="grid fz-rec-row">' + l.slice(0, FZ_PAGE).map(card).join('') + '</div>' : '<div class="empty">Belum ada komik.</div>';
       }
-      return h + '</div>' + bottomNav();
+      return h + footerBlock() + '</div>' + bottomNav();
     }
 
   function pageAuraBadge() {
@@ -3752,6 +3770,8 @@ function pageAuraBadge() {
     // Direct visits and reloads of /pustaka restore the path after the GitHub Pages 404 fallback.
     // Nav state starts at home, so the path has to select the Pustaka tab before the page is chosen.
     if (p === '/pustaka' || p === '/pustaka/') S.nav = 'pustaka';
+    if (p === '/komik' || p === '/komik/') S.nav = 'komik';
+    if (p === '/komunitas' || p === '/komunitas/') S.nav = 'komunitas';
     if (p === '/search' || p === '/search/') {
       S.nav = 'home';
       try {
@@ -3782,6 +3802,9 @@ function pageAuraBadge() {
       if (S.nav === 'profil') return done(pageProfil());
       if (p === '/privasi' || p === '/privasi/' || p === '/privasi.html') return done(pagePrivasi());
       if (p === '/admin-akses' || p === '/admin-akses/') return done(pageAdminLogs());
+      if (p !== '/' && p !== '/index.html' && p !== '/komik' && p !== '/komik/' && !/^\/series\//.test(p) && !/^\/chapter\//.test(p) && p !== '/pustaka' && p !== '/pustaka/' && p !== '/komunitas' && p !== '/komunitas/' && p !== '/search' && p !== '/search/') {
+        return done(pageNotFound());
+      }
       return done(pageHome());
     }).catch(function (err) {
       app.innerHTML = '<div style="padding:24px;color:#ff6b6b;font-family:monospace;white-space:pre-wrap">RENDER ERROR: ' + (err && err.stack ? err.stack : err) + '</div>';
@@ -5247,7 +5270,9 @@ function pageAuraBadge() {
 
     var extra = document.createElement('div');
     extra.className = 'fz-home-extra';
-    host.appendChild(extra);
+    var foot = host.querySelector('.prof-footer');
+    if (foot) host.insertBefore(extra, foot);
+    else host.appendChild(extra);
 
     fetchCatalogList().then(function (list) {
       renderFullHomeExtras(extra, list);
